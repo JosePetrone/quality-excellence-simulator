@@ -5,6 +5,10 @@
 
 ## Current phase
 
+Sprint 007 is open. The applied Pack defines the full facilitated rehearsal, and the Architect reviewed the [facilitator runbook and evidence sheet](../docs/FACILITATED_REHEARSAL.md) against the sprint contract. The live session requires operator coordination with one instructor and two teams on three separate computers. Independent recovery, quarter attribution, use of feedback and full-session pacing remain pending.
+
+## Sprint 006 close-out snapshot
+
 Sprint 006 added live budget recovery guidance and a visible summary of the latest published own-team investment effects. Twenty-three tests and the isolated Chrome workflow passed. Uncoached participant recovery and interpretation remain open for the full facilitated rehearsal.
 
 ## Sprint 005 close-out snapshot

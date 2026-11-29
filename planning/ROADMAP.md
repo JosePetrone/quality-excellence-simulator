@@ -14,7 +14,7 @@
 | 004 | Instructor control and isolated session | done | Let one instructor run a recoverable two-team session and release results while protecting private decisions. |
 | 005 | Debrief and pilot rehearsal | done | Deliver final standings and instructor debrief, then verify the flow on three computers before inviting pilot participants. |
 | 006 | Participant decision feedback | done | Help teams recover from over-budget drafts and understand investment effects between quarters. |
-| 007 | Full facilitated rehearsal | planned | Measure full-session pacing and verify teams can use quarter feedback before pilot invitations. |
+| 007 | Full facilitated rehearsal | planned | Measure full-session pacing and observe independent budget recovery, quarter attribution and use of feedback before pilot invitations. |
 
 ## Notes
 

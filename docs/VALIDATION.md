@@ -30,6 +30,8 @@ The pilot suite also checks financial eligibility boundaries, ordering before di
 
 ## Private HTTPS rehearsal
 
+Use the [full facilitator runbook and evidence sheet](FACILITATED_REHEARSAL.md) for the six-quarter rehearsal and independent participant observations.
+
 1. The operator records ownership of the private HTTPS endpoint, how access is restricted to the three invited computers, the forwarding limits and health monitoring. Confirm it preserves the external Host header and forwards only to the loopback service. Keep authorization headers, request bodies and decisions out of logs. Use separate alias credentials issued privately for the instructor and both teams. Keep databases and backups in an operator-controlled directory outside the repository and retain them for seven days after the rehearsal.
 2. On three separate computers, verify the instructor and two team aliases can join over HTTPS. Confirm access without a credential is denied and each team sees only its own detailed results. Give the 10-minute introduction, run six 15-minute rounds and record when each team submits and the instructor resolves and publishes. Check refresh recovery on each computer. Verify shared scores appear only when released and final standings appear only after Q6 publication. Record access or recovery problems and facilitator interventions as they happen.
 3. Run the 20-minute instructor debrief with standings (2 minutes), KPI trends (4), decision impacts (6), ISO 9001 discussion (5), and lessons learned (3). Use general quality-management prompts until any quoted clause reference is verified against authorized text. Ask each team to explain one decision trade-off. Record whether the explanation was given and whether prompting was needed.
