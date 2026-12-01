@@ -92,9 +92,16 @@ Use role names or aliases. Record observations without credentials, private deci
 | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | |
 
+### Operator-reported rehearsal observations
+
+- Cedar and Maple reached Quarter 6 in about 90 minutes, approximately 30 minutes under the target. The opening introduction lacked the business context the operator wants teams to have before their first decision.
+- The operator reported no connection errors or UI failures and confirmed that each team could see only its own detailed results.
+- Both teams corrected the Quarter 1 budget overage without help. The operator reported that teams recognized an investment effect after Quarter 2, used quarterly feedback in their decisions, and discussed trade-offs. The specific source-quarter answers, Quarter 3 choices, and individual trade-off explanations were not captured.
+- The owner deferred the timed retest until the app includes the starting business brief and trend charts. The operator expects those changes to bring the run closer to two hours.
+
 ### Readiness decision
 
-- **Current status** — Pending live evidence.
+- **Current status** — Operator observations recorded. Pacing and remaining per-team evidence need attention before a readiness pass.
 - **Owner** — Project owner and instructor.
 - **Record after the run** — Six publication times, debrief completion, actual duration and explanation of any deviation from about 120 minutes, access and isolation outcomes, and each team's independent task results and debrief trade-off.
 - **Decision** — Mark the rehearsal passed when the six published quarters and debrief meet the pacing target, access and isolation checks pass with zero failures, both teams pass the independent tasks, and each team explains a trade-off. Record any unmet or unobserved criterion, its follow-up owner and the affected check to repeat before pilot invitations.
