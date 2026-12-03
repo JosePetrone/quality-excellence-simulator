@@ -56,6 +56,32 @@ output { font-weight: 700; }
 }
 .budget-warning:empty { margin: 0; padding: 0; border: 0; }
 .investment-observation { display: block; }
+.brief-metrics, .trend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+}
+.brief-metrics > div { padding: .6rem .75rem; background: #edf4ee; border-radius: .35rem; }
+.brief-metrics dd { text-align: left; }
+#business-brief p:last-child { margin-bottom: 0; }
+.quarter-control { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.quarter-control label { font-weight: 650; }
+.quarter-control select {
+  min-height: 2.75rem;
+  padding: .35rem .6rem;
+  border: 1px solid #718d82;
+  border-radius: .3rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+@supports (appearance: base-select) {
+  #results-quarter, #results-quarter::picker(select) { appearance: base-select; }
+  #results-quarter option { min-height: 2.75rem; }
+}
+.trend-grid canvas { display: block; width: 100%; height: auto; }
+.trend-value { margin: 0 0 .35rem; color: #285a4b; font-weight: 650; }
+.trend-baseline { margin: 0; color: #40675b; font-size: .875rem; }
 input, button { font: inherit; }
 input { max-width: 100%; padding: .45rem; border: 1px solid #718d82; border-radius: .3rem; }
 input[type="number"] { width: 5rem; }

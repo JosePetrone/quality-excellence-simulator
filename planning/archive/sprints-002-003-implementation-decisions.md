@@ -1,0 +1,2 @@
+| 2026-11-25 | Adopt professional-pilot-v1 for the engine slice. | Owner approved the rules and corrected fixture values. | The fixed scenario uses carryover authority, separate cash, one-quarter delayed effects and full-precision weighted scoring. Eligibility, ranking and live access remain open. |
+| 2026-11-26 | Run the participant prototype locally with native browser modules and one in-memory team alias. | Exercise the fixed scenario before adding shared sessions. | Refresh starts a new run. The controller carries engine state and the view renders the returned result. |

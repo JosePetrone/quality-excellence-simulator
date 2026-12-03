@@ -15,7 +15,7 @@
 | 005 | Debrief and pilot rehearsal | done | Deliver final standings and instructor debrief, then verify the flow on three computers before inviting pilot participants. |
 | 006 | Participant decision feedback | done | Help teams recover from over-budget drafts and understand investment effects between quarters. |
 | 007 | Full facilitated rehearsal | done | Deliver the rehearsal guide and record operator observations. Carry remaining readiness checks forward. |
-| 008 | Team business brief and results charts | planned | Give teams business context before Quarter 1 and charts to review published results. Repeat the timed rehearsal before deciding pilot readiness. |
+| 008 | Team business brief and results charts | done | Give teams business context before Quarter 1 and charts to review published results. Repeat the timed rehearsal before deciding pilot readiness. |
 
 ## Notes
 

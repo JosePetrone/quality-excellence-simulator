@@ -41,6 +41,17 @@
       </section>
       <section id="team" hidden aria-labelledby="team-title">
         <h2 id="team-title">Investment decision</h2>
+        <section id="business-brief" class="panel" hidden aria-labelledby="brief-title">
+          <h3 id="brief-title">Quarter 1 business brief</h3>
+          <p>You manage a service operation that completes 10,000 transactions per quarter. The figures below describe the business before the Quarter 1 disruption.</p>
+          <dl class="brief-metrics">
+            <div><dt>On-time delivery</dt><dd>85%</dd></div>
+            <div><dt>Customer satisfaction</dt><dd>70 / 100</dd></div>
+            <div><dt>Operating profit before improvement spending</dt><dd>$60,000 per quarter</dd></div>
+          </dl>
+          <p>The business is already missing delivery deadlines, and 400 transactions per quarter fail to meet requirements. The Quarter 1 service disruption reduces on-time deliveries by 400 and adds 100 nonconforming transactions before investment effects.</p>
+          <p>Improve delivery, customer satisfaction, and service quality while protecting profitability and cash. You start with $100,000 in cash and $50,000 in Quarter 1 spending authority.</p>
+        </section>
         <p id="disruption" class="notice" hidden>A service delay is affecting on-time delivery and increasing nonconforming transactions this quarter.</p>
         <dl id="pilot-budget" class="grid metrics"></dl>
         <form id="decision-form" class="panel" hidden novalidate>
@@ -66,6 +77,15 @@
       <section id="investment-feedback" hidden aria-labelledby="investment-feedback-title">
         <h2 id="investment-feedback-title"></h2>
         <div id="investment-feedback-content" class="panel"></div>
+      </section>
+      <section id="team-trends" hidden aria-labelledby="trends-title">
+        <h2 id="trends-title">Your published results</h2>
+        <div class="quarter-control">
+          <label for="results-quarter">Review quarter</label>
+          <select id="results-quarter"></select>
+        </div>
+        <div id="trend-charts" class="trend-grid"></div>
+        <section id="selected-result" class="panel" aria-labelledby="selected-result-title"></section>
       </section>
       <section id="private-results" hidden aria-labelledby="private-title">
         <h2 id="private-title">Detailed results</h2>

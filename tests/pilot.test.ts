@@ -275,6 +275,7 @@ test("restart retains lone acceptance, resolved protection, published history an
   assert.equal(afterRelease.quarter, 2);
   assert.equal(afterRelease.published.length, 1);
   for (let quarter = 2; quarter <= 6; quarter++) {
+    const beforeQ6 = quarter === 6 ? [await ok(a), await ok(b)] : [];
     await ok(a, "submit", { quarter, decision: zero });
     await ok(b, "submit", { quarter, decision: zero });
     const snapshot = await ok(instructor, "resolve", { quarter });
@@ -286,10 +287,14 @@ test("restart retains lone acceptance, resolved protection, published history an
     }
     if (quarter === 6) {
       assert.equal(Object.hasOwn(snapshot, "finalStandings"), false);
-      for (const team of [a, b]) {
+      const [cedarQ6, mapleQ6] = snapshot.rounds[5].teams;
+      assert.notEqual(cedarQ6.result.finances.closingCash, mapleQ6.result.finances.closingCash);
+      for (const [index, team] of [a, b].entries()) {
         const waiting = await ok(team);
         assert.equal(Object.hasOwn(waiting, "finalStandings"), false);
-        assert.equal(waiting.rounds.length, 5);
+        assert.equal(beforeQ6[index].rounds.length, 5);
+        assert.deepEqual(waiting.rounds, beforeQ6[index].rounds);
+        assert.deepEqual(waiting.published, beforeQ6[index].published);
       }
       await restart();
       for (const role of [instructor, a, b]) {

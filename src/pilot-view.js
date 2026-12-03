@@ -11,6 +11,12 @@ const fixed = (value) => value.toFixed(2);
 const formatList = new Intl.ListFormat("en-US");
 const categories = Object.entries(investmentLabels);
 const form = element("decision-form");
+const reviewQuarter = element("results-quarter");
+const trendMetrics = [
+  { label: "On-time delivery", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: (amount) => `${fixed(amount)}%` },
+  { label: "Customer satisfaction", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: (amount) => `${fixed(amount)} / 100` },
+  { label: "Operating profit", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, format: money },
+];
 const errors = {
   "invalid-blocks": "Enter a whole number from 0 to 5 in each category.",
   "over-allowance": "Your planned spend exceeds the spending allowance. Remove blocks to fit the allowance and try again.",
@@ -191,38 +197,150 @@ function showInvestmentFeedback(rounds = []) {
   section.hidden = !latest;
   title.textContent = latest ? `How your investments affected quarter ${latest.quarter}` : "";
   content.replaceChildren();
-  if (!latest) return;
+  if (latest) appendInvestmentEffects(content, latest, rounds.at(-2));
+}
 
-  const previous = rounds.at(-2);
-  const observed = Object.fromEntries(performanceRows(latest.result.kpis));
+function appendInvestmentEffects(content, round, previous) {
+  const observed = Object.fromEntries(performanceRows(round.result.kpis));
   const groups = [
-    ["immediate", "Took effect this quarter", latest],
+    ["immediate", "Took effect this quarter", round],
     ["applied", "Took effect from an earlier quarter", previous],
-    ["scheduled", "Scheduled for later", latest],
+    ["scheduled", "Scheduled for later", round],
   ];
+  let hasEffects = false;
   for (const [timing, heading, source] of groups) {
     const list = node("ul");
-    for (const id of latest.result.explanations) {
+    for (const id of round.result.explanations) {
       const [effectTiming, category] = id.split(".");
       if (effectTiming !== timing) continue;
       const decision = `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`;
       const item = node("li");
       item.append(node("strong", decision));
       if (timing === "scheduled") {
-        const when = latest.quarter === QUARTERS ? "beyond the end of this session" : `for quarter ${latest.quarter + 1}`;
+        const when = round.quarter === QUARTERS ? "beyond the end of this session" : `for quarter ${round.quarter + 1}`;
         item.append(` — Scheduled ${when}.`);
       } else {
         const effects = investmentEffects[category];
         const directions = effects.map(([, direction]) => direction);
         item.append(` — Investment effect: supports ${formatList.format(directions)}.`, node("span",
-          `Observed Q${latest.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
+          `Observed Q${round.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
           "investment-observation"));
       }
       list.append(item);
     }
-    if (list.childElementCount) content.append(node("h3", heading), list);
+    if (list.childElementCount) {
+      content.append(node("h3", heading), list);
+      hasEffects = true;
+    }
   }
-  if (!content.childElementCount) content.append(node("p", "No investment effects were recorded for this quarter."));
+  if (!hasEffects) content.append(node("p", "No investment effects were recorded for this quarter."));
+}
+
+function trendChart(metric, rounds, selectedIndex) {
+  const values = [metric.baseline, ...rounds.map(({ result }) => metric.value(result))];
+  const selected = rounds[selectedIndex];
+  const card = node("section", undefined, "panel");
+  const canvas = node("canvas");
+  const width = 320;
+  const height = 145;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  canvas.setAttribute("aria-hidden", "true");
+  card.append(
+    node("h3", metric.label),
+    node("p", `Q${selected.quarter} · ${metric.format(values[selectedIndex + 1])}`, "trend-value"),
+    node("p", `Baseline · ${metric.format(metric.baseline)}`, "trend-baseline"),
+    canvas,
+  );
+  const context = canvas.getContext("2d");
+  if (!context) return card;
+  context.scale(2, 2);
+  context.font = "13px system-ui";
+  context.strokeStyle = "#d1ded6";
+  context.fillStyle = "#40675b";
+  const left = Math.max(...values.map((value) => context.measureText(metric.format(value)).width)) + 9;
+  const right = width - 16;
+  const top = 15;
+  const bottom = height - 26;
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const x = (index) => left + (right - left) * index / QUARTERS;
+  const y = (value) => maximum === minimum
+    ? (top + bottom) / 2
+    : bottom - (bottom - top) * (value - minimum) / (maximum - minimum);
+
+  for (const tick of new Set(minimum < 0 && maximum > 0 ? [minimum, 0, maximum] : [minimum, maximum])) {
+    context.beginPath();
+    context.moveTo(left, y(tick));
+    context.lineTo(right, y(tick));
+    context.stroke();
+    context.textAlign = "right";
+    context.fillText(metric.format(tick), left - 5, y(tick) + 4);
+  }
+
+  context.beginPath();
+  context.strokeStyle = "#24725b";
+  context.lineWidth = 2;
+  context.moveTo(x(0), y(values[0]));
+  rounds.forEach(({ quarter }, index) => context.lineTo(x(quarter), y(values[index + 1])));
+  context.stroke();
+
+  const labels = ["Base", ...rounds.map(({ quarter }) => `Q${quarter}`)];
+  labels.forEach((label, index) => {
+    const active = index === selectedIndex + 1;
+    const chartQuarter = index ? rounds[index - 1].quarter : 0;
+    context.beginPath();
+    context.fillStyle = active ? "#123f34" : "#24725b";
+    context.arc(x(chartQuarter), y(values[index]), active ? 5 : 3, 0, Math.PI * 2);
+    context.fill();
+    context.font = active ? "700 13px system-ui" : "13px system-ui";
+    context.textAlign = "center";
+    context.fillText(label, x(chartQuarter), height - 7);
+  });
+  return card;
+}
+
+function showSelectedRound(rounds) {
+  const index = reviewQuarter.selectedIndex;
+  const round = rounds[index];
+  const charts = element("trend-charts");
+  const detail = element("selected-result");
+  charts.replaceChildren(...trendMetrics.map((metric) => trendChart(metric, rounds, index)));
+  const title = node("h3", `Quarter ${round.quarter} investment review`);
+  title.id = "selected-result-title";
+  detail.replaceChildren(
+    title,
+    node("h3", "Submitted investment blocks"),
+    decisionFacts(round.decision),
+    node("h3", "Investment timing"),
+  );
+  appendInvestmentEffects(detail, round, rounds[index - 1]);
+  detail.append(
+    node("h3", "Observed quarter outcomes"),
+    facts(performanceRows(round.result.kpis)),
+  );
+}
+
+function showTeamTrends(rounds = []) {
+  element("team-trends").hidden = rounds.length === 0;
+  if (!rounds.length) {
+    reviewQuarter.replaceChildren();
+    element("trend-charts").replaceChildren();
+    element("selected-result").replaceChildren();
+    return;
+  }
+  const priorSelection = reviewQuarter.value;
+  const wasBrowsing = priorSelection && priorSelection !== reviewQuarter.lastElementChild?.value;
+  const options = rounds.map(({ quarter }) => {
+    const option = node("option", `Quarter ${quarter}`);
+    option.value = String(quarter);
+    return option;
+  });
+  reviewQuarter.replaceChildren(...options);
+  reviewQuarter.value = wasBrowsing && options.some(({ value }) => value === priorSelection)
+    ? priorSelection
+    : options.at(-1).value;
+  showSelectedRound(rounds);
 }
 
 function resultsTable(caption, columns, rows) {
@@ -315,9 +433,11 @@ function render(state) {
   element("session-title").textContent = instructor ? "Instructor controls" : state.alias;
   element("instructor").hidden = !instructor;
   element("team").hidden = instructor || state.phase === "complete";
+  element("business-brief").hidden = instructor || state.phase !== "open" || state.quarter !== 1;
   if (instructor) element("published-results").hidden = true;
   const details = instructor ? showInstructor(state) : showTeam(state, previous?.quarter !== state.quarter);
   showInvestmentFeedback(instructor ? [] : state.rounds);
+  showTeamTrends(instructor ? [] : state.rounds);
   showStandings(state.finalStandings);
   showDebrief(instructor && state.finalStandings ? state.rounds : null);
   const privateRounds = element("private-rounds");
@@ -350,6 +470,8 @@ function signOut() {
   element("private-rounds").replaceChildren();
   element("published-rounds").replaceChildren();
   showInvestmentFeedback();
+  showTeamTrends();
+  element("business-brief").hidden = true;
   showStandings(null);
   showDebrief(null);
   element("session-title").textContent = "";
@@ -428,6 +550,9 @@ element("sign-out").addEventListener("click", () => {
   element("status").textContent = "";
 });
 element("dismiss-credential").addEventListener("click", clearIssued);
+reviewQuarter.addEventListener("change", () => {
+  if (snapshot?.role === "team" && snapshot.rounds.length) showSelectedRound(snapshot.rounds);
+});
 form.addEventListener("input", () => displaySpend(snapshot?.budget));
 form.addEventListener("submit", (event) => {
   event.preventDefault();

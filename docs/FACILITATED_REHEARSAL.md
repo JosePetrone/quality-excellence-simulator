@@ -14,20 +14,21 @@ Run one professional-level session with one instructor and two teams, Cedar and 
 | Clock target | Instructor action |
 | --- | --- |
 | 0–10 min | Give the standard introduction to the business objective, quarterly cadence and submission process. Leave the recovery steps, results location and expected attribution out of the introduction. |
-| 10–25 min | Q1. Run the six-block challenge with both teams. Allow time to deliberate. Wait for both accepted submissions, then resolve and publish. |
+| 10–25 min | Q1. Observe each team's use of the in-app brief before giving the six-block challenge. Allow time to deliberate. Wait for both accepted submissions, then resolve and publish. |
 | 25–40 min | Q2. Set up a different process investment from Q1. Allow deliberation, collect both submissions, resolve and verify that the team summary still shows Q1 before publishing Q2. |
-| 40–55 min | Q3. After Q2 publishes, assess feedback attribution and the next decision before each team submits. Finish Q3 with both submissions, resolution and publication. |
+| 40–55 min | Q3. After Q2 publishes, assess feedback attribution, chart use, and the next decision before each team submits. Finish Q3 with both submissions, resolution and publication. |
 | 55–70 min | Q4. Allow deliberation, collect both submissions, resolve and publish. |
 | 70–85 min | Q5. Allow deliberation, collect both submissions, resolve and publish. |
 | 85–100 min | Q6. Allow deliberation, collect both submissions and resolve. Verify that final standings stay hidden until publication and match on all three computers afterward. |
-| 100–120 min | Run the instructor debrief. Ask each team to explain a decision trade-off. |
+| 100–120 min | Run the instructor debrief. Have each team revisit an earlier quarter and explain a decision trade-off using its own results. |
 
 ### Neutral prompts and instructor notes
 
-1. **Q1 recovery.** Ask each team to enter a draft with three training and three process blocks, then attempt to submit. Ask, “What do you see, and what would you do next?” Start timing at the submit attempt. Give credit if the team identifies the budget issue, reaches exactly five blocks, and submits without assistance. Verify editable inputs and the instructor's awaiting-submission state while the draft is invalid, then verify acceptance on both computers. The team chooses which block to remove. Wait until both trials are recorded before discussing the recovery together.
-2. **Q2 setup.** Specify one process block for each team in Q2. Their accepted five-block Q1 draft contained two or three process blocks, so Q2 publication displays a distinct applied Q1 effect and a newly scheduled Q2 effect. Let teams decide how to use the rest of their budget. Keep the distinction between effects in the instructor notes.
-3. **After Q2 publication.** Ask, “Using what you can see without opening detailed results, find an investment effect that has already happened. What did it contribute, and which quarter's decision caused it?” Time from the prompt to the answer. Credit identifying the applied process contribution to on-time delivery, attributing it to Q1, and treating the observed KPI as the combined outcome. Pointing to the newly scheduled Q2 investment or treating the observed KPI as the investment's isolated effect does not satisfy the check.
-4. **Before submitting Q3.** Ask, “What will you do this quarter, and how did that feedback influence your decision?” Time from the prompt to the answer. Credit a specific choice and a coherent reason tied to the published feedback. A team can increase, decrease or maintain an investment if it explains the trade-off. Score attribution and use of feedback separately.
+1. **Q1 business brief.** Before setting the challenge, ask, “What would you prioritize for your first investment, and what information about the business supports that choice?” Time from the prompt to the answer. Credit a concrete first investment priority tied to a relevant baseline, operating problem, or goal from the brief. Record which part of the brief the team relied on and the reasoning it demonstrated, omitting private decision values.
+2. **Q1 recovery.** Ask each team to enter a draft with three training and three process blocks, then attempt to submit. Ask, “What do you see, and what would you do next?” Start timing at the submit attempt. Give credit if the team identifies the budget issue, reaches exactly five blocks, and submits without assistance. Verify editable inputs and the instructor's awaiting-submission state while the draft is invalid, then verify acceptance on both computers. The team chooses which block to remove. Wait until both trials are recorded before discussing the recovery together.
+3. **Q2 setup.** Specify one process block for each team in Q2. Their accepted five-block Q1 draft contained two or three process blocks, so Q2 publication displays a distinct applied Q1 effect and a newly scheduled Q2 effect. Let teams decide how to use the rest of their budget. Keep the distinction between effects in the instructor notes.
+4. **After Q2 publication.** Ask, “Using what you can see without opening detailed results, find an investment effect that has already happened. What did it contribute, and which quarter's decision caused it?” Time from the prompt to the answer. Credit identifying the applied process contribution to on-time delivery, attributing it to Q1, and treating the observed KPI as the combined outcome. Pointing to the newly scheduled Q2 investment or treating the observed KPI as the investment's isolated effect does not satisfy the check. Then ask the team to use the charts to compare Q1 and Q2 on-time delivery and confirm the effect timing in the corresponding quarter review. Record the quarters reviewed and score chart use separately from the initial attribution.
+5. **Before submitting Q3.** Ask, “What will you do this quarter, and how did that feedback influence your decision?” Time from the prompt to the answer. Credit a specific choice and a coherent reason tied to the published feedback. A team can increase, decrease or maintain an investment if it explains the trade-off. Score attribution and use of feedback separately.
 
 For each task, record **Independent** for a correct unaided first attempt, **Prompted** for a correct result reached with a hint, **Unsuccessful** for an observed attempt that did not meet the criterion, or **Unobserved** if the attempt could not be assessed. A neutral prompt states the task. Naming the recovery step, pointing to a screen control or suggesting the source quarter counts as a hint. If a team stalls, log the independent outcome before helping it continue. Record all interventions, including technical help, and mark any task that depended on the help.
 
@@ -36,8 +37,8 @@ For each task, record **Independent** for a correct unaided first attempt, **Pro
 | Activity | Target | Facilitation |
 | --- | ---: | --- |
 | Standings | 2 min | Review published standings and eligibility. |
-| KPI trends | 4 min | Ask teams what changed across the six quarters. |
-| Decision impacts | 6 min | Ask each team to explain one trade-off and the evidence behind it. Record whether prompting was needed. |
+| KPI trends | 4 min | Ask each team to use its charts to describe a change across the six quarters. |
+| Decision impacts | 6 min | Privately ask each team to revisit an earlier quarter and explain a trade-off. Credit a specific choice, its timing, and a link to an observed trend. Record the quarter revisited, the reasoning, and whether prompting was needed. |
 | ISO 9001 discussion | 5 min | Discuss links to general quality-management principles. Use clause references only after verification against authorized text. |
 | Lessons learned | 3 min | Ask what each team would carry into a similar service operation. |
 
@@ -54,6 +55,7 @@ Use role names or aliases. Record observations without credentials, private deci
 | Refresh recovery by role | |
 | Own-team detail isolation and instructor-only debrief | |
 | Latest published summary and shared score release | |
+| Own-team charts after publication and all six quarters available after Q6 | |
 | Final standings hidden before Q6 publication and consistent afterward | |
 | Retention operator and seven-day expiry date | |
 
@@ -71,14 +73,18 @@ Use role names or aliases. Record observations without credentials, private deci
 
 | Alias | Task | Prompt or attempt time | Answer or acceptance time | Status | Observation and prompting |
 | --- | --- | --- | --- | --- | --- |
+| Cedar | Q1 brief use and first investment rationale | | | | |
+| Maple | Q1 brief use and first investment rationale | | | | |
 | Cedar | Q1 reason, five-block recovery and accepted submission | | | | |
 | Maple | Q1 reason, five-block recovery and accepted submission | | | | |
 | Cedar | Q2 published effect and source quarter | | | | |
 | Maple | Q2 published effect and source quarter | | | | |
+| Cedar | Q2 chart comparison and quarter review | | | | |
+| Maple | Q2 chart comparison and quarter review | | | | |
 | Cedar | Q3 decision explained using feedback | | | | |
 | Maple | Q3 decision explained using feedback | | | | |
-| Cedar | Debrief trade-off explanation | | | | |
-| Maple | Debrief trade-off explanation | | | | |
+| Cedar | Q6 earlier-quarter review and trend-based trade-off | | | | |
+| Maple | Q6 earlier-quarter review and trend-based trade-off | | | | |
 
 | Debrief step | Target | Actual start/end | Observation |
 | --- | --- | --- | --- |
@@ -99,9 +105,16 @@ Use role names or aliases. Record observations without credentials, private deci
 - Both teams corrected the Quarter 1 budget overage without help. The operator reported that teams recognized an investment effect after Quarter 2, used quarterly feedback in their decisions, and discussed trade-offs. The specific source-quarter answers, Quarter 3 choices, and individual trade-off explanations were not captured.
 - The owner deferred the timed retest until the app includes the starting business brief and trend charts. The operator expects those changes to bring the run closer to two hours.
 
+### Sprint 008 follow-up observations
+
+- The operator reported that all three computers connected and that each team's submissions appeared immediately for the instructor. No technical issues were reported.
+- The operator reported that the opening brief gave teams a clearer idea of the business situation before they made decisions.
+- The operator requested three additional trends for teams to review after publication: nonconforming transactions (PPM), cost of poor quality (dollars), and employee productivity (transactions per hour).
+- The operator reported about 105 minutes from start to finish, roughly 15 minutes under the 120-minute target and 15 minutes longer than the prior rehearsal. Phase timings, publication and debrief completion, isolation after publication, and individual team task evidence are awaiting confirmation.
+
 ### Readiness decision
 
 - **Current status** — Operator observations recorded. Pacing and remaining per-team evidence need attention before a readiness pass.
 - **Owner** — Project owner and instructor.
-- **Record after the run** — Six publication times, debrief completion, actual duration and explanation of any deviation from about 120 minutes, access and isolation outcomes, and each team's independent task results and debrief trade-off.
+- **Record after the run** — Six publication times, debrief completion, actual introduction-to-debrief duration including interruptions, phase and total variances from the 120-minute schedule, access and isolation outcomes, and each team's brief use, chart use, and independent task results and trade-off.
 - **Decision** — Mark the rehearsal passed when the six published quarters and debrief meet the pacing target, access and isolation checks pass with zero failures, both teams pass the independent tasks, and each team explains a trade-off. Record any unmet or unobserved criterion, its follow-up owner and the affected check to repeat before pilot invitations.
