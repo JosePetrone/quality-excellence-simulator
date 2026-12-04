@@ -38,9 +38,22 @@ For each task, record **Independent** for a correct unaided first attempt, **Pro
 | --- | ---: | --- |
 | Standings | 2 min | Review published standings and eligibility. |
 | KPI trends | 4 min | Ask each team to use its charts to describe a change across the six quarters. |
-| Decision impacts | 6 min | Privately ask each team to revisit an earlier quarter and explain a trade-off. Credit a specific choice, its timing, and a link to an observed trend. Record the quarter revisited, the reasoning, and whether prompting was needed. |
+| Decision impacts | 6 min | Run the private team results review below and time the full review block. |
 | ISO 9001 discussion | 5 min | Discuss links to general quality-management principles. Use clause references only after verification against authorized text. |
 | Lessons learned | 3 min | Ask what each team would carry into a similar service operation. |
+
+### Team results review
+
+Ask Cedar and Maple privately, “Revisit an earlier published quarter. Using your results review, explain a trade-off your team made. What did you choose, when did its effect occur, what changed in your performance, and what was the financial consequence?”
+
+Record the quarter reviewed and whether the team demonstrates each of the following on its first attempt:
+
+- A specific investment choice.
+- When an effect took place and the source quarter for an applied effect.
+- An observed KPI change using the baseline or prior published quarter comparison.
+- A financial consequence supported by the selected quarter’s financial results.
+
+Credit an independent review when all four elements are demonstrated without a hint. Use the existing scoring labels for other outcomes. Record each team's elapsed time from the neutral prompt to its answer and the duration of the full review block from its start to its end. Keep the 120-minute session clock running through the review and any interruptions. Record observations by alias without credentials or private decision or KPI values.
 
 ## Evidence sheet
 
@@ -55,6 +68,8 @@ Use role names or aliases. Record observations without credentials, private deci
 | Refresh recovery by role | |
 | Own-team detail isolation and instructor-only debrief | |
 | Latest published summary and shared score release | |
+| Q1 before and after publication, both teams’ own-detail isolation and release timing | |
+| Q6 before and after publication, both teams’ own-detail isolation and release timing | |
 | Own-team charts after publication and all six quarters available after Q6 | |
 | Final standings hidden before Q6 publication and consistent afterward | |
 | Retention operator and seven-day expiry date | |
@@ -83,14 +98,17 @@ Use role names or aliases. Record observations without credentials, private deci
 | Maple | Q2 chart comparison and quarter review | | | | |
 | Cedar | Q3 decision explained using feedback | | | | |
 | Maple | Q3 decision explained using feedback | | | | |
-| Cedar | Q6 earlier-quarter review and trend-based trade-off | | | | |
-| Maple | Q6 earlier-quarter review and trend-based trade-off | | | | |
+
+| Alias | Quarter reviewed | Prompt time | Answer time | Elapsed | Choice | Effect timing | Observed KPI change | Financial consequence | Status and prompting |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cedar | | | | | | | | | |
+| Maple | | | | | | | | | |
 
 | Debrief step | Target | Actual start/end | Observation |
 | --- | --- | --- | --- |
 | Standings | 2 min | | |
 | KPI trends | 4 min | | |
-| Decision impacts | 6 min | | |
+| Decision impacts and team results review | 6 min | | Record full review block elapsed time |
 | ISO 9001 discussion | 5 min | | |
 | Lessons learned | 3 min | | |
 
@@ -112,9 +130,15 @@ Use role names or aliases. Record observations without credentials, private deci
 - The operator requested three additional trends for teams to review after publication: nonconforming transactions (PPM), cost of poor quality (dollars), and employee productivity (transactions per hour).
 - The operator reported about 105 minutes from start to finish, roughly 15 minutes under the 120-minute target and 15 minutes longer than the prior rehearsal. Phase timings, publication and debrief completion, isolation after publication, and individual team task evidence are awaiting confirmation.
 
+### Sprint 009 follow-up observations
+
+- The operator reported that the three-computer run had no technical issues during play and each team could see only its own detailed results after each quarter. The private HTTPS relay was restored during setup.
+- The saved session contained all six published quarters. A read-only reconciliation reproduced employee productivity for both teams across all six quarters. Both teams increased training purchases in Q3 while productivity fell from Q2 because less training and technology took effect in Q3. The extra Q3 training was scheduled for Q4.
+- The operator reported that the review took longer. Exact elapsed time, phase timings, and each team's independently observed and timed trade-off explanation remain unconfirmed.
+
 ### Readiness decision
 
 - **Current status** — Operator observations recorded. Pacing and remaining per-team evidence need attention before a readiness pass.
 - **Owner** — Project owner and instructor.
-- **Record after the run** — Six publication times, debrief completion, actual introduction-to-debrief duration including interruptions, phase and total variances from the 120-minute schedule, access and isolation outcomes, and each team's brief use, chart use, and independent task results and trade-off.
+- **Record after the run** — Six publication times, debrief completion, actual introduction-to-debrief duration including interruptions, phase and total variances from the 120-minute schedule, access and isolation outcomes, and each team's brief use, chart use, independent task results, and timed four-element trade-off review. Record the elapsed time for the full review block.
 - **Decision** — Mark the rehearsal passed when the six published quarters and debrief meet the pacing target, access and isolation checks pass with zero failures, both teams pass the independent tasks, and each team explains a trade-off. Record any unmet or unobserved criterion, its follow-up owner and the affected check to repeat before pilot invitations.

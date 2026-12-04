@@ -3,7 +3,7 @@
 | Risk | Likelihood | Impact | Mitigation | Status |
 | --- | --- | --- | --- | --- |
 | Example numbers become accidental requirements | Medium | High | Require written rules and independently computed fixtures before engine coding. | Mitigated for professional-pilot-v1 |
-| Cash and spending authorization drift | Medium | High | Specify reconciliation and assert exact state transitions. | Open |
+| Cash and spending authorization drift | Medium | High | Assert exact state transitions and reconcile profit, closing cash and remaining authority with the selected published results in browser verification. | Open |
 | A team can see a competitor's private decisions | Medium | High | Verified role-scoped polling, mutation, quarterly publication, final standings and charts locally, including clearing results on sign-out or revoked access. Recheck private HTTPS access before invitations. | Local checks passed |
 | Double resolution or loss of state disrupts a round | Medium | High | Verified concurrent resolution, rollback, restart and browser refresh locally. | Local checks passed |
 | Prototype cost or classroom time exceeds intake bounds | Medium | Medium | Review infrastructure costs before purchase and record phase timings at rehearsal. | Open |

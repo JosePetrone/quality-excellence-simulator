@@ -1,0 +1,8 @@
+# Sprint 009 acceptance
+
+1. Seven charts show only published own-team points, with units and readable selected values. Maintain dollar profit and verify a loss in dollars and percent. Verify exact values and chronological Q1–Q6 after publication and refresh, with narrow viewport keyboard and touch selection.
+2. Selected results show all seven values and signed deltas from baseline and prior published quarter when present. Percentage deltas use percentage points. Submitted blocks and total spending, immediate and applied effects with source quarter, later effects including after Q6, and observed outcomes are clear. Verify discriminators in blueprint.
+3. Show revenue, base expenses, quality cost, improvement spending, profit, closing cash and remaining authority from published finances. Reconcile profit, closing cash and remaining authority against engine fields.
+4. Verify team payloads and UI before and after Q1 and Q6 publication with distinct teams and instructor. Preserve existing shared scores, standings and instructor controls. Verify no unpublished or competing details, and cleanup on sign-out, role switch and invalidated access.
+5. Update the three-computer runbook and evidence sheet with separate team trade-off observations, timing from prompt to response and whole review block duration. Credit choice, timing, KPI change and financial consequence. Preserve isolation checks, privacy, running clock through interruptions and the 120-minute target. The owner and instructor conduct the rehearsal and decide readiness.
+6. Run Node suites, syntax checks, git diff check and local three-role browser verification. Record results and obtain fresh inspection.

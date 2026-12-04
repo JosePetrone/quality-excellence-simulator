@@ -71,3 +71,13 @@ Use different decisions for the two teams. For Cedar, enter three training and t
 Inspect each team's scoped session response and visible charts before and after Q1 and Q6 publication. Before publication, verify that the latest resolved quarter is absent from the published rounds and charts. After Q6 publication, verify Q1 through Q6 are selectable on both teams’ screens, including after a refresh. Check selection by keyboard and touch at narrow width and verify the selected values and effects are readable without hover. Sign out, switch team credentials, and verify old results are cleared. Revoke one team credential and verify the expired or invalid credential path removes charts and resets the selection.
 
 Once both app features are verified, the owner and instructor use the [full facilitated rehearsal](FACILITATED_REHEARSAL.md) to capture brief use, chart use, and decision reasoning per team, plus the actual introduction-to-debrief duration against 120 minutes.
+
+## Deeper team results review
+
+Use three isolated browser contexts with a disposable pilot session. Give Cedar one training, two process and two complaint blocks in Q1, one process block in Q2, and no blocks in Q3. In Q4, give Cedar five complaint and five risk blocks. Give Maple distinct decisions. In Q6, give Cedar one delayed investment.
+
+After Q2 publication, check all seven charts and the observed outcomes table. Cedar's Q2 operating profit is $62,500 and its margin is 12.50%. The profit increased by $2,500 from baseline and by $62,500 from Q1. Check 27,500 PPM, $27,500 poor quality cost, and 2.04 transactions/hour. Check the two Q1 process blocks applied in Q2 and the one Q2 process block scheduled for Q3. Reconcile profit, closing cash of $162,500 and remaining authority of $40,000 against the published inputs. Check Q1 has only a baseline comparison and Q4 displays a loss in dollars and percent.
+
+Compare each role's session payload and rendered review before and after Q1 and Q6 publication. Verify Q6 remains hidden until release, all six quarters remain selectable after refresh, and the delayed Q6 effect is scheduled beyond the session. Verify the selected values and comparisons with keyboard and touch at narrow width. Check the instructor can still resolve, publish and access the debrief. Verify that sign-out, changing teams, and revoked access clear the previous review.
+
+Use the facilitator runbook to measure each team's private four-element trade-off review and the elapsed review block in the next timed three-computer rehearsal.

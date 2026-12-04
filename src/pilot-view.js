@@ -8,14 +8,23 @@ const currency = new Intl.NumberFormat("en-US", {
 });
 const money = (value) => currency.format(value);
 const fixed = (value) => value.toFixed(2);
+const percent = (value) => `${fixed(value)}%`;
+const percentagePoints = (value) => `${fixed(value)} percentage points`;
+const score = (value) => `${fixed(value)} / 100`;
+const ppm = (value) => `${value.toLocaleString("en-US")} PPM`;
+const productivity = (value) => `${fixed(value)} transactions/hour`;
 const formatList = new Intl.ListFormat("en-US");
 const categories = Object.entries(investmentLabels);
 const form = element("decision-form");
 const reviewQuarter = element("results-quarter");
 const trendMetrics = [
-  { label: "On-time delivery", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: (amount) => `${fixed(amount)}%` },
-  { label: "Customer satisfaction", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: (amount) => `${fixed(amount)} / 100` },
+  { label: "On-time delivery", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: percent, formatChange: percentagePoints },
+  { label: "Customer satisfaction", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: score },
   { label: "Operating profit", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, format: money },
+  { label: "Nonconforming transactions", baseline: 40_000, value: ({ kpis }) => kpis.nonconformingPpm, format: ppm },
+  { label: "Cost of poor quality", baseline: 40_000, value: ({ kpis }) => kpis.poorQualityCost, format: money },
+  { label: "Employee productivity", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, format: productivity },
+  { label: "Operating profit margin", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, format: percent, formatChange: percentagePoints },
 ];
 const errors = {
   "invalid-blocks": "Enter a whole number from 0 to 5 in each category.",
@@ -65,13 +74,28 @@ function decisionFacts(decision) {
 
 function performanceRows(kpis) {
   return [
-    ["Customer satisfaction", `${fixed(kpis.satisfaction)} / 100`],
-    ["Operating profit margin", `${fixed(kpis.operatingMarginPercent)}%`],
-    ["On-time delivery", `${fixed(kpis.onTimePercent)}%`],
-    ["Nonconforming transactions", `${kpis.nonconformingPpm.toLocaleString("en-US")} PPM`],
+    ["Customer satisfaction", score(kpis.satisfaction)],
+    ["Operating profit margin", percent(kpis.operatingMarginPercent)],
+    ["On-time delivery", percent(kpis.onTimePercent)],
+    ["Nonconforming transactions", ppm(kpis.nonconformingPpm)],
     ["Cost of poor quality", money(kpis.poorQualityCost)],
-    ["Employee productivity", `${fixed(kpis.transactionsPerHour)} transactions/hour`],
+    ["Employee productivity", productivity(kpis.transactionsPerHour)],
   ];
+}
+
+function financeRows(finances, includeOpeningBalances = false) {
+  const rows = [
+    ["Revenue", money(finances.revenue)],
+    ["Base expense", money(finances.baseExpense)],
+    ["Cost of poor quality", money(finances.poorQualityCost)],
+    ["Improvement spend", money(finances.improvementSpend)],
+    ["Operating profit", money(finances.operatingProfit)],
+  ];
+  if (includeOpeningBalances) rows.push(["Opening cash", money(finances.openingCash)]);
+  rows.push(["Closing cash", money(finances.closingCash)]);
+  if (includeOpeningBalances) rows.push(["Available spending authority", money(finances.availableAllowance)]);
+  rows.push(["Remaining spending authority", money(finances.closingAllowance)]);
+  return rows;
 }
 
 function detailResult(alias, decision, result, label = "") {
@@ -84,13 +108,7 @@ function detailResult(alias, decision, result, label = "") {
     node("h3", "Performance"),
     facts(performanceRows(kpis)),
     node("h3", "Financial results"),
-    facts([
-      ["Revenue", money(finances.revenue)], ["Base expense", money(finances.baseExpense)],
-      ["Cost of poor quality", money(finances.poorQualityCost)], ["Improvement spend", money(finances.improvementSpend)],
-      ["Operating profit", money(finances.operatingProfit)], ["Opening cash", money(finances.openingCash)],
-      ["Closing cash", money(finances.closingCash)], ["Available spending authority", money(finances.availableAllowance)],
-      ["Remaining spending authority", money(finances.closingAllowance)],
-    ]),
+    facts(financeRows(finances, true)),
     node("h3", "Decision effects"),
   );
   const effects = node("ul");
@@ -200,8 +218,8 @@ function showInvestmentFeedback(rounds = []) {
   if (latest) appendInvestmentEffects(content, latest, rounds.at(-2));
 }
 
-function appendInvestmentEffects(content, round, previous) {
-  const observed = Object.fromEntries(performanceRows(round.result.kpis));
+function appendInvestmentEffects(content, round, previous, includeObservations = true) {
+  const observed = includeObservations ? Object.fromEntries(performanceRows(round.result.kpis)) : null;
   const groups = [
     ["immediate", "Took effect this quarter", round],
     ["applied", "Took effect from an earlier quarter", previous],
@@ -222,7 +240,8 @@ function appendInvestmentEffects(content, round, previous) {
       } else {
         const effects = investmentEffects[category];
         const directions = effects.map(([, direction]) => direction);
-        item.append(` — Investment effect: supports ${formatList.format(directions)}.`, node("span",
+        item.append(` — Investment effect: supports ${formatList.format(directions)}.`);
+        if (observed) item.append(node("span",
           `Observed Q${round.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
           "investment-observation"));
       }
@@ -300,24 +319,53 @@ function trendChart(metric, rounds, selectedIndex) {
   return card;
 }
 
+function formatChange(metric, amount) {
+  const rounded = Number(fixed(amount));
+  const format = metric.formatChange ?? metric.format;
+  return `${rounded > 0 ? "+" : ""}${format(rounded || 0)}`;
+}
+
+function compareOutcomes(round, previous) {
+  const columns = ["Metric", `Q${round.quarter}`, "Starting baseline", "Change from baseline"];
+  if (previous) columns.push(`Q${previous.quarter}`, `Change from Q${previous.quarter}`);
+  const rows = trendMetrics.map((metric) => {
+    const selected = metric.value(round.result);
+    const row = [
+      metric.label,
+      metric.format(selected),
+      metric.format(metric.baseline),
+      formatChange(metric, selected - metric.baseline),
+    ];
+    if (previous) {
+      const prior = metric.value(previous.result);
+      row.push(metric.format(prior), formatChange(metric, selected - prior));
+    }
+    return row;
+  });
+  return resultsTable("Observed quarter outcomes", columns, rows);
+}
+
 function showSelectedRound(rounds) {
   const index = reviewQuarter.selectedIndex;
   const round = rounds[index];
+  const previous = rounds[index - 1];
   const charts = element("trend-charts");
   const detail = element("selected-result");
   charts.replaceChildren(...trendMetrics.map((metric) => trendChart(metric, rounds, index)));
-  const title = node("h3", `Quarter ${round.quarter} investment review`);
+  const title = node("h3", `Quarter ${round.quarter} results review`);
   title.id = "selected-result-title";
   detail.replaceChildren(
     title,
     node("h3", "Submitted investment blocks"),
     decisionFacts(round.decision),
+    node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`),
     node("h3", "Investment timing"),
   );
-  appendInvestmentEffects(detail, round, rounds[index - 1]);
+  appendInvestmentEffects(detail, round, previous, false);
   detail.append(
-    node("h3", "Observed quarter outcomes"),
-    facts(performanceRows(round.result.kpis)),
+    compareOutcomes(round, previous),
+    node("h3", "Financial results"),
+    facts(financeRows(round.result.finances)),
   );
 }
 
