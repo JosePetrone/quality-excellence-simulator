@@ -15,7 +15,7 @@ Run one professional-level session with one instructor and two teams, Cedar and 
 | --- | --- |
 | 0–10 min | Give the standard introduction to the business objective, quarterly cadence and submission process. Leave the recovery steps, results location and expected attribution out of the introduction. |
 | 10–25 min | Q1. Observe each team's use of the in-app brief before giving the six-block challenge. Allow time to deliberate. Wait for both accepted submissions, then resolve and publish. |
-| 25–40 min | Q2. Set up a different process investment from Q1. Allow deliberation, collect both submissions, resolve and verify that the team summary still shows Q1 before publishing Q2. |
+| 25–40 min | Q2. Set up a different process investment from Q1. Observe whether teams use the read-only prior block counts beside the editable inputs. Collect both submissions, resolve and verify that the team summary still shows Q1 before publishing Q2. |
 | 40–55 min | Q3. After Q2 publishes, assess feedback attribution, chart use, and the next decision before each team submits. Finish Q3 with both submissions, resolution and publication. |
 | 55–70 min | Q4. Allow deliberation, collect both submissions, resolve and publish. |
 | 70–85 min | Q5. Allow deliberation, collect both submissions, resolve and publish. |
@@ -37,7 +37,7 @@ For each task, record **Independent** for a correct unaided first attempt, **Pro
 | Activity | Target | Facilitation |
 | --- | ---: | --- |
 | Standings | 2 min | Review published standings and eligibility. |
-| KPI trends | 4 min | Use the instructor-only Q1–Q6 comparison to prepare discussion. Ask each team to describe a change using its own charts. |
+| KPI trends | 4 min | Use the instructor-only Q1–Q6 charts for QES and the seven performance measures. Look up exact values in the comparison tables. Ask each team to describe a change using its own charts. |
 | Decision impacts | 6 min | Use the instructor’s selected examples to prepare prompts. Run the private team results review below and time the full review block. |
 | ISO 9001 discussion | 5 min | Have each team open a published quarter’s Learning Insights and discuss the evidence it would look for in a service operation. The pilot uses ISO 9001:2015 as its teaching edition. |
 | Lessons learned | 3 min | Ask what each team would carry into a similar service operation. |
@@ -55,7 +55,7 @@ Record the quarter reviewed and whether the team demonstrates each of the follow
 
 Credit an independent review when all four elements are demonstrated without a hint. Use the existing scoring labels for other outcomes. Record each team's elapsed time from the neutral prompt to its answer and the duration of the full review block from its start to its end. Keep the 120-minute session clock running through the review and any interruptions. Record observations by alias without credentials or private decision or KPI values.
 
-Use the decision-to-outcome map to check that the team can distinguish the application quarter from the purchase quarter and identify which observed KPI changed. Discuss the investment's purchase-quarter cost and concurrent financial results as separate evidence. Keep the side-by-side dashboard and both teams' decision examples on the instructor's computer during this exercise.
+Use the decision-to-outcome map to check that the team can distinguish the application quarter from the purchase quarter and identify which observed KPI changed. For Q1, the map shows the starting baseline, disruption-only result, immediate investment effects and costs, and the published outcome for six KPIs. Discuss the investment's purchase-quarter cost and concurrent financial results as separate evidence. Keep the comparison charts, exact tables and both teams' decision examples on the instructor's computer during this exercise.
 
 ## Evidence sheet
 
@@ -135,7 +135,7 @@ Use role names or aliases. Record observations without credentials, private deci
 
 ### Sprint 009 follow-up observations
 
-- The operator reported that the three-computer run had no technical issues during play and each team could see only its own detailed results after each quarter. The private HTTPS relay was restored during setup.
+- The operator reported that the three-computer run had no technical issues during play and each team could see only its own detailed results after each quarter. The operator described the instructor’s questions and back-and-forth as normal facilitation. The operator noticed fewer questions about how the interface worked as teams became familiar with it and expects later discussions to center more on interpreting results and connecting them to specific ISO 9001 clauses. The specific prompts and each team’s four trade-off elements were not confirmed. The private HTTPS relay was restored during setup.
 - The saved session contained all six published quarters. A read-only reconciliation reproduced employee productivity for both teams across all six quarters. Both teams increased training purchases in Q3 while productivity fell from Q2 because less training and technology took effect in Q3. The extra Q3 training was scheduled for Q4.
 - The operator reported that the review took longer. Exact elapsed time, phase timings, and each team's independently observed and timed trade-off explanation remain unconfirmed.
 
@@ -144,11 +144,22 @@ Use role names or aliases. Record observations without credentials, private deci
 - On December 4, the operator reported that the instructor and both teams connected and completed six quarters. Exact session and review timings and each team's independent trade-off explanation were not recorded in this follow-up.
 - Both teams observed that Q1 customer satisfaction fell despite an immediate complaint-management contribution. The engine confirms that the opening disruption depresses satisfaction and the investment offsets part of that drop. Show both contributions alongside the observed score in the decision-to-outcome map.
 - The operator observed teams using applied and upcoming investment effects to guide subsequent allocations. Teams scrolled between the form and prior results to check their previous allocations. Show each category's previous published block count alongside the current input.
-- The instructor found the six-quarter comparison tables and the ISO discussion prompt. The rehearsal follow-up calls for presentation charts and verified ISO learning links within the instructor debrief itself.
+- The instructor found the six-quarter comparison tables and the ISO discussion prompt. The instructor uses the prompt to guide discussion while teams open their published ISO 9001:2015 Learning Insights.
+
+### Sprint 011 follow-up
+
+- At the next timed rehearsal, observe whether each team can distinguish the starting baseline from the disruption-only and published results, find its prior published blocks from the decision form and use the current effect feedback.
+- Check that the instructor can present the comparison charts and exact tables after Q6 publication, and confirm the role boundaries on the three rehearsal computers. Capture human observations in the evidence sheet. Local browser checks are recorded in [validation](VALIDATION.md#rehearsal-follow-up-and-instructor-charts).
+
+- December 4 live Sprint 011 observation. A team initially missed the prior allocation counts beneath the investment names on its Q2 form. A read-only check of both live team views confirmed that all five counts were visible in fresh browser sessions.
+- Approved target for the next planning update. Use the [three-column prior allocation mock-up](../references/qualityedge-prior-allocation-mockup.png). Put the published count immediately beside the editable current count on the same row, with distinct quarter headings and explicit zero counts. Verify that a team can identify both counts without a hint on desktop and at narrow width. The mock-up uses sample values.
+
+- The operator reported completing all six quarters in the Sprint 011 rehearsal and found the numeric Q1 breakdown after navigating to Your published results. The later-quarter effect list raised a separate question about the size of modeled contributions. The operator later reported approximately two hours total and said both teams used their ISO 9001 Learning Insights to discuss each quarter’s reflection and the clauses related to their decisions. Exact phase, publication and review-block timings and each team’s separately assessed unaided trade-off explanation remain unconfirmed. The private HTTPS relay was restored during setup.
+- The operator requested instructor access to the same published ISO 9001 Learning Insights the teams see, so the instructor can lead the Final Debrief from their own screen. Carry this into the next planning update. Sprint 011 retains the team insights and the instructor discussion prompt.
 
 ### Readiness decision
 
-- **Current status** — Operator observations recorded. Pacing and remaining per-team evidence need attention before a readiness pass.
+- **Current status** — The operator reported approximately two hours total. Detailed pacing, per-team independent results and complete live access and isolation evidence still need confirmation before a readiness pass.
 - **Owner** — Project owner and instructor.
 - **Record after the run** — Six publication times, debrief completion, actual introduction-to-debrief duration including interruptions, phase and total variances from the 120-minute schedule, access and isolation outcomes, and each team's brief use, chart use, independent task results, and timed four-element trade-off review. Record the elapsed time for the full review block.
 - **Decision** — Mark the rehearsal passed when the six published quarters and debrief meet the pacing target, access and isolation checks pass with zero failures, both teams pass the independent tasks, and each team explains a trade-off. Record any unmet or unobserved criterion, its follow-up owner and the affected check to repeat before pilot invitations.

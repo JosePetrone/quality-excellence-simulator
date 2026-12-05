@@ -1,62 +1,57 @@
-# Sprint 010 Architect briefing
+# Sprint 011 Architect briefing
 
 ## Where things stand
 
-The updated quarterly review and instructor debrief are implemented and verified locally. The owner and instructor still need to assess an updated timed rehearsal before inviting pilot participants.
+Teams can explain how the Q1 disruption and investment choices contributed to their published results. When entering allocations from Q2 onward, they can see the preceding published counts. The instructor can present both teams' performance after Q6 publication. The updated experience passed local checks. The operator reported completing a private HTTPS rehearsal in approximately two hours.
 
 ## Executive summary
 
-- **Business outcome** — Teams can explain a decision's timing, distinguish modeled contributions from observed performance, and connect all seven measures to quality-management practice. The instructor can present the official standings and compare the teams' six published quarters.
-- **Current focus** — Rehearse the updated review and debrief on three computers over private HTTPS and gather each team's timed trade-off explanation.
-- **What is proven** — All 23 Node tests passed. Three isolated browser contexts verified the separate team and instructor views, Q1 and Q6 publication boundaries, all 12 productivity readings, clause links, and the debrief evidence.
-- **What is not live** — The updated timed private HTTPS rehearsal and pilot invitations remain pending. The 2015 edition serves as the labeled pilot teaching reference.
+- **Business outcome** — Teams can separate the disruption, immediate investment contributions and spending in the Q1 map, then see their last published allocations while deciding. The instructor can present Q1–Q6 trends beside the exact tables and official standings.
+- **Current focus** — Observe whether teams can use the updated views unaided and complete the full facilitated session in about 120 minutes.
+- **What is proven** — The Node suite and both Chrome harnesses passed. Local checks reconciled all six Q1 KPI rows, five prior allocation counts and 96 chart values, and verified role and publication boundaries.
+- **What is not live** — Pilot invitations remain pending detailed live timing, access and isolation evidence, and individual trade-off assessments.
 
 ## Readiness signals
 
 | Signal | Status | Evidence |
 | --- | --- | --- |
-| Quarterly learning and timing | passed | Local tests distinguished current purchases from prior-quarter effects, verified all seven clause links, and checked the zero-investment prompt after refresh. |
-| Publication and debrief privacy | passed | Three authenticated contexts verified both release boundaries, private detail and credential cleanup. |
-| Timed private HTTPS rehearsal | attention | The owner and instructor still need elapsed timings and separate first-attempt trade-off observations on the updated experience. |
+| Q1 map and previous allocation counts | passed | Four allocation cases reconciled with the engine and published records. Counts included zeros and stayed tied to the correct team and prior published quarter through draft edits and refresh. |
+| Instructor trends and publication boundaries | passed | Eight charts matched 96 plotted values to published results and exact tables. Three authenticated roles verified resolved and published states, sign-out and credential switching. |
+| Timed private HTTPS rehearsal | attention | The operator reported approximately two hours total. Exact phase and review timings, live access and isolation evidence, and both teams’ separately timed unaided explanations remain unconfirmed. |
 
 ## Validation / test status
 
 **Tests:** 23 passing, 0 failing.
 
-- `node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts` exited 0 on Node v24.22.3, with zero skipped or cancelled. Local loopback used sandbox escalation.
-- `node --check src/pilot-view.js`, `node --check tests/sprint-010-browser.mjs`, and `git diff --check` exited 0. The repository has no configured build, static type-check, or lint command.
-- `CODEX_PLAYWRIGHT_CORE=/home/josepetrone/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/google-chrome QUALITYEDGE_SCREENSHOTS_DIR=/tmp node tests/sprint-010-browser.mjs` exited 0 in Chrome 158.0.8127.88. The Builder and flight controller reran the browser check after the inspection correction.
+- `node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts` exited 0 on Node v24.22.3, with zero skipped or cancelled. The Builder used approved sandbox escalation for the disposable loopback server. The controller independently reran the suite.
+- `CODEX_PLAYWRIGHT_CORE=/home/josepetrone/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/google-chrome node tests/sprint-010-browser.mjs` exited 0 in Chrome 158.0.8127.88 with three isolated role contexts.
+- `CODEX_PLAYWRIGHT_CORE=/home/josepetrone/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/google-chrome QUALITYEDGE_SCREENSHOTS_DIR=/tmp/qualityedge-s011-builder node tests/sprint-011-browser.mjs` exited 0 in the same Chrome version. The controller independently reran the harness with the same result. The Builder inspected the draft and Q1 review at 390 pixels and the chart layouts at 1440 and 390 pixels.
+- `node --check src/pilot-view.js`, `node --check tests/sprint-011-browser.mjs`, and `git diff --check` exited 0. The repository has no configured build, static type-check or lint command.
 
 ## Evidence
 
-- The fixtures replicate a drop in productivity despite greater training purchases in Q3. Cedar dropped from 2.33 to 2.13 transactions/hour and Maple from 2.50 to 2.08. Their Q3 training applied in Q4. All 12 published productivity readings agreed with the team and instructor views.
-- The browser verified all seven learning links, an immediate complaint reflection, a delayed training reflection, and grounded zero-spend reflections in Cedar Q5 and Maple Q4. Reselecting Maple Q4 after a refresh restored the same decision-grounded prompt. The clause titles, paraphrases and sources are documented in [validation](../docs/VALIDATION.md#iso-90012015-teaching-sources).
-- The instructor compared exact Q1–Q6 values and official standings after Q6 publication. The decision examples distinguished purchase cost from observed effect-quarter KPIs and finances. Cedar's Q4 showed a $35,000 loss. Maple's Q6 purchase was labeled pending for Q7 beyond the session, with no observed outcome.
-- Separate browser contexts and full responses established own-team detail and the shared scores projection before and after Q1 and Q6 publication. Checks included refresh, keyboard and touch at 390 pixels, sign-out, credential switching and revocation.
-- The [facilitator runbook](../docs/FACILITATED_REHEARSAL.md#team-results-review) records the decision, effect timing, observed change, financial consequence, prompting, individual and block durations, and running session time. Those live observations and the owner's and instructor's readiness decision remain pending.
+- With equal $20,000 spending, two complaint blocks raised Q1 satisfaction from the disruption-only 64 to 70. Two delayed blocks left satisfaction at 64. Both decisions reduced margin from the disruption-only 10% to 6%. A mixed fixture reached 67 with one complaint block. The zero-spend fixture confirmed the disruption-only values across all six measures. The browser reselected Q1 after Q6 to verify the published breakdown.
+- The Q2 and Q3 forms displayed the preceding own-team publication for all five categories, including zeros and a change between quarters. Local checks covered keyboard and touch at 390 pixels, refresh and a draft edit.
+- The full instructor projection matched eight charts and both exact tables across six quarters. Fixtures included a $40,000 operating loss, a negative margin and a flat productivity series. Separate role contexts checked full team projections before and after releases, including when results had been resolved but withheld, with additional refresh, sign-out and credential switching checks. The Sprint 010 regression covered standings, examples, team ISO learning links and credential revocation.
+- The visual check identified a clipped productivity tick label. The Builder shortened the tick to its numeric value, placed the unit in the chart caption and verified that all tick labels fit within the chart.
+- The [facilitator runbook](../docs/FACILITATED_REHEARSAL.md) preserves the owner and instructor readiness criteria and keeps timed live observations separate from browser automation. The December 4 operator reported six completed quarters in approximately two hours and both teams discussing their ISO 9001 reflections and related clauses for each quarter. Exact timings and independently scored trade-off explanations remain unconfirmed.
 
 ## Plan corrections
 
-The first review required explicit effect-quarter KPI and finance evidence and made the rehearsal recording requirements testable. The first inspection found that the zero-spend prompt needed to ask about the team's recorded training choice. The corrected prompt and its browser assertions passed the second inspection. No roadmap drift was identified.
+None. The approved scope held with no roadmap drift.
 
 ## Flight record
 
-**Class** — Critical. The review and debrief read persisted simulation results from role-filtered snapshots. Private details must remain within the existing access and publication boundaries. Baseline git state was `a047006`. Distinct decisions, unpublished and published Q1 and Q6 states, and credential invalidation exercised the boundaries.
+**Class** — Critical. Published team decisions and results feed the presentation changes. Baseline HEAD and local origin/main were `6d7d1f6`. Team details remained scoped to the team and instructor. Charts displayed both teams only in the instructor view after Q6 publication. The applied blueprint records the underlying data paths and discriminating fixtures.
 
-**Plan decisions** — 3 of 3. Review 1 requested fixes, review 2 approved implementation, and review 3 approved the narrow inspection repair.
+**Plan decisions** — 1 of 3. A fresh Architect passed the exact Builder plan before code changes.
 
-**Inspection decisions** — 2 of 3. Inspection 1 requested a fix and inspection 2 passed.
+**Inspection decisions** — 1 of 3. A fresh Architect passed all five acceptance criteria after reviewing the implementation and evidence.
 
-| ID | Phase and round | Severity | Criterion and path | Evidence | Required correction | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| PLAN-001 | Plan review 1 | blocking | Acceptance 3, debrief evidence | Plan needed explicit observable evidence at the effect quarter and separate purchase cost. | Render and assert actual affected KPIs and concurrent finances, with Q7 pending and no observation. | resolved in plan review 2 |
-| PLAN-002 | Plan review 1 | blocking | Acceptance 5, rehearsal evidence | Plan needed explicit scoring and timing fields. | Record all four trade-off elements, prompting, individual and block durations, the running session clock, separate live and automated evidence and the readiness owner. | resolved in plan review 2 |
-| INSPECT-001 | Inspection 1 | blocking | Acceptance 2, zero-investment reflection | The prompt asked about a hypothetical need for evidence instead of the recorded choice. | Ground the prompt in the decision to buy zero training and verify both quarter headings and refresh behavior. | resolved in inspection 2 |
-
-The BSI citation verified through its indexed primary-source PDF can redirect when opened directly. The source remains documented alongside the ANSI standard preview and ISO/IAF guidance. No residual risk was formally accepted.
+No findings or deferred advisories were recorded. No residual risk was formally accepted.
 
 ## Recommended next Architect action
 
-- **Do** — Conduct the updated three-computer private HTTPS rehearsal and record release behavior, each team's unaided decision explanation, and the timing of the review and full session.
+- **Do** — Complete the missing live evidence for role isolation, publication timing, each team’s unaided four-part trade-off explanation, and individual, review-block, phase and exact session durations. Record existing evidence and repeat affected checks where needed.
 - **Owner** — Project owner and instructor.
-- **Decision** — Assess rehearsal evidence against the runbook before inviting pilot participants.
+- **Decision** — Apply the facilitator runbook criteria before inviting pilot participants.

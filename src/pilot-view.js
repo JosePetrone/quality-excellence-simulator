@@ -1,4 +1,4 @@
-import { BLOCK_COST, QUARTERS } from "./simulation.ts";
+import { BLOCK_COST, QUARTERS, initialTeamState, resolveQuarter } from "./simulation.ts";
 import { explain, investmentLabels } from "./participant.ts";
 
 const element = (id) => document.getElementById(id);
@@ -26,6 +26,9 @@ const trendMetrics = [
   { label: "Employee productivity", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, format: productivity },
   { label: "Operating profit margin", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, format: percent, formatChange: percentagePoints },
 ];
+const disruptedQ1 = resolveQuarter(initialTeamState(), Object.fromEntries(
+  categories.map(([category]) => [category, 0]),
+)).result;
 const errors = {
   "invalid-blocks": "Enter a whole number from 0 to 5 in each category.",
   "over-allowance": "Your planned spend exceeds the spending allowance. Remove blocks to fit the allowance and try again.",
@@ -170,16 +173,32 @@ function detailResult(alias, decision, result, label = "") {
   return detail;
 }
 
+const previousAllocations = new Map();
 const inputs = categories.map(([name, label]) => {
   const row = node("div", undefined, "input-row");
   const caption = node("label", label);
   caption.htmlFor = name;
   const input = node("input");
   Object.assign(input, { id: name, name, type: "number", min: "0", max: "5", step: "1", defaultValue: "0", required: true });
-  row.append(caption, input);
+  const description = node("small", undefined, "previous-allocation");
+  description.id = `previous-${name}`;
+  description.hidden = true;
+  previousAllocations.set(input, description);
+  const labels = node("div");
+  labels.append(caption, description);
+  row.append(labels, input);
   element("pilot-inputs").append(row);
   return input;
 });
+
+function showPreviousAllocations(round) {
+  for (const [input, description] of previousAllocations) {
+    description.hidden = !round;
+    description.textContent = round ? `Q${round.quarter} published · ${blockCount(round.decision[input.name])}` : "";
+    if (round) input.setAttribute("aria-describedby", description.id);
+    else input.removeAttribute("aria-describedby");
+  }
+}
 
 function updateBudgetWarning(message) {
   const warning = element("pilot-budget-warning");
@@ -243,6 +262,7 @@ function showTeam(state, quarterChanged) {
     ["Opening cash", money(state.budget.cash)],
   ] : [], element("pilot-budget"));
   form.hidden = state.phase !== "open" || !!state.decision;
+  showPreviousAllocations(form.hidden ? null : state.rounds.find(({ quarter }) => quarter === state.quarter - 1));
   displaySpend(form.hidden ? null : state.budget);
   const accepted = element("accepted-decision");
   accepted.replaceChildren();
@@ -452,6 +472,7 @@ function showSelectedRound(rounds) {
     node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`),
     node("h3", "Decision-to-outcome map"),
   );
+  if (round.quarter === 1) appendOpeningOutcomeMap(detail, round);
   appendInvestmentEffects(detail, round, previous, false);
   detail.append(
     compareOutcomes(round, previous),
@@ -459,6 +480,31 @@ function showSelectedRound(rounds) {
     facts(financeRows(round.result.finances)),
     learningReview(round),
   );
+}
+
+function appendOpeningOutcomeMap(detail, { decision, result }) {
+  const rows = trendMetrics.filter(({ label }) => label !== "Operating profit").map((metric) => {
+    const disrupted = metric.value(disruptedQ1);
+    const actual = metric.value(result);
+    let effect = "No immediate investment benefit.";
+    if (metric.label === "Customer satisfaction" && decision.complaints) {
+      effect = `${blockCount(decision.complaints)} in complaint management · ${fixed(actual - disrupted)} points above the disruption-only score.`;
+    }
+    if (metric.label === "Operating profit margin") {
+      effect = result.finances.improvementSpend
+        ? `${money(result.finances.improvementSpend)} spent in Q1 · ${formatChange(metric, actual - disrupted)} from the disruption-only margin.`
+        : "No immediate investment cost or benefit.";
+    }
+    return [metric.label, metric.format(metric.baseline), metric.format(disrupted), effect, metric.format(actual)];
+  });
+  const delayed = categories.filter(([category]) => result.explanations.includes(`scheduled.${category}`));
+  detail.append(node("p", "Scroll across to see all five columns.", "opening-map-scroll"));
+  detail.append(resultsTable("Q1 outcome breakdown",
+    ["Measure", "Starting baseline", "Disruption only", "Immediate investment effect or cost", "Published Q1"], rows, "opening-outcomes"));
+  if (delayed.length) {
+    const purchases = formatList.format(delayed.map(([category, label]) => `${label} (${blockCount(decision[category])})`));
+    detail.append(node("p", `${purchases} were purchased in Q1. Their operational effects are scheduled for Q2. The spending is included in Q1 margin.`));
+  }
 }
 
 function showTeamTrends(rounds = []) {
@@ -483,8 +529,9 @@ function showTeamTrends(rounds = []) {
   showSelectedRound(rounds);
 }
 
-function resultsTable(caption, columns, rows) {
+function resultsTable(caption, columns, rows, className = "") {
   const wrapper = node("div", undefined, "results-table");
+  if (className) wrapper.classList.add(className);
   wrapper.tabIndex = 0;
   wrapper.setAttribute("role", "region");
   wrapper.setAttribute("aria-label", caption);
@@ -569,6 +616,55 @@ function consequentialDecisions(rounds) {
   });
 }
 
+function svgNode(tag, attributes, content) {
+  const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
+  if (content !== undefined) item.textContent = content;
+  return item;
+}
+
+function debriefChart(metric, series, quarters) {
+  const chart = node("figure", undefined, "debrief-chart");
+  const caption = node("figcaption", metric.label);
+  const axisFormat = metric.label === "Employee productivity" ? fixed : metric.format;
+  if (axisFormat === fixed) caption.append(" ", node("small", "transactions/hour", "debrief-unit"));
+  chart.append(caption);
+  const legend = node("ul", undefined, "debrief-legend");
+  const svg = svgNode("svg", { viewBox: "0 0 400 142", role: "img", "aria-label": `${metric.label} by team, Q1 to Q6. Exact values follow in the tables.` });
+  const values = series.flatMap(({ values }) => values);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const x = (index) => 112 + index * 53;
+  const y = (value) => low === high ? 59 : 105 - (value - low) * 92 / (high - low);
+  const ticks = low === high ? [low] : [high, (high + low) / 2, low];
+  for (const value of ticks) {
+    svg.append(
+      svgNode("line", { x1: 110, x2: 380, y1: y(value), y2: y(value), class: "debrief-gridline" }),
+      svgNode("text", { x: 103, y: y(value), "dominant-baseline": "middle", "text-anchor": "end" }, axisFormat(value)),
+    );
+  }
+  quarters.forEach((quarter, index) => {
+    svg.append(svgNode("text", { x: x(index), y: 130, "text-anchor": "middle" }, `Q${quarter}`));
+  });
+  series.forEach(({ alias, values }, index) => {
+    legend.append(node("li", alias, `series-${index + 1}`));
+    const group = svgNode("g", { "aria-label": alias, class: `series-${index + 1}` });
+    group.append(svgNode("polyline", {
+      points: values.map((value, index) => `${x(index)},${y(value)}`).join(" "),
+    }));
+    values.forEach((value, quarterIndex) => {
+      const marker = index === 0
+        ? svgNode("circle", { cx: x(quarterIndex), cy: y(value), r: 3.5 })
+        : svgNode("rect", { x: x(quarterIndex) - 4, y: y(value) - 4, width: 8, height: 8 });
+      marker.append(svgNode("title", {}, `${alias} · Q${quarters[quarterIndex]} · ${metric.format(value)}`));
+      group.append(marker);
+    });
+    svg.append(group);
+  });
+  chart.append(legend, svg);
+  return chart;
+}
+
 function showDebrief(rounds) {
   const content = element("debrief-content");
   content.replaceChildren();
@@ -585,8 +681,6 @@ function showDebrief(rounds) {
     section.append(node("h3", heading), node("p", prompt));
     return section;
   });
-  const comparison = node("div", undefined, "debrief-comparison");
-  steps[1].append(comparison);
   const metrics = [{ label: "QES", value: (result) => result.qes, format: score }, ...trendMetrics];
   const rowUnits = {
     QES: { unit: "out of 100", format: fixed },
@@ -594,12 +688,21 @@ function showDebrief(rounds) {
     "Nonconforming transactions": { unit: "PPM", format: (value) => value.toLocaleString("en-US") },
     "Employee productivity": { unit: "transactions/hour", format: fixed },
   };
-  for (const { id, alias } of rounds[0].teams) {
+  const quarters = rounds.map(({ quarter }) => quarter);
+  const histories = rounds[0].teams.map(({ id, alias }) => {
     const history = rounds.map(({ quarter, teams }) => ({ quarter, ...teams.find((team) => team.id === id) }));
-    const rows = metrics.map(({ label, value, format }) => {
+    return { alias, history, values: metrics.map(({ value }) => history.map(({ result }) => value(result))) };
+  });
+  const charts = node("div", undefined, "debrief-charts");
+  charts.append(...metrics.map((metric, index) => debriefChart(metric,
+    histories.map(({ alias, values }) => ({ alias, values: values[index] })), quarters)));
+  const comparison = node("div", undefined, "debrief-comparison");
+  steps[1].append(charts, comparison);
+  for (const { alias, history, values } of histories) {
+    const rows = metrics.map(({ label, format }, index) => {
       const unit = rowUnits[label];
       const display = unit?.format ?? format;
-      return [unit ? `${label} (${unit.unit})` : label, ...history.map(({ result }) => display(value(result)))];
+      return [unit ? `${label} (${unit.unit})` : label, ...values[index].map(display)];
     });
     comparison.append(resultsTable(`${alias} Q1–Q6 performance`,
       ["Measure", ...history.map(({ quarter }) => `Q${quarter}`)],
@@ -627,6 +730,7 @@ function render(state) {
   element("business-brief").hidden = instructor || state.phase !== "open" || state.quarter !== 1;
   if (instructor) element("published-results").hidden = true;
   const details = instructor ? showInstructor(state) : showTeam(state, previous?.quarter !== state.quarter);
+  if (instructor) showPreviousAllocations(null);
   showInvestmentFeedback(instructor ? [] : state.rounds);
   showTeamTrends(instructor ? [] : state.rounds);
   showStandings(state.finalStandings);
@@ -661,6 +765,7 @@ function signOut() {
   element("private-rounds").replaceChildren();
   element("published-rounds").replaceChildren();
   showInvestmentFeedback();
+  showPreviousAllocations(null);
   showTeamTrends();
   element("business-brief").hidden = true;
   showStandings(null);

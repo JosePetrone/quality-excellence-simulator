@@ -1,0 +1,3 @@
+# Sprint 011 requirements
+
+Explain all six scored KPIs in each team's published Q1 Decision-to-Outcome Map, show the prior published block count beside each editable allocation from Q2, and chart both teams' Q1–Q6 results in the instructor's Final Debrief after Q6 publication. Keep exact tables, official standings, debrief example selection, team ISO learning insights and the instructor discussion prompt. Preserve rules, persistence, access and publication. Use PM-2 for the map pattern and PM-4 for comparative trends. Do not add an instructor ISO panel. The December 4 rehearsal completed six quarters and teams used effect feedback. Live timings and individual trade-off explanations remain pending.

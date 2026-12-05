@@ -56,6 +56,7 @@ output { font-weight: 700; }
 }
 .budget-warning:empty { margin: 0; padding: 0; border: 0; }
 .investment-observation { display: block; }
+.previous-allocation { display: block; color: #40675b; font-size: .875rem; }
 .brief-metrics, .trend-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -111,6 +112,10 @@ summary { font-weight: 700; cursor: pointer; }
 }
 .results-table td { white-space: nowrap; }
 .results-table caption { margin-bottom: .35rem; font-weight: 700; text-align: left; }
+.opening-outcomes { margin-bottom: .75rem; }
+.opening-outcomes td:nth-child(4) { min-width: 12rem; white-space: normal; }
+.opening-map-scroll { display: none; margin: 0 0 .4rem; color: #40675b; font-size: .875rem; }
+@media (max-width: 50rem) { .opening-map-scroll { display: block; } }
 .learning-insights { margin-top: 1.5rem; }
 .learning-reflection { padding: .8rem; background: #edf4ee; border-radius: .35rem; }
 .learning-links {
@@ -127,6 +132,27 @@ summary { font-weight: 700; cursor: pointer; }
 .debrief-step + .debrief-step { margin-top: .75rem; }
 .debrief-step h3 { margin-bottom: .2rem; }
 .debrief-decision + .debrief-decision { margin-top: .75rem; }
+.debrief-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: .75rem;
+  margin: .75rem 0 1rem;
+}
+.debrief-chart { min-width: 0; margin: 0; padding: .65rem; border: 1px solid #d1ded6; border-radius: .35rem; }
+.debrief-chart figcaption { font-weight: 700; }
+.debrief-unit { display: inline-block; margin-left: .45rem; color: #40675b; font-weight: 400; }
+.debrief-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .3rem 0; padding: 0; list-style: none; font-size: .875rem; }
+.debrief-legend li::before { display: inline-block; width: 1.1rem; margin-right: .35rem; border-top: 2px solid var(--series-color); vertical-align: middle; content: ""; }
+.debrief-legend .series-2::before { border-top-style: dashed; }
+.debrief-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.debrief-chart text { fill: #15312c; font-size: 13px; font-variant-numeric: tabular-nums; }
+.debrief-gridline { stroke: #d1ded6; }
+.debrief-chart .series-1 { --series-color: #126552; }
+.debrief-chart .series-2 { --series-color: #713a91; }
+.debrief-chart polyline { fill: none; stroke: var(--series-color); stroke-width: 2; }
+.debrief-chart .series-2 polyline { stroke-dasharray: 6 4; }
+.debrief-chart circle { fill: var(--series-color); }
+.debrief-chart rect { fill: none; stroke: var(--series-color); stroke-width: 2; }
 .debrief-comparison { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .debrief-comparison table { table-layout: fixed; min-width: 24rem; }
 .debrief-comparison th, .debrief-comparison td { padding: .3rem .2rem; font-size: .82rem; }

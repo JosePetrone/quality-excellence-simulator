@@ -103,3 +103,16 @@ Builder content review, December 3, 2026. The clause labels are checked against 
 | Customer satisfaction | [ISO/IAF Auditing Practices Group on customer feedback, section 2.3](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-CustomerFeedback.pdf#page=2), for 9.1.2 monitoring customer perceptions and choosing review methods. |
 | Employee productivity | [ISO/IAF Auditing Practices Group on competence](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-Competence.pdf#page=2), for 7.2 determining and ensuring competence, reviewing the effectiveness of actions and retaining evidence. |
 | Cost of poor quality, operating profit and operating profit margin | [ISO/TC 67 rationale for the ISO 29001 supplements to ISO 9001, page 5](https://committee.iso.org/files/live/sites/tc67/files/Workgroup2/Rationale%20ISO%2029001%20supplements%20to%20ISO%209001.pdf#page=5) and [ISO/IAF Auditing Practices Group on customer complaints, page 1](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-CustomerComplaints.pdf#page=1), for evaluation of quality management system performance and relevant data under 9.1.3. |
+
+## Rehearsal follow-up and instructor charts
+
+Use the same Chrome and Playwright Core setup as Sprint 010 to run the additional browser check.
+
+```sh
+CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
+  CHROME_PATH=/usr/bin/google-chrome node tests/sprint-011-browser.mjs
+```
+
+The harness compares all six Q1 map rows against four known allocation outcomes and the published engine results. The equal-spend decisions separate the complaint contribution from the margin cost. It checks all five prior counts and their association with the editable inputs, including zeros, separate teams and different quarters, a draft edit, refresh, keyboard and touch at 390px. It checks both teams' complete publication projections and the three role views before and after release, including resolved but unpublished quarters, and verifies cleanup on sign-out and credential switching.
+
+The instructor chart check compares 96 plotted values with the published team and quarter records and the existing tables. The fixture includes nonidentical trajectories, a negative operating profit and margin, and a flat productivity range. Add `QUALITYEDGE_SCREENSHOTS_DIR=/absolute/path/to/existing/folder` to capture the local browser views at desktop and mobile widths. Record timed human observations and readiness separately in the [facilitator runbook](FACILITATED_REHEARSAL.md).
