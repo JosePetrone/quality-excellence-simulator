@@ -163,3 +163,16 @@ Use role names or aliases. Record observations without credentials, private deci
 - **Owner** — Project owner and instructor.
 - **Record after the run** — Six publication times, debrief completion, actual introduction-to-debrief duration including interruptions, phase and total variances from the 120-minute schedule, access and isolation outcomes, and each team's brief use, chart use, independent task results, and timed four-element trade-off review. Record the elapsed time for the full review block.
 - **Decision** — Mark the rehearsal passed when the six published quarters and debrief meet the pacing target, access and isolation checks pass with zero failures, both teams pass the independent tasks, and each team explains a trade-off. Record any unmet or unobserved criterion, its follow-up owner and the affected check to repeat before pilot invitations.
+
+### Sprint 012 follow-up
+
+- Local acceptance covers the Q2–Q6 allocation layout and modeled effect amounts, plus instructor access to each team's published Learning Insights after Q6. The automation uses disposable local sessions. See [validation](VALIDATION.md#modeled-contributions-and-instructor-learning-insights).
+- The December 4 operator reported six completed quarters in approximately two hours and both teams discussing their reflections and the associated ISO 9001 clauses. The owner and instructor still need all six publication times, detailed timing by phase, exact total session time, the elapsed time of the full review block, and live access and isolation findings across the three rehearsal computers.
+- Time and record each team's unaided trade-off explanation separately. Record the investment choice, effect timing, observed KPI change and financial consequence, plus any intervention. The project owner and instructor apply the existing readiness criteria before inviting pilot participants.
+
+### December 5 Sprint 012 rehearsal observations
+
+- Team A initially reached sign-in but received a “not found” response after submitting its credential. Team A joined after retrying from the sign-in page. The operator reported no further technical issues during play.
+- The operator reported roughly two hours for the full session, including extended quarterly discussions and the Final Debrief. Each team could see only its own detailed results. In the debrief, the instructor selected each team's published quarters and discussed the decisions, reflections and related ISO 9001 clauses quarter by quarter.
+- The operator reported that the instructor nudged the teams during Q1. In later quarters, both teams explained trade-offs on their own using the additional information. The report did not identify a scored quarter or record each of the four elements and elapsed time separately for each team. Detailed phase, publication and full-review timings and per-role access and refresh observations remain unconfirmed.
+- For the next sprint, the operator approved labeled metric tiles with icons and signed amounts in the Decision-to-Outcome Map, and requested the blue palette from the reference mockups across all screens. Keep modeled contributions, purchase costs and actual published results distinguishable.

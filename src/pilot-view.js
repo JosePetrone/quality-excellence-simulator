@@ -173,6 +173,14 @@ function detailResult(alias, decision, result, label = "") {
   return detail;
 }
 
+const allocationGrid = element("pilot-inputs");
+const priorHeading = node("span");
+priorHeading.id = "previous-allocation-heading";
+const currentHeading = node("span");
+const allocationHeadings = node("div", undefined, "input-row allocation-headings");
+allocationHeadings.append(node("span", "Investment"), priorHeading, currentHeading);
+allocationGrid.append(allocationHeadings);
+
 const previousAllocations = new Map();
 const inputs = categories.map(([name, label]) => {
   const row = node("div", undefined, "input-row");
@@ -180,22 +188,23 @@ const inputs = categories.map(([name, label]) => {
   caption.htmlFor = name;
   const input = node("input");
   Object.assign(input, { id: name, name, type: "number", min: "0", max: "5", step: "1", defaultValue: "0", required: true });
-  const description = node("small", undefined, "previous-allocation");
+  const description = node("span", undefined, "previous-allocation");
   description.id = `previous-${name}`;
-  description.hidden = true;
   previousAllocations.set(input, description);
-  const labels = node("div");
-  labels.append(caption, description);
-  row.append(labels, input);
-  element("pilot-inputs").append(row);
+  row.append(caption, description, input);
+  allocationGrid.append(row);
   return input;
 });
 
-function showPreviousAllocations(round) {
+function showPreviousAllocations(round, currentQuarter) {
+  allocationGrid.classList.toggle("has-previous-allocation", Boolean(round));
+  allocationHeadings.hidden = !round;
+  priorHeading.textContent = round ? `Q${round.quarter} published` : "";
+  currentHeading.textContent = round ? `Q${currentQuarter} current` : "";
   for (const [input, description] of previousAllocations) {
     description.hidden = !round;
-    description.textContent = round ? `Q${round.quarter} published · ${blockCount(round.decision[input.name])}` : "";
-    if (round) input.setAttribute("aria-describedby", description.id);
+    description.textContent = round ? blockCount(round.decision[input.name]) : "";
+    if (round) input.setAttribute("aria-describedby", `${priorHeading.id} ${description.id}`);
     else input.removeAttribute("aria-describedby");
   }
 }
@@ -262,7 +271,8 @@ function showTeam(state, quarterChanged) {
     ["Opening cash", money(state.budget.cash)],
   ] : [], element("pilot-budget"));
   form.hidden = state.phase !== "open" || !!state.decision;
-  showPreviousAllocations(form.hidden ? null : state.rounds.find(({ quarter }) => quarter === state.quarter - 1));
+  const priorRound = state.rounds.find(({ quarter }) => quarter === state.quarter - 1);
+  showPreviousAllocations(form.hidden ? null : priorRound, state.quarter);
   displaySpend(form.hidden ? null : state.budget);
   const accepted = element("accepted-decision");
   accepted.replaceChildren();
@@ -288,7 +298,33 @@ function showInvestmentFeedback(rounds = []) {
   if (latest) appendInvestmentEffects(content, latest, rounds.at(-2));
 }
 
-function appendInvestmentEffects(content, round, previous, includeObservations = true) {
+function modeledContribution(round, previous, timing, category) {
+  if (!previous || previous.quarter !== round.quarter - 1) return null;
+  const opening = initialTeamState();
+  opening.nextQuarter = round.quarter;
+  opening.cash = previous.result.finances.closingCash;
+  opening.carriedAllowance = previous.result.finances.closingAllowance;
+  for (const name of Object.keys(opening.pending)) opening.pending[name] = previous.decision[name];
+  const decision = { ...round.decision };
+  if (timing === "applied") opening.pending[category] = 0;
+  else decision[category] = 0;
+  const omitted = resolveQuarter(opening, decision);
+  if (!omitted.ok) return null;
+  const direct = new Set(investmentEffects[category].map(([label]) => label));
+  const amounts = [];
+  for (const metric of trendMetrics) {
+    if (timing === "immediate" && !direct.has(metric.label)) continue;
+    const change = metric.value(round.result) - metric.value(omitted.result);
+    if (!direct.has(metric.label) && change === 0) continue;
+    const satisfaction = metric.label === "Customer satisfaction";
+    const marginal = satisfaction || metric.label === "Employee productivity" ? " (marginal comparison)" : "";
+    const units = satisfaction ? { format: (points) => `${fixed(points)} points` } : metric;
+    amounts.push(`${metric.label} ${formatChange(units, change)}${marginal}`);
+  }
+  return amounts.join(" · ");
+}
+
+function appendInvestmentEffects(content, round, previous, includeObservations = true, quantify = false) {
   const observed = includeObservations ? Object.fromEntries(performanceRows(round.result.kpis)) : null;
   const groups = [
     ["immediate", "Took effect this quarter", round],
@@ -301,16 +337,23 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
     for (const id of round.result.explanations) {
       const [effectTiming, category] = id.split(".");
       if (effectTiming !== timing) continue;
-      const decision = `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`;
+      const decision = source
+        ? `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`
+        : investmentLabels[category];
       const item = node("li");
       item.append(node("strong", decision));
+      if (quantify && source) {
+        item.append(` · ${money(source.decision[category] * BLOCK_COST)} spent in Q${source.quarter}.`);
+      }
       const effects = investmentEffects[category];
       const directions = effects.map(([, direction]) => direction);
       if (timing === "scheduled") {
         const when = round.quarter === QUARTERS ? " (beyond the end of this session)" : "";
         item.append(` — Scheduled for Q${round.quarter + 1}${when}. Expected to support ${formatList.format(directions)}.`);
       } else {
-        item.append(` — Applies in Q${round.quarter}. Modeled contribution: supports ${formatList.format(directions)}.`);
+        const modeled = quantify ? modeledContribution(round, previous, timing, category) : null;
+        const contribution = modeled ?? `supports ${formatList.format(directions)}`;
+        item.append(` — Applies in Q${round.quarter}. Modeled contribution: ${contribution}.`);
         if (observed) item.append(node("span",
           `Observed Q${round.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
           "investment-observation"));
@@ -472,8 +515,12 @@ function showSelectedRound(rounds) {
     node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`),
     node("h3", "Decision-to-outcome map"),
   );
-  if (round.quarter === 1) appendOpeningOutcomeMap(detail, round);
-  appendInvestmentEffects(detail, round, previous, false);
+  if (round.quarter === 1) {
+    appendOpeningOutcomeMap(detail, round);
+  } else if (round.result.explanations.some((id) => /^(immediate|applied)\./.test(id))) {
+    detail.append(node("p", "Each modeled amount compares this quarter with the same quarter omitting that investment effect. Marginal effects can interact. The observed table compares published quarters."));
+  }
+  appendInvestmentEffects(detail, round, previous, false, round.quarter > 1);
   detail.append(
     compareOutcomes(round, previous),
     node("h3", "Financial results"),
@@ -665,11 +712,51 @@ function debriefChart(metric, series, quarters) {
   return chart;
 }
 
+function debriefLearningReview(histories) {
+  const controls = node("div", undefined, "quarter-control");
+  const content = node("div");
+  content.setAttribute("aria-live", "polite");
+  const teamSelect = node("select");
+  teamSelect.id = "debrief-learning-team";
+  const teamLabel = node("label", "Team");
+  teamLabel.htmlFor = teamSelect.id;
+  const quarterSelect = node("select");
+  quarterSelect.id = "debrief-learning-quarter";
+  const quarterLabel = node("label", "Published quarter");
+  quarterLabel.htmlFor = quarterSelect.id;
+
+  for (const { id, alias } of histories) {
+    teamSelect.add(new Option(alias, id));
+  }
+  const updateReview = () => {
+    const { history } = histories.find(({ id }) => id === teamSelect.value);
+    const quarter = quarterSelect.value || debriefLearningSelection?.quarter;
+    quarterSelect.replaceChildren(...history.map((round) => new Option(`Q${round.quarter}`, round.quarter)));
+    if (history.some((round) => String(round.quarter) === quarter)) quarterSelect.value = quarter;
+    const selected = history.find((round) => String(round.quarter) === quarterSelect.value);
+    debriefLearningSelection = { teamId: teamSelect.value, quarter: quarterSelect.value };
+    content.replaceChildren(learningReview(selected));
+  };
+  if (histories.some(({ id }) => id === debriefLearningSelection?.teamId)) {
+    teamSelect.value = debriefLearningSelection.teamId;
+  }
+  teamSelect.addEventListener("change", updateReview);
+  quarterSelect.addEventListener("change", updateReview);
+  controls.append(teamLabel, teamSelect, quarterLabel, quarterSelect);
+  updateReview();
+  return [controls, content];
+}
+
+let debriefLearningSelection = null;
+
 function showDebrief(rounds) {
   const content = element("debrief-content");
   content.replaceChildren();
   element("debrief").hidden = !rounds;
-  if (!rounds) return;
+  if (!rounds) {
+    debriefLearningSelection = null;
+    return;
+  }
   const steps = [
     ["Standings · 2 min", "Review final QES, financial eligibility and the winning result above."],
     ["KPI trends · 4 min", "Compare changes across quarters and ask which measures moved together."],
@@ -691,7 +778,7 @@ function showDebrief(rounds) {
   const quarters = rounds.map(({ quarter }) => quarter);
   const histories = rounds[0].teams.map(({ id, alias }) => {
     const history = rounds.map(({ quarter, teams }) => ({ quarter, ...teams.find((team) => team.id === id) }));
-    return { alias, history, values: metrics.map(({ value }) => history.map(({ result }) => value(result))) };
+    return { id, alias, history, values: metrics.map(({ value }) => history.map(({ result }) => value(result))) };
   });
   const charts = node("div", undefined, "debrief-charts");
   charts.append(...metrics.map((metric, index) => debriefChart(metric,
@@ -715,6 +802,11 @@ function showDebrief(rounds) {
       ? effects
       : node("p", "No investment effects were recorded for this team."));
   }
+  const published = new Set(rounds.filter(({ published }) => published).map(({ quarter }) => quarter));
+  const publishedHistories = histories.map(({ id, alias, history }) => ({
+    id, alias, history: history.filter(({ quarter }) => published.has(quarter)),
+  }));
+  if (published.size) steps[3].append(...debriefLearningReview(publishedHistories));
   content.append(...steps);
 }
 

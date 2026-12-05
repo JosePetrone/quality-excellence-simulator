@@ -36,7 +36,7 @@ h3 { margin: 0 0 .65rem; font-size: 1.075rem; overflow-wrap: anywhere; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
 .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin: .5rem 0 1rem; }
 .notice { padding: .7rem .9rem; border-left: .25rem solid #34725e; background: #e4efe8; }
-.input-row, .facts > div {
+.facts > div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -56,7 +56,32 @@ output { font-weight: 700; }
 }
 .budget-warning:empty { margin: 0; padding: 0; border: 0; }
 .investment-observation { display: block; }
-.previous-allocation { display: block; color: #40675b; font-size: .875rem; }
+#pilot-inputs { --allocation-width: clamp(4.25rem, 22%, 9rem); }
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--allocation-width);
+  align-items: center;
+  gap: clamp(.4rem, 3%, 1rem);
+  padding: .4rem 0;
+  border-bottom: 1px solid #d1ded6;
+}
+.has-previous-allocation .input-row {
+  grid-template-columns: minmax(0, 1fr) var(--allocation-width) var(--allocation-width);
+}
+.input-row label, .allocation-headings { font-weight: 650; }
+.input-row label { overflow-wrap: anywhere; }
+.input-row input[type="number"] { width: 100%; min-height: 2.75rem; }
+.previous-allocation {
+  display: block;
+  padding: .35rem .45rem;
+  border-radius: .35rem;
+  background: #e4efe8;
+  font-size: .875rem;
+  font-weight: 650;
+}
+@media (max-width: 30rem) {
+  .allocation-headings { font-size: .82rem; }
+}
 .brief-metrics, .trend-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -165,5 +190,5 @@ code { display: block; margin: .75rem 0; overflow-wrap: anywhere; user-select: a
 #status { color: #9a251c; }
 #status:empty { margin: 0; }
 @media (max-width: 30rem) {
-  .input-row, .facts > div { align-items: center; }
+  .facts > div { align-items: center; }
 }

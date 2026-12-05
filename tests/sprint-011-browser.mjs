@@ -75,10 +75,12 @@ async function checkQ1(page, { decision, result }, satisfaction, margin, spend) 
 
 async function checkPrevious(page, quarter, decision) {
   await page.getByText(`Quarter ${quarter + 1} of 6 · Open for decisions`, { exact: true }).waitFor();
-  const expected = categories.map((name) => `Q${quarter} published · ${decision[name]} block${decision[name] === 1 ? "" : "s"}`);
+  const expected = categories.map((name) => `${decision[name]} block${decision[name] === 1 ? "" : "s"}`);
+  assert.deepEqual(await page.locator(".allocation-headings span").allTextContents(),
+    ["Investment", `Q${quarter} published`, `Q${quarter + 1} current`]);
   assert.deepEqual(await descriptions(page).allTextContents(), expected);
   for (const [index, name] of categories.entries()) {
-    assert.equal(await page.locator(`#${name}`).getAttribute("aria-describedby"), `previous-${name}`);
+    assert.equal(await page.locator(`#${name}`).getAttribute("aria-describedby"), `previous-allocation-heading previous-${name}`);
     assert.equal(await page.locator(`#previous-${name}`).innerText(), expected[index]);
   }
 }

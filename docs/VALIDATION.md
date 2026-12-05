@@ -116,3 +116,18 @@ CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
 The harness compares all six Q1 map rows against four known allocation outcomes and the published engine results. The equal-spend decisions separate the complaint contribution from the margin cost. It checks all five prior counts and their association with the editable inputs, including zeros, separate teams and different quarters, a draft edit, refresh, keyboard and touch at 390px. It checks both teams' complete publication projections and the three role views before and after release, including resolved but unpublished quarters, and verifies cleanup on sign-out and credential switching.
 
 The instructor chart check compares 96 plotted values with the published team and quarter records and the existing tables. The fixture includes nonidentical trajectories, a negative operating profit and margin, and a flat productivity range. Add `QUALITYEDGE_SCREENSHOTS_DIR=/absolute/path/to/existing/folder` to capture the local browser views at desktop and mobile widths. Record timed human observations and readiness separately in the [facilitator runbook](FACILITATED_REHEARSAL.md).
+
+## Modeled contributions and instructor Learning Insights
+
+Run the focused check in addition to the Sprint 010 and Sprint 011 checks.
+
+```sh
+CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
+  CHROME_PATH=/usr/bin/google-chrome node tests/sprint-012-browser.mjs
+```
+
+The harness verifies the three allocation columns for all five categories and each prior published quarter across both teams, including explicit zero counts, touch and keyboard input at 390 px, and refresh. Its numerical fixtures distinguish the two Q1 process blocks applied in Q2 from the one Q2 purchase scheduled for Q3, mixed training and technology productivity effects, clipped satisfaction, no purchases and a Q7 schedule. It checks published KPI values separately from modeled contributions and preserves the Q1 breakdown.
+
+Three isolated Chrome roles verify that the instructor selector appears only after Q6 publication. The harness compares selected instructor Learning Insights with the matching team view, checks different reflections in the same quarter, and exercises reload, sign-out, credential switching and team access revocation. An active instructor selection surviving a changed polling response is covered by code inspection. The focused harness does not force that response. Set `QUALITYEDGE_SCREENSHOTS_DIR` to an existing directory to capture the local layouts. The 390 px instructor view wraps the published-quarter label and its field onto separate lines while keeping the label associated and the page within the viewport.
+
+Local checks and [live rehearsal evidence](FACILITATED_REHEARSAL.md#sprint-012-follow-up) are recorded separately.
