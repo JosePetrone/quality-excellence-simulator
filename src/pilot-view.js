@@ -48,6 +48,56 @@ const investmentEffects = {
   ],
   risk: [["Nonconforming transactions", "fewer nonconforming transactions"]],
 };
+const analysisClause = {
+  number: "9.1.3",
+  title: "Analysis and evaluation",
+  description: "Analyze relevant monitoring and measurement data to evaluate quality performance and identify where improvement is needed.",
+};
+const learningInsights = {
+  "On-time delivery": {
+    number: "8.5.1",
+    title: "Control of production and service provision",
+    description: "Carry out service work under controlled conditions appropriate to the process.",
+    rationale: "Delivery results can prompt a review of which process controls help meet service deadlines.",
+  },
+  "Customer satisfaction": {
+    number: "9.1.2",
+    title: "Customer satisfaction",
+    description: "Monitor customers’ perceptions of how well their needs and expectations were met, and decide how to collect and review that information.",
+    rationale: "Use the simulated score to discuss which feedback would show whether customers experienced better service.",
+  },
+  "Operating profit": {
+    ...analysisClause,
+    rationale: "Use simulated profit to discuss the financial consequences of quality decisions. The clause sets no profit requirement.",
+  },
+  "Nonconforming transactions": {
+    number: "8.7",
+    title: "Control of nonconforming outputs",
+    description: "Identify and control results that fail to meet requirements to prevent unintended use or delivery.",
+    rationale: "Discuss how to detect nonconforming service transactions and decide what to do when they occur.",
+  },
+  "Cost of poor quality": {
+    ...analysisClause,
+    rationale: "Use the simulated quality cost to discuss where the financial burden of defects and rework warrants investigation.",
+  },
+  "Employee productivity": {
+    number: "7.2",
+    title: "Competence",
+    description: "Identify the competence needed for work affecting quality, ensure people have it, evaluate actions to build it, and retain appropriate evidence.",
+    rationale: "Discuss what evidence, alongside productivity, would show whether people can apply their training.",
+  },
+  "Operating profit margin": {
+    ...analysisClause,
+    rationale: "Use the simulated margin to discuss trade-offs between quality costs, investment spending and profitability. The clause sets no margin requirement.",
+  },
+};
+const reflectionChoices = [
+  ["training", "Employee productivity", "What capability were you trying to build, and what evidence would show the training worked?"],
+  ["complaints", "Customer satisfaction", "What customer feedback would show whether this decision improved the service experience?"],
+  ["process", "On-time delivery", "Which service control would you change, and how would you check whether delivery became more reliable?"],
+  ["risk", "Nonconforming transactions", "Which nonconforming output were you trying to prevent, and how would you detect it?"],
+  ["technology", "On-time delivery", "What would you monitor to see whether the technology made service delivery more reliable?"],
+];
 let credential = sessionStorage.getItem(storageKey);
 let snapshot = null;
 let pending = null;
@@ -234,13 +284,13 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
       const decision = `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`;
       const item = node("li");
       item.append(node("strong", decision));
+      const effects = investmentEffects[category];
+      const directions = effects.map(([, direction]) => direction);
       if (timing === "scheduled") {
-        const when = round.quarter === QUARTERS ? "beyond the end of this session" : `for quarter ${round.quarter + 1}`;
-        item.append(` — Scheduled ${when}.`);
+        const when = round.quarter === QUARTERS ? " (beyond the end of this session)" : "";
+        item.append(` — Scheduled for Q${round.quarter + 1}${when}. Expected to support ${formatList.format(directions)}.`);
       } else {
-        const effects = investmentEffects[category];
-        const directions = effects.map(([, direction]) => direction);
-        item.append(` — Investment effect: supports ${formatList.format(directions)}.`);
+        item.append(` — Applies in Q${round.quarter}. Modeled contribution: supports ${formatList.format(directions)}.`);
         if (observed) item.append(node("span",
           `Observed Q${round.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
           "investment-observation"));
@@ -253,6 +303,47 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
     }
   }
   if (!hasEffects) content.append(node("p", "No investment effects were recorded for this quarter."));
+}
+
+function learningReview(round) {
+  const section = node("section", undefined, "learning-insights");
+  const mapping = node("ul", undefined, "learning-links");
+  for (const [metric, insight] of Object.entries(learningInsights)) {
+    const item = node("li");
+    item.append(
+      node("h4", metric),
+      node("p", `${insight.number} ${insight.title}`, "learning-clause"),
+      node("p", insight.description),
+      node("p", insight.rationale),
+    );
+    mapping.append(item);
+  }
+  const choice = reflectionChoices.find(([category]) => round.decision[category] > 0);
+  const reflection = node("div", undefined, "learning-reflection");
+  reflection.append(node("h4", `Q${round.quarter} reflection`));
+  if (choice) {
+    const [category, metric, prompt] = choice;
+    const immediate = round.result.explanations.includes(`immediate.${category}`);
+    const effectQuarter = round.quarter + Number(!immediate);
+    const timing = effectQuarter > QUARTERS ? " (beyond the session)" : "";
+    const insight = learningInsights[metric];
+    reflection.append(
+      node("p", `${investmentLabels[category]} · ${blockCount(round.decision[category])} purchased in Q${round.quarter}. Modeled effect in Q${effectQuarter}${timing}.`),
+      node("p", `${insight.number} ${insight.title}. ${prompt}`),
+    );
+  } else {
+    reflection.append(
+      node("p", "No investment blocks were purchased this quarter."),
+      node("p", "7.2 Competence. How did you evaluate your team’s existing competence before choosing to buy zero training blocks this quarter?"),
+    );
+  }
+  section.append(
+    node("h3", "ISO 9001 Learning Insights"),
+    node("p", "Pilot teaching reference: ISO 9001:2015"),
+    reflection,
+    mapping,
+  );
+  return section;
 }
 
 function trendChart(metric, rounds, selectedIndex) {
@@ -359,13 +450,14 @@ function showSelectedRound(rounds) {
     node("h3", "Submitted investment blocks"),
     decisionFacts(round.decision),
     node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`),
-    node("h3", "Investment timing"),
+    node("h3", "Decision-to-outcome map"),
   );
   appendInvestmentEffects(detail, round, previous, false);
   detail.append(
     compareOutcomes(round, previous),
     node("h3", "Financial results"),
     facts(financeRows(round.result.finances)),
+    learningReview(round),
   );
 }
 
@@ -433,6 +525,50 @@ function showStandings(standings) {
       [alias, eligible ? "Eligible" : "Ineligible", `${fixed(qes)} / 100`, rank ?? "—"])));
 }
 
+function consequentialDecisions(rounds) {
+  const examples = rounds.flatMap((round, index) => categories.flatMap(([category]) => {
+    const blocks = round.decision[category];
+    if (!blocks) return [];
+    const immediate = round.result.explanations.includes(`immediate.${category}`);
+    const next = rounds[index + 1];
+    const effect = immediate ? round : next?.result.explanations.includes(`applied.${category}`) ? next : null;
+    return [{
+      category, blocks, immediate, effect,
+      sourceQuarter: round.quarter,
+      effectQuarter: round.quarter + Number(!immediate),
+    }];
+  }));
+  const selected = [];
+  for (const pick of [
+    (remaining) => remaining.find(({ immediate }) => immediate),
+    (remaining) => remaining.find(({ immediate, effect }) => !immediate && effect),
+    (remaining) => remaining.toSorted((left, right) => right.blocks - left.blocks)[0],
+  ]) {
+    const example = pick(examples.filter((candidate) => !selected.includes(candidate)));
+    if (example) selected.push(example);
+  }
+  return selected.map(({ category, blocks, effect, sourceQuarter, effectQuarter }) => {
+    const effects = investmentEffects[category];
+    const directions = effects.map(([, direction]) => direction);
+    const card = node("li", undefined, "debrief-decision");
+    card.append(
+      node("strong", `Q${sourceQuarter} · ${investmentLabels[category]} · ${blockCount(blocks)}`),
+      node("p", `Purchase-quarter cost: ${money(blocks * BLOCK_COST)} in Q${sourceQuarter}.`),
+      node("p", `Modeled contribution: supports ${formatList.format(directions)}.`),
+    );
+    if (effect) {
+      const observed = Object.fromEntries(performanceRows(effect.result.kpis));
+      card.append(
+        node("p", `Applied in Q${effectQuarter}. Observed Q${effectQuarter} KPIs: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}.`),
+        node("p", `Observed Q${effectQuarter} finances: operating profit ${money(effect.result.finances.operatingProfit)}.`),
+      );
+    } else {
+      card.append(node("p", `Scheduled for Q${effectQuarter} beyond the session. Pending, with no observed outcome.`));
+    }
+    return card;
+  });
+}
+
 function showDebrief(rounds) {
   const content = element("debrief-content");
   content.replaceChildren();
@@ -441,31 +577,38 @@ function showDebrief(rounds) {
   const steps = [
     ["Standings · 2 min", "Review final QES, financial eligibility and the winning result above."],
     ["KPI trends · 4 min", "Compare changes across quarters and ask which measures moved together."],
-    ["Decision impacts · 6 min", "Trace submitted blocks to immediate effects and effects scheduled for a later quarter."],
-    ["ISO 9001 discussion · 5 min", "Connect the examples to monitoring performance, responding to problems and improving processes."],
+    ["Decision impacts · 6 min", "Discuss an immediate contribution, a confirmed delayed contribution, and a costly choice. Trace the purchase, application and observed results."],
+    ["ISO 9001 discussion · 5 min", "Have each team open its published Learning Insights and discuss what evidence it would look for in a service operation."],
     ["Lessons learned · 3 min", "Ask each team to explain one trade-off and what it would change in the next session."],
   ].map(([heading, prompt]) => {
     const section = node("section", undefined, "panel debrief-step");
     section.append(node("h3", heading), node("p", prompt));
     return section;
   });
-  for (const [slot, { alias }] of rounds[0].teams.entries()) {
-    const performance = rounds.map((round) => performanceRows(round.teams[slot].result.kpis));
-    steps[1].append(resultsTable(`${alias} KPI trends`,
-      ["KPI", ...rounds.map(({ quarter }) => `Q${quarter}`)],
-      performance[0].map(([label], metric) => [label, ...performance.map((rows) => rows[metric][1])])));
+  const comparison = node("div", undefined, "debrief-comparison");
+  steps[1].append(comparison);
+  const metrics = [{ label: "QES", value: (result) => result.qes, format: score }, ...trendMetrics];
+  const rowUnits = {
+    QES: { unit: "out of 100", format: fixed },
+    "Customer satisfaction": { unit: "out of 100", format: fixed },
+    "Nonconforming transactions": { unit: "PPM", format: (value) => value.toLocaleString("en-US") },
+    "Employee productivity": { unit: "transactions/hour", format: fixed },
+  };
+  for (const { id, alias } of rounds[0].teams) {
+    const history = rounds.map(({ quarter, teams }) => ({ quarter, ...teams.find((team) => team.id === id) }));
+    const rows = metrics.map(({ label, value, format }) => {
+      const unit = rowUnits[label];
+      const display = unit?.format ?? format;
+      return [unit ? `${label} (${unit.unit})` : label, ...history.map(({ result }) => display(value(result)))];
+    });
+    comparison.append(resultsTable(`${alias} Q1–Q6 performance`,
+      ["Measure", ...history.map(({ quarter }) => `Q${quarter}`)],
+      rows,
+    ));
+    const examples = consequentialDecisions(history);
     const effects = node("ul");
-    for (const [index, round] of rounds.entries()) {
-      for (const id of round.teams[slot].result.explanations) {
-        const [timing, category] = id.split(".");
-        if (!["immediate", "scheduled", "applied"].includes(timing)) continue;
-        const source = timing === "applied" ? rounds[index - 1] : round;
-        const blocks = source.teams[slot].decision[category];
-        const unit = blocks === 1 ? "block" : "blocks";
-        effects.append(node("li", `Q${round.quarter} · Q${source.quarter} decision: ${investmentLabels[category]}, ${blocks} ${unit}. ${explain(id, round.quarter)}`));
-      }
-    }
-    steps[2].append(node("h4", alias), effects.childElementCount
+    effects.append(...examples);
+    steps[2].append(node("h4", alias), examples.length
       ? effects
       : node("p", "No investment effects were recorded for this team."));
   }

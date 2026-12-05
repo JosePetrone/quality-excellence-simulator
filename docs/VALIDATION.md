@@ -81,3 +81,25 @@ After Q2 publication, check all seven charts and the observed outcomes table. Ce
 Compare each role's session payload and rendered review before and after Q1 and Q6 publication. Verify Q6 remains hidden until release, all six quarters remain selectable after refresh, and the delayed Q6 effect is scheduled beyond the session. Verify the selected values and comparisons with keyboard and touch at narrow width. Check the instructor can still resolve, publish and access the debrief. Verify that sign-out, changing teams, and revoked access clear the previous review.
 
 Use the facilitator runbook to measure each team's private four-element trade-off review and the elapsed review block in the next timed three-computer rehearsal.
+
+## Quarterly learning and final debrief
+
+Run the Sprint 010 browser check with a local Chrome or Chromium executable and an installed Playwright Core module. The harness starts the pilot on a disposable loopback port with two test aliases and clears its temporary session data on exit.
+
+```sh
+CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
+  CHROME_PATH=/usr/bin/google-chrome node tests/sprint-010-browser.mjs
+```
+
+The harness checks Q1 and Q6 release boundaries in three separate authenticated browser contexts and their service responses. Its fixtures exercise immediate, applied and scheduled effects, lower Q3 productivity with higher Q3 training purchases, and Q6 spending with a pending Q7 effect. It checks exact observed values across both teams, private quarter selection by keyboard and touch, reference coverage, instructor standings and example selection, and access cleanup. Use the Node pilot tests for standings ties, ineligibility and access regression. Record browser findings separately from the [timed rehearsal](FACILITATED_REHEARSAL.md), which the owner and instructor assess before inviting pilot participants.
+
+### ISO 9001:2015 teaching sources
+
+Builder content review, December 3, 2026. The clause labels are checked against the [ANSI preview of ISO 9001:2015](https://webstore.ansi.org/preview-pages/ISO/preview_ISO%2B9001-2015.pdf). The pilot uses this edition as a teaching reference. The educational descriptions paraphrase the sources below. The simulated quality cost, profit, and margin are applications for discussion.
+
+| Measure | Source for the clause description |
+| --- | --- |
+| On-time delivery and nonconforming transactions | [BSI ISO 9001:2015 pre-course reading, page 14](https://www.bsigroup.com/globalassets/localfiles/en-gb/iso-9001/training/BSI-pre-course-reading_QMS04104ENGX-EN-UK.pdf#page=14), for 8.5.1 controlled conditions and 8.7 identifying and controlling nonconforming outputs. |
+| Customer satisfaction | [ISO/IAF Auditing Practices Group on customer feedback, section 2.3](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-CustomerFeedback.pdf#page=2), for 9.1.2 monitoring customer perceptions and choosing review methods. |
+| Employee productivity | [ISO/IAF Auditing Practices Group on competence](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-Competence.pdf#page=2), for 7.2 determining and ensuring competence, reviewing the effectiveness of actions and retaining evidence. |
+| Cost of poor quality, operating profit and operating profit margin | [ISO/TC 67 rationale for the ISO 29001 supplements to ISO 9001, page 5](https://committee.iso.org/files/live/sites/tc67/files/Workgroup2/Rationale%20ISO%2029001%20supplements%20to%20ISO%209001.pdf#page=5) and [ISO/IAF Auditing Practices Group on customer complaints, page 1](https://committee.iso.org/files/live/sites/tc176/files/PDF%20APG%20New%20Disclaimer%2012-2023/ISO-TC%20176-TF_APG-CustomerComplaints.pdf#page=1), for evaluation of quality management system performance and relevant data under 9.1.3. |

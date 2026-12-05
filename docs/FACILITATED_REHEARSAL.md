@@ -37,9 +37,9 @@ For each task, record **Independent** for a correct unaided first attempt, **Pro
 | Activity | Target | Facilitation |
 | --- | ---: | --- |
 | Standings | 2 min | Review published standings and eligibility. |
-| KPI trends | 4 min | Ask each team to use its charts to describe a change across the six quarters. |
-| Decision impacts | 6 min | Run the private team results review below and time the full review block. |
-| ISO 9001 discussion | 5 min | Discuss links to general quality-management principles. Use clause references only after verification against authorized text. |
+| KPI trends | 4 min | Use the instructor-only Q1–Q6 comparison to prepare discussion. Ask each team to describe a change using its own charts. |
+| Decision impacts | 6 min | Use the instructor’s selected examples to prepare prompts. Run the private team results review below and time the full review block. |
+| ISO 9001 discussion | 5 min | Have each team open a published quarter’s Learning Insights and discuss the evidence it would look for in a service operation. The pilot uses ISO 9001:2015 as its teaching edition. |
 | Lessons learned | 3 min | Ask what each team would carry into a similar service operation. |
 
 ### Team results review
@@ -54,6 +54,8 @@ Record the quarter reviewed and whether the team demonstrates each of the follow
 - A financial consequence supported by the selected quarter’s financial results.
 
 Credit an independent review when all four elements are demonstrated without a hint. Use the existing scoring labels for other outcomes. Record each team's elapsed time from the neutral prompt to its answer and the duration of the full review block from its start to its end. Keep the 120-minute session clock running through the review and any interruptions. Record observations by alias without credentials or private decision or KPI values.
+
+Use the decision-to-outcome map to check that the team can distinguish the application quarter from the purchase quarter and identify which observed KPI changed. Discuss the investment's purchase-quarter cost and concurrent financial results as separate evidence. Keep the side-by-side dashboard and both teams' decision examples on the instructor's computer during this exercise.
 
 ## Evidence sheet
 
@@ -72,6 +74,7 @@ Use role names or aliases. Record observations without credentials, private deci
 | Q6 before and after publication, both teams’ own-detail isolation and release timing | |
 | Own-team charts after publication and all six quarters available after Q6 | |
 | Final standings hidden before Q6 publication and consistent afterward | |
+| Instructor dashboard readable at presentation width and private to the instructor | |
 | Retention operator and seven-day expiry date | |
 
 | Phase | Target duration | Start | Cedar submits | Maple submits | Resolve | Publish | End | Actual duration / variance |
@@ -135,6 +138,13 @@ Use role names or aliases. Record observations without credentials, private deci
 - The operator reported that the three-computer run had no technical issues during play and each team could see only its own detailed results after each quarter. The private HTTPS relay was restored during setup.
 - The saved session contained all six published quarters. A read-only reconciliation reproduced employee productivity for both teams across all six quarters. Both teams increased training purchases in Q3 while productivity fell from Q2 because less training and technology took effect in Q3. The extra Q3 training was scheduled for Q4.
 - The operator reported that the review took longer. Exact elapsed time, phase timings, and each team's independently observed and timed trade-off explanation remain unconfirmed.
+
+### Sprint 010 follow-up observations
+
+- On December 4, the operator reported that the instructor and both teams connected and completed six quarters. Exact session and review timings and each team's independent trade-off explanation were not recorded in this follow-up.
+- Both teams observed that Q1 customer satisfaction fell despite an immediate complaint-management contribution. The engine confirms that the opening disruption depresses satisfaction and the investment offsets part of that drop. Show both contributions alongside the observed score in the decision-to-outcome map.
+- The operator observed teams using applied and upcoming investment effects to guide subsequent allocations. Teams scrolled between the form and prior results to check their previous allocations. Show each category's previous published block count alongside the current input.
+- The instructor found the six-quarter comparison tables and the ISO discussion prompt. The rehearsal follow-up calls for presentation charts and verified ISO learning links within the instructor debrief itself.
 
 ### Readiness decision
 

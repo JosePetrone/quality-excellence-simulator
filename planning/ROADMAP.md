@@ -2,9 +2,9 @@
 
 > A living estimate. The Architect revises the road as pilot evidence changes. The Builder marks the matching row done at close.
 
-**About:** 9 sprints on the road
+**About:** 10 sprints on the road
 
-**Last estimated:** 2026-12-02
+**Last estimated:** 2026-12-03
 
 | # | Sprint | Status | Why it matters |
 | --- | --- | --- | --- |
@@ -17,6 +17,7 @@
 | 007 | Full facilitated rehearsal | done | Deliver the rehearsal guide and record operator observations. Carry remaining readiness checks forward. |
 | 008 | Team business brief and results charts | done | Give teams business context before Quarter 1 and charts to review published results. Repeat the timed rehearsal before deciding pilot readiness. |
 | 009 | Deeper team results review | done | Explain published performance and financial trade-offs and capture timed rehearsal evidence. |
+| 010 | Quarterly learning and final debrief | done | Explain when investments take effect, connect every KPI to ISO 9001 learning, and guide the instructor's final comparison. |
 
 ## Notes
 
