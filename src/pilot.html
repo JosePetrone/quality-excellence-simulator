@@ -39,6 +39,10 @@
           <button id="dismiss-credential" type="button" class="secondary">Dismiss</button>
         </section>
       </section>
+      <details id="team-block-history" class="result-disclosure" open hidden>
+        <summary>Past investment blocks</summary>
+        <div id="team-block-history-content"></div>
+      </details>
       <section id="team" hidden aria-labelledby="team-title">
         <h2 id="team-title">Investment decision</h2>
         <section id="business-brief" class="panel" hidden aria-labelledby="brief-title">
@@ -74,27 +78,30 @@
         <h2 id="debrief-title">Instructor debrief</h2>
         <div id="debrief-content"></div>
       </section>
-      <section id="investment-feedback" hidden aria-labelledby="investment-feedback-title">
-        <h2 id="investment-feedback-title"></h2>
+      <details id="investment-feedback" class="team-result-disclosure result-disclosure" open hidden>
+        <summary id="investment-feedback-title"></summary>
         <div id="investment-feedback-content" class="panel"></div>
-      </section>
+      </details>
       <section id="team-trends" hidden aria-labelledby="trends-title">
         <h2 id="trends-title">Your published results</h2>
         <div class="quarter-control">
           <label for="results-quarter">Review quarter</label>
           <select id="results-quarter"></select>
         </div>
-        <div id="trend-charts" class="trend-grid"></div>
+        <details class="team-result-disclosure result-disclosure" open>
+          <summary>Trend charts</summary>
+          <div id="trend-charts" class="trend-grid"></div>
+        </details>
         <section id="selected-result" class="panel" aria-labelledby="selected-result-title"></section>
       </section>
-      <section id="private-results" hidden aria-labelledby="private-title">
-        <h2 id="private-title">Detailed results</h2>
+      <details id="private-results" class="team-result-disclosure result-disclosure" open hidden>
+        <summary id="private-title">Detailed results</summary>
         <div id="private-rounds"></div>
-      </section>
-      <section id="published-results" hidden aria-labelledby="published-title">
-        <h2 id="published-title">Published scores</h2>
+      </details>
+      <details id="published-results" class="team-result-disclosure result-disclosure" open hidden>
+        <summary id="published-title">Published scores</summary>
         <div id="published-rounds"></div>
-      </section>
+      </details>
     </section>
   </main>
 </body>

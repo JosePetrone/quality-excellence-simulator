@@ -160,13 +160,20 @@ try {
 
   const selector = cedar.locator("#results-quarter");
   const selected = cedar.locator("#selected-result");
+  const trainingCards = selected.locator(".effect-cards > li").filter({
+    has: cedar.getByRole("heading", { name: "Employee training", exact: true }),
+  });
   await selector.selectOption("3");
-  assert.match(await selected.innerText(), /Q3 · Employee training · 2 blocks.*Scheduled for Q4.*higher employee productivity/);
-  assert.match(await selected.innerText(), /Q2 · Employee training · 1 block.*Applies in Q3/);
-  assert.match(await selected.locator(".learning-reflection").innerText(), /2 blocks purchased in Q3.*Modeled effect in Q4.*7\.2 Competence/s);
+  assert.match(await trainingCards.filter({ hasText: "Scheduled for Q4" }).innerText(),
+    /Q3 purchase · 2 blocks · \$20,000 · Scheduled for Q4.*higher employee productivity/s);
+  assert.match(await trainingCards.filter({ hasText: "Applied in Q3" }).innerText(),
+    /Q2 purchase · 1 block · \$10,000 · Applied in Q3/);
+  assert.match(await selected.locator(".learning-purchases").innerText(), /2 blocks purchased in Q3.*scheduled for Q4.*7\.2 Competence/s);
   await selector.selectOption("4");
-  assert.match(await selected.innerText(), /Q3 · Employee training · 2 blocks.*Applies in Q4/);
-  assert.match(await selected.locator(".learning-reflection").innerText(), /Complaint management.*Modeled effect in Q4.*9\.1\.2 Customer satisfaction/s);
+  assert.match(await trainingCards.filter({ hasText: "Applied in Q4" }).innerText(),
+    /Q3 purchase · 2 blocks · \$20,000 · Applied in Q4/);
+  assert.match(await selected.locator(".learning-purchases").innerText(), /Complaint management.*applied in Q4.*9\.1\.2 Customer satisfaction/s);
+  assert.match(await selected.locator(".learning-reflection").innerText(), /Looking at your investments together/);
   const linkTitles = await selected.locator(".learning-clause").allTextContents();
   assert.deepEqual(linkTitles, [
     "8.5.1 Control of production and service provision", "9.1.2 Customer satisfaction", "9.1.3 Analysis and evaluation",
@@ -174,8 +181,7 @@ try {
   ]);
   assert.match(await selected.locator(".learning-insights").innerText(), /ISO 9001:2015/);
   const zeroReflection = [
-    "No investment blocks were purchased this quarter.",
-    "7.2 Competence. How did you evaluate your team’s existing competence before choosing to buy zero training blocks this quarter?",
+    "Why did you hold off on new investments this quarter? What evidence from this quarter would inform your next decision?",
   ];
   await selector.selectOption("5");
   assert.equal(await selected.locator(".learning-reflection h4").innerText(), "Q5 reflection");
@@ -213,7 +219,8 @@ try {
   assert.equal(await selected.innerText(), "");
   await signIn(cedar, credentials.b);
   assert.equal(await cedar.locator("#session-title").innerText(), "Maple");
-  assert.match(await selected.innerText(), /Q6 · Employee training · 5 blocks.*Scheduled for Q7/);
+  assert.match(await trainingCards.filter({ hasText: "Scheduled for Q7" }).innerText(),
+    /Q6 purchase · 5 blocks · \$50,000 · Scheduled for Q7/);
   assert.doesNotMatch(await selected.innerText(), /Risk prevention · 1 block/);
   const rotated = await call(credentials.instructor, "rotate-team", { teamId: final.rounds[0].teams[1].id });
   assert.notEqual(rotated.credential, credentials.b);

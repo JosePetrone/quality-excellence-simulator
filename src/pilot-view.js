@@ -18,13 +18,13 @@ const categories = Object.entries(investmentLabels);
 const form = element("decision-form");
 const reviewQuarter = element("results-quarter");
 const trendMetrics = [
-  { label: "On-time delivery", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: percent, formatChange: percentagePoints },
-  { label: "Customer satisfaction", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: score },
-  { label: "Operating profit", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, format: money },
-  { label: "Nonconforming transactions", baseline: 40_000, value: ({ kpis }) => kpis.nonconformingPpm, format: ppm },
-  { label: "Cost of poor quality", baseline: 40_000, value: ({ kpis }) => kpis.poorQualityCost, format: money },
-  { label: "Employee productivity", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, format: productivity },
-  { label: "Operating profit margin", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, format: percent, formatChange: percentagePoints },
+  { label: "On-time delivery", iconPath: "M2 8h3m-4 4h4m1 5H3m4-12h10v12H7z M17 9h4l2 4v4h-6 M10 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4 M20 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: percent, formatChange: percentagePoints },
+  { label: "Customer satisfaction", iconPath: "M3 4h18v12H10l-5 4v-4H3z M7 8h10m-10 4h7", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: score },
+  { label: "Operating profit", iconPath: "M3 14h4v7H3z M10 9h4v12h-4z M17 3h4v18h-4z", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, format: money },
+  { label: "Nonconforming transactions", iconPath: "M12 3 2 21h20z M12 9v5m0 3v1", baseline: 40_000, value: ({ kpis }) => kpis.nonconformingPpm, format: ppm },
+  { label: "Cost of poor quality", iconPath: "M14 6c0 2-3 3-6 3S2 8 2 6s3-3 6-3 6 1 6 3z M2 6v10c0 2 3 3 6 3s6-1 6-3V6 M2 11c0 2 3 3 6 3s6-1 6-3 M14 10c4-2 8 0 8 2v5c0 2-4 4-8 2m0-5c4 2 8 0 8-2", baseline: 40_000, value: ({ kpis }) => kpis.poorQualityCost, format: money },
+  { label: "Employee productivity", iconPath: "M3 16a9 9 0 1 1 18 0v3H3z M12 15l4-5 M12 15v1", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, format: productivity },
+  { label: "Operating profit margin", iconPath: "M4 20 20 4 M10 7a3 3 0 1 0-6 0 3 3 0 1 0 6 0 M20 17a3 3 0 1 0-6 0 3 3 0 1 0 6 0", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, format: percent, formatChange: percentagePoints },
 ];
 const disruptedQ1 = resolveQuarter(initialTeamState(), Object.fromEntries(
   categories.map(([category]) => [category, 0]),
@@ -94,13 +94,6 @@ const learningInsights = {
     rationale: "Use the simulated margin to discuss trade-offs between quality costs, investment spending and profitability. The clause sets no margin requirement.",
   },
 };
-const reflectionChoices = [
-  ["training", "Employee productivity", "What capability were you trying to build, and what evidence would show the training worked?"],
-  ["complaints", "Customer satisfaction", "What customer feedback would show whether this decision improved the service experience?"],
-  ["process", "On-time delivery", "Which service control would you change, and how would you check whether delivery became more reliable?"],
-  ["risk", "Nonconforming transactions", "Which nonconforming output were you trying to prevent, and how would you detect it?"],
-  ["technology", "On-time delivery", "What would you monitor to see whether the technology made service delivery more reliable?"],
-];
 let credential = sessionStorage.getItem(storageKey);
 let snapshot = null;
 let pending = null;
@@ -244,6 +237,34 @@ function displaySpend(budget) {
   return limits.length > 0;
 }
 
+function blockHistoryTable(caption, decisions, className) {
+  const quarters = [...decisions.keys()];
+  return resultsTable(caption,
+    ["Investment", ...quarters.map((quarter) => `Q${quarter}`)],
+    categories.map(([category, label]) => [
+      label, ...quarters.map((quarter) => decisions.get(quarter)?.[category] ?? "—"),
+    ]), className);
+}
+
+function instructorBlockHistory(state, id, alias, currentDecision) {
+  const decisions = new Map(state.rounds.map(({ quarter, teams }) => [
+    quarter, teams.find((team) => team.id === id)?.decision,
+  ]));
+  if (!decisions.has(state.quarter)) decisions.set(state.quarter, currentDecision);
+  return blockHistoryTable(`${alias} investment blocks by quarter`, decisions, "instructor-block-history");
+}
+
+function showTeamBlockHistory(rounds = []) {
+  const section = element("team-block-history");
+  const content = element("team-block-history-content");
+  section.hidden = rounds.length === 0;
+  content.replaceChildren();
+  if (rounds.length) {
+    const decisions = new Map(rounds.map(({ quarter, decision }) => [quarter, decision]));
+    content.append(blockHistoryTable("Your investment blocks by quarter", decisions, "team-block-table"));
+  }
+}
+
 function showInstructor(state) {
   element("teams").replaceChildren(...state.teams.map(({ id, alias, decision }) => {
     const panel = node("section", undefined, "panel");
@@ -252,9 +273,10 @@ function showInstructor(state) {
     rotate.type = "button";
     rotate.addEventListener("click", () => run("rotate-team", { teamId: id }));
     const submission = state.phase === "complete" ? "Session complete" : decision ? "Submitted" : "Awaiting submission";
-    panel.append(node("h3", alias), node("p", submission));
-    if (decision) panel.append(decisionFacts(decision));
-    panel.append(rotate);
+    panel.append(
+      node("h3", alias), node("p", submission),
+      instructorBlockHistory(state, id, alias, decision), rotate,
+    );
     return panel;
   }));
   element("resolve").disabled = state.phase !== "open" || !state.teams.every((team) => team.decision);
@@ -299,12 +321,14 @@ function showInvestmentFeedback(rounds = []) {
 }
 
 function modeledContribution(round, previous, timing, category) {
-  if (!previous || previous.quarter !== round.quarter - 1) return null;
   const opening = initialTeamState();
-  opening.nextQuarter = round.quarter;
-  opening.cash = previous.result.finances.closingCash;
-  opening.carriedAllowance = previous.result.finances.closingAllowance;
-  for (const name of Object.keys(opening.pending)) opening.pending[name] = previous.decision[name];
+  if (round.quarter > 1) {
+    if (!previous || previous.quarter !== round.quarter - 1) return null;
+    opening.nextQuarter = round.quarter;
+    opening.cash = previous.result.finances.closingCash;
+    opening.carriedAllowance = previous.result.finances.closingAllowance;
+    for (const name of Object.keys(opening.pending)) opening.pending[name] = previous.decision[name];
+  }
   const decision = { ...round.decision };
   if (timing === "applied") opening.pending[category] = 0;
   else decision[category] = 0;
@@ -317,11 +341,22 @@ function modeledContribution(round, previous, timing, category) {
     const change = metric.value(round.result) - metric.value(omitted.result);
     if (!direct.has(metric.label) && change === 0) continue;
     const satisfaction = metric.label === "Customer satisfaction";
-    const marginal = satisfaction || metric.label === "Employee productivity" ? " (marginal comparison)" : "";
+    const marginal = satisfaction || metric.label === "Employee productivity";
     const units = satisfaction ? { format: (points) => `${fixed(points)} points` } : metric;
-    amounts.push(`${metric.label} ${formatChange(units, change)}${marginal}`);
+    amounts.push({ metric, value: formatChange(units, change), marginal });
   }
-  return amounts.join(" · ");
+  return amounts;
+}
+
+function contributionTile({ metric, value, marginal }) {
+  const tile = node("li", undefined, "effect-tile");
+  const icon = svgNode("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" });
+  icon.append(svgNode("path", { d: metric.iconPath }));
+  const text = node("div");
+  text.append(node("div", metric.label), node("strong", value, "effect-amount"));
+  if (marginal) text.append(node("small", "Marginal comparison", "effect-marginal"));
+  tile.append(icon, text);
+  return tile;
 }
 
 function appendInvestmentEffects(content, round, previous, includeObservations = true, quantify = false) {
@@ -333,7 +368,7 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
   ];
   let hasEffects = false;
   for (const [timing, heading, source] of groups) {
-    const list = node("ul");
+    const list = node("ul", undefined, quantify ? "effect-cards" : undefined);
     for (const id of round.result.explanations) {
       const [effectTiming, category] = id.split(".");
       if (effectTiming !== timing) continue;
@@ -341,19 +376,37 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
         ? `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`
         : investmentLabels[category];
       const item = node("li");
-      item.append(node("strong", decision));
+      const scheduled = timing === "scheduled";
+      const applyQuarter = round.quarter + Number(scheduled);
+      const beyondSession = applyQuarter > QUARTERS ? " (beyond the end of this session)" : "";
+      const schedule = `Scheduled for Q${applyQuarter}${beyondSession}`;
       if (quantify && source) {
-        item.append(` · ${money(source.decision[category] * BLOCK_COST)} spent in Q${source.quarter}.`);
+        const header = node("div", undefined, "effect-receipt");
+        header.append(
+          node("h4", investmentLabels[category]),
+          node("p", `Q${source.quarter} purchase · ${blockCount(source.decision[category])} · ${money(source.decision[category] * BLOCK_COST)} · ${scheduled ? schedule : `Applied in Q${applyQuarter}`}`),
+        );
+        item.append(header);
+      } else {
+        item.append(node("strong", decision));
       }
       const effects = investmentEffects[category];
-      const directions = effects.map(([, direction]) => direction);
-      if (timing === "scheduled") {
-        const when = round.quarter === QUARTERS ? " (beyond the end of this session)" : "";
-        item.append(` — Scheduled for Q${round.quarter + 1}${when}. Expected to support ${formatList.format(directions)}.`);
+      const directions = formatList.format(effects.map(([, direction]) => direction));
+      if (scheduled) {
+        item.append(quantify
+          ? node("p", `Expected to support ${directions}.`, "effect-description")
+          : ` — ${schedule}. Expected to support ${directions}.`);
       } else {
         const modeled = quantify ? modeledContribution(round, previous, timing, category) : null;
-        const contribution = modeled ?? `supports ${formatList.format(directions)}`;
-        item.append(` — Applies in Q${round.quarter}. Modeled contribution: ${contribution}.`);
+        if (modeled?.length) {
+          const tiles = node("ul", undefined, "effect-tiles");
+          tiles.append(...modeled.map(contributionTile));
+          item.append(node("h5", "Modeled contributions"), tiles);
+        } else if (quantify) {
+          item.append(node("p", `Modeled contribution supports ${directions}.`, "effect-description"));
+        } else {
+          item.append(` — Applies in Q${applyQuarter}. Modeled contribution: supports ${directions}.`);
+        }
         if (observed) item.append(node("span",
           `Observed Q${round.quarter}: ${effects.map(([metric]) => `${metric} ${observed[metric]}`).join(" · ")}`,
           "investment-observation"));
@@ -368,7 +421,49 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
   if (!hasEffects) content.append(node("p", "No investment effects were recorded for this quarter."));
 }
 
-function learningReview(round) {
+function learningInvestment(category, count, purchased, applied, status) {
+  const item = node("li");
+  const effects = investmentEffects[category];
+  const clauses = new Map(effects.map(([measure]) => {
+    const { number, title } = learningInsights[measure];
+    return [number, `${number} ${title}`];
+  }));
+  item.append(
+    node("strong", investmentLabels[category]),
+    node("p", `${blockCount(count)} purchased in Q${purchased}. ${status} Q${applied}${applied > QUARTERS ? " (beyond the session)" : ""}.`),
+    node("p", `Modeled to support ${formatList.format(effects.map(([, direction]) => direction))}.`),
+    node("p", `Related clauses: ${formatList.format([...clauses.values()])}.`),
+  );
+  return item;
+}
+
+function learningInvestments(round, previous) {
+  const section = node("div", undefined, "learning-investments");
+  const purchases = node("ul", undefined, "learning-purchases");
+  const carried = node("ul", undefined, "learning-carried");
+  for (const [category] of categories) {
+    const { quarter } = round;
+    const effects = round.result.explanations;
+    if (round.decision[category] > 0) {
+      const immediate = effects.includes(`immediate.${category}`);
+      purchases.append(learningInvestment(category, round.decision[category], quarter,
+        quarter + Number(!immediate), immediate ? "Modeled effect applied in" : "Modeled effect scheduled for"));
+    }
+    if (previous?.quarter === quarter - 1 && effects.includes(`applied.${category}`)) {
+      carried.append(learningInvestment(category, previous.decision[category], previous.quarter,
+        quarter, "Modeled effect applied in"));
+    }
+  }
+  section.append(
+    node("h4", "Investments purchased this quarter"),
+    purchases.childElementCount ? purchases : node("p", "No investment blocks were purchased this quarter."),
+    node("h4", "Earlier investments that took effect this quarter"),
+    carried.childElementCount ? carried : node("p", "No earlier investments took effect this quarter."),
+  );
+  return section;
+}
+
+function learningReview(round, previous) {
   const section = node("section", undefined, "learning-insights");
   const mapping = node("ul", undefined, "learning-links");
   for (const [metric, insight] of Object.entries(learningInsights)) {
@@ -381,28 +476,18 @@ function learningReview(round) {
     );
     mapping.append(item);
   }
-  const choice = reflectionChoices.find(([category]) => round.decision[category] > 0);
+  const boughtBlocks = categories.some(([category]) => round.decision[category] > 0);
   const reflection = node("div", undefined, "learning-reflection");
-  reflection.append(node("h4", `Q${round.quarter} reflection`));
-  if (choice) {
-    const [category, metric, prompt] = choice;
-    const immediate = round.result.explanations.includes(`immediate.${category}`);
-    const effectQuarter = round.quarter + Number(!immediate);
-    const timing = effectQuarter > QUARTERS ? " (beyond the session)" : "";
-    const insight = learningInsights[metric];
-    reflection.append(
-      node("p", `${investmentLabels[category]} · ${blockCount(round.decision[category])} purchased in Q${round.quarter}. Modeled effect in Q${effectQuarter}${timing}.`),
-      node("p", `${insight.number} ${insight.title}. ${prompt}`),
-    );
-  } else {
-    reflection.append(
-      node("p", "No investment blocks were purchased this quarter."),
-      node("p", "7.2 Competence. How did you evaluate your team’s existing competence before choosing to buy zero training blocks this quarter?"),
-    );
-  }
+  reflection.append(
+    node("h4", `Q${round.quarter} reflection`),
+    node("p", boughtBlocks
+      ? "Looking at your investments together, what trade-off did you make? Which changes could you observe this quarter, and what evidence would you look for when later effects take place?"
+      : "Why did you hold off on new investments this quarter? What evidence from this quarter would inform your next decision?"),
+  );
   section.append(
     node("h3", "ISO 9001 Learning Insights"),
     node("p", "Pilot teaching reference: ISO 9001:2015"),
+    learningInvestments(round, previous),
     reflection,
     mapping,
   );
@@ -429,8 +514,9 @@ function trendChart(metric, rounds, selectedIndex) {
   if (!context) return card;
   context.scale(2, 2);
   context.font = "13px system-ui";
-  context.strokeStyle = "#d1ded6";
-  context.fillStyle = "#40675b";
+  const palette = getComputedStyle(document.documentElement);
+  context.strokeStyle = palette.getPropertyValue("--border");
+  context.fillStyle = palette.getPropertyValue("--muted");
   const left = Math.max(...values.map((value) => context.measureText(metric.format(value)).width)) + 9;
   const right = width - 16;
   const top = 15;
@@ -452,7 +538,7 @@ function trendChart(metric, rounds, selectedIndex) {
   }
 
   context.beginPath();
-  context.strokeStyle = "#24725b";
+  context.strokeStyle = palette.getPropertyValue("--primary");
   context.lineWidth = 2;
   context.moveTo(x(0), y(values[0]));
   rounds.forEach(({ quarter }, index) => context.lineTo(x(quarter), y(values[index + 1])));
@@ -463,7 +549,7 @@ function trendChart(metric, rounds, selectedIndex) {
     const active = index === selectedIndex + 1;
     const chartQuarter = index ? rounds[index - 1].quarter : 0;
     context.beginPath();
-    context.fillStyle = active ? "#123f34" : "#24725b";
+    context.fillStyle = active ? palette.getPropertyValue("--navy") : palette.getPropertyValue("--primary");
     context.arc(x(chartQuarter), y(values[index]), active ? 5 : 3, 0, Math.PI * 2);
     context.fill();
     context.font = active ? "700 13px system-ui" : "13px system-ui";
@@ -499,33 +585,45 @@ function compareOutcomes(round, previous) {
   return resultsTable("Observed quarter outcomes", columns, rows);
 }
 
+function resultDisclosure(label, wasOpen, ...content) {
+  const disclosure = node("details", undefined, "result-disclosure");
+  disclosure.open = wasOpen ?? true;
+  disclosure.append(node("summary", label), ...content);
+  return disclosure;
+}
+
 function showSelectedRound(rounds) {
   const index = reviewQuarter.selectedIndex;
   const round = rounds[index];
   const previous = rounds[index - 1];
   const charts = element("trend-charts");
   const detail = element("selected-result");
+  const openSections = new Map(
+    Array.from(detail.children)
+      .filter((child) => child.matches(".result-disclosure"))
+      .map((child) => [child.firstElementChild.textContent, child.open]),
+  );
+  const disclosure = (label, ...content) => resultDisclosure(label, openSections.get(label), ...content);
   charts.replaceChildren(...trendMetrics.map((metric) => trendChart(metric, rounds, index)));
   const title = node("h3", `Quarter ${round.quarter} results review`);
   title.id = "selected-result-title";
+
+  const map = disclosure("Decision-to-outcome map");
+  if (round.quarter === 1) {
+    appendOpeningOutcomeMap(map, round);
+  }
+  if (round.result.explanations.some((id) => /^(immediate|applied)\./.test(id))) {
+    map.append(node("p", "Each modeled amount compares this quarter with the same quarter omitting that investment effect. Marginal effects can interact."));
+  }
+  appendInvestmentEffects(map, round, previous, false, true);
   detail.replaceChildren(
     title,
-    node("h3", "Submitted investment blocks"),
-    decisionFacts(round.decision),
-    node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`),
-    node("h3", "Decision-to-outcome map"),
-  );
-  if (round.quarter === 1) {
-    appendOpeningOutcomeMap(detail, round);
-  } else if (round.result.explanations.some((id) => /^(immediate|applied)\./.test(id))) {
-    detail.append(node("p", "Each modeled amount compares this quarter with the same quarter omitting that investment effect. Marginal effects can interact. The observed table compares published quarters."));
-  }
-  appendInvestmentEffects(detail, round, previous, false, round.quarter > 1);
-  detail.append(
-    compareOutcomes(round, previous),
-    node("h3", "Financial results"),
-    facts(financeRows(round.result.finances)),
-    learningReview(round),
+    disclosure("Submitted investment blocks", decisionFacts(round.decision),
+      node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`)),
+    map,
+    disclosure("Observed outcomes", compareOutcomes(round, previous)),
+    disclosure("Financial results", facts(financeRows(round.result.finances))),
+    disclosure("ISO 9001 Learning Insights", learningReview(round, previous)),
   );
 }
 
@@ -560,6 +658,7 @@ function showTeamTrends(rounds = []) {
     reviewQuarter.replaceChildren();
     element("trend-charts").replaceChildren();
     element("selected-result").replaceChildren();
+    for (const section of document.querySelectorAll(".team-result-disclosure")) section.open = true;
     return;
   }
   const priorSelection = reviewQuarter.value;
@@ -735,7 +834,8 @@ function debriefLearningReview(histories) {
     if (history.some((round) => String(round.quarter) === quarter)) quarterSelect.value = quarter;
     const selected = history.find((round) => String(round.quarter) === quarterSelect.value);
     debriefLearningSelection = { teamId: teamSelect.value, quarter: quarterSelect.value };
-    content.replaceChildren(learningReview(selected));
+    const previous = history.find(({ quarter }) => quarter === selected.quarter - 1);
+    content.replaceChildren(learningReview(selected, previous));
   };
   if (histories.some(({ id }) => id === debriefLearningSelection?.teamId)) {
     teamSelect.value = debriefLearningSelection.teamId;
@@ -823,6 +923,7 @@ function render(state) {
   if (instructor) element("published-results").hidden = true;
   const details = instructor ? showInstructor(state) : showTeam(state, previous?.quarter !== state.quarter);
   if (instructor) showPreviousAllocations(null);
+  showTeamBlockHistory(instructor ? [] : state.rounds);
   showInvestmentFeedback(instructor ? [] : state.rounds);
   showTeamTrends(instructor ? [] : state.rounds);
   showStandings(state.finalStandings);
@@ -856,6 +957,8 @@ function signOut() {
   element("accepted-decision").replaceChildren();
   element("private-rounds").replaceChildren();
   element("published-rounds").replaceChildren();
+  showTeamBlockHistory();
+  element("team-block-history").open = true;
   showInvestmentFeedback();
   showPreviousAllocations(null);
   showTeamTrends();

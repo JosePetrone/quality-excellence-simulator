@@ -1,0 +1,8 @@
+# Decisions
+
+| Date | Decision | Reason | Impact |
+| --- | --- | --- | --- |
+| 2026-11-30 | Use the approved pre-disruption baseline for the opening brief and render team trends from the existing published own-team snapshot. | Teams need business context for their first choice and a way to review decisions as quarters are released. | The team can revisit Q1–Q6 after publication. The view labels investment timing and observed results separately and follows the existing disclosures. |
+| 2026-12-02 | Compare each selected result with the approved starting baseline and the prior published quarter when available. Use the existing simulation result for the selected quarter’s financial review. | Teams need to explain changes, investment timing and financial trade-offs together. | Use percentage points for rate changes and report observed outcomes separately from applied effects. |
+| 2026-12-03 | Use ISO 9001:2015 as the labeled pilot teaching edition, with seven quarterly measure links and one reflection grounded in the current decision. | Connect the published review to real-world quality management practices. | Use reviewed plain-language descriptions. Financial measures serve as teaching applications. Sources are recorded in validation. |
+| 2026-12-03 | Show the instructor the earliest immediate contribution, earliest confirmed delayed contribution, and largest individual investment cost per team, omitting duplicate choices and absent categories. | Give the instructor examples for discussing timing, benefits, and trade-offs with published evidence. | Keep official standings and private records as inputs. Use source-quarter cost and effect-quarter observations. Treat scheduled effects beyond Q6 as pending. |
