@@ -2,9 +2,9 @@
 
 > A living estimate. The Architect revises the road as pilot evidence changes. The Builder marks the matching row done at close.
 
-**About:** 14 sprints on the road
+**About:** 15 sprints on the road
 
-**Last estimated:** 2026-12-06
+**Last estimated:** 2026-12-08
 
 | # | Sprint | Status | Why it matters |
 | --- | --- | --- | --- |
@@ -22,6 +22,7 @@
 | 012 | Rehearsal follow-up and instructor Learning Insights | done | Make prior allocations easier to compare, quantify modeled effects, and let instructors revisit published team reflections. |
 | 013 | Blue palette and outcome tiles | done | Make QualityEdge consistent across screens and make modeled contributions easier to scan during discussion. |
 | 014 | Pilot UI redesign | done | Make the four pilot screens easier to navigate and read during a facilitated session. |
+| 015 | Results explainer and instructor workbook | done | Help teams interpret published changes and help instructors coach and debrief investment trade-offs. |
 
 ## Notes
 

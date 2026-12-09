@@ -331,7 +331,7 @@ function showInvestmentFeedback(rounds = []) {
   if (latest) appendInvestmentEffects(content, latest, rounds.at(-2));
 }
 
-function modeledContribution(round, previous, timing, category) {
+function resultWithoutInvestment(round, previous, timing, category) {
   const opening = initialTeamState();
   if (round.quarter > 1) {
     if (!previous || previous.quarter !== round.quarter - 1) return null;
@@ -344,12 +344,16 @@ function modeledContribution(round, previous, timing, category) {
   if (timing === "applied") opening.pending[category] = 0;
   else decision[category] = 0;
   const omitted = resolveQuarter(opening, decision);
-  if (!omitted.ok) return null;
+  return omitted.ok ? omitted.result : null;
+}
+
+function modeledContribution(round, omitted, timing, category) {
+  if (!omitted) return null;
   const direct = new Set(investmentEffects[category].map(([label]) => label));
   const amounts = [];
   for (const metric of trendMetrics) {
     if (timing === "immediate" && !direct.has(metric.label)) continue;
-    const change = metric.value(round.result) - metric.value(omitted.result);
+    const change = metric.value(round.result) - metric.value(omitted);
     if (!direct.has(metric.label) && change === 0) continue;
     const satisfaction = metric.label === "Customer satisfaction";
     const marginal = satisfaction || metric.label === "Employee productivity";
@@ -370,8 +374,9 @@ function contributionTile({ metric, value, marginal }) {
   return tile;
 }
 
-function appendInvestmentEffects(content, round, previous, includeObservations = true, quantify = false) {
-  const observed = includeObservations ? Object.fromEntries(performanceRows(round.result.kpis)) : null;
+function appendInvestmentEffects(content, round, previous, omittedResults) {
+  const quantify = !!omittedResults;
+  const observed = quantify ? null : Object.fromEntries(performanceRows(round.result.kpis));
   const groups = [
     ["immediate", "Took effect this quarter", round],
     ["applied", "Took effect from an earlier quarter", previous],
@@ -408,7 +413,7 @@ function appendInvestmentEffects(content, round, previous, includeObservations =
           ? node("p", `Expected to support ${directions}.`, "effect-description")
           : ` — ${schedule}. Expected to support ${directions}.`);
       } else {
-        const modeled = quantify ? modeledContribution(round, previous, timing, category) : null;
+        const modeled = quantify ? modeledContribution(round, omittedResults.get(id), timing, category) : null;
         if (modeled?.length) {
           const tiles = node("ul", undefined, "effect-tiles");
           tiles.append(...modeled.map(contributionTile));
@@ -603,6 +608,67 @@ function resultDisclosure(label, wasOpen, ...content) {
   return disclosure;
 }
 
+function explainPerformance(round, previous, omittedResults) {
+  const { quarter, result } = round;
+  if (quarter > 1 && previous?.quarter !== quarter - 1) return null;
+  const reference = previous ? `published Q${previous.quarter}` : "opening baseline";
+  const list = node("ul");
+  const scheduledCategories = quarter < QUARTERS
+    ? result.explanations.filter((id) => id.startsWith("scheduled.")).map((id) => id.split(".")[1])
+    : [];
+  const scheduledMeasures = new Map();
+
+  for (const metric of trendMetrics) {
+    const { label, value, format, baseline } = metric;
+    if (label === "Operating profit") continue;
+    const lowerIsBetter = label === "Nonconforming transactions" || label === "Cost of poor quality";
+    const observed = value(result);
+    const prior = previous ? value(previous.result) : baseline;
+    if (lowerIsBetter ? observed < prior : observed > prior) continue;
+
+    let evidence;
+    for (const [id, omitted] of omittedResults) {
+      if (!omitted) continue;
+      const without = value(omitted);
+      if (lowerIsBetter ? observed >= without : observed <= without) continue;
+      const [timing, category] = id.split(".");
+      const purchaseQuarter = timing === "applied" ? previous.quarter : quarter;
+      evidence = `The Q${quarter} model gives ${format(without)} with the Q${purchaseQuarter} ${investmentLabels[category].toLowerCase()} effect omitted.`;
+      break;
+    }
+
+    if (label === "Operating profit margin" && result.finances.improvementSpend > 0) {
+      const cost = `Q${quarter} investment purchases cost ${money(result.finances.improvementSpend)} and reduced that quarter’s profit.`;
+      evidence = evidence ? `${evidence} ${cost}` : cost;
+    }
+    const comparison = `Published Q${quarter}: ${format(observed)}. Compared with ${reference}: ${format(prior)}.`;
+    if (evidence) {
+      const item = node("li");
+      item.append(node("strong", `${label}. `), `${comparison} ${evidence}`);
+      list.append(item);
+      continue;
+    }
+    const scheduled = scheduledCategories
+      .find((category) => investmentEffects[category].some(([affected]) => affected === label));
+    if (!scheduled) continue;
+    const measures = scheduledMeasures.get(scheduled) ?? [];
+    measures.push(`${label.toLowerCase()} (${format(observed)} vs ${format(prior)})`);
+    scheduledMeasures.set(scheduled, measures);
+  }
+
+  for (const [category, measures] of scheduledMeasures) {
+    const item = node("li");
+    item.append(node("strong", `${investmentLabels[category]}. `),
+      `Bought in Q${quarter}, scheduled for Q${quarter + 1}. Q${quarter} vs ${reference}: ${formatList.format(measures)}.`);
+    list.append(item);
+  }
+
+  if (!list.childElementCount) return null;
+  const section = node("section", undefined, "result-explainer");
+  section.append(node("h4", "Why some results held steady or worsened"), list);
+  return section;
+}
+
 function showSelectedRound(rounds) {
   const index = reviewQuarter.selectedIndex;
   const round = rounds[index];
@@ -622,6 +688,10 @@ function showSelectedRound(rounds) {
   const financialRows = financeRows(round.result.finances);
   const financialSummary = facts(financialRows.filter(([label]) => label !== "Remaining spending authority"),
     node("dl", undefined, "overview-cards"));
+  const omittedResults = new Map(round.result.explanations
+    .filter((id) => /^(immediate|applied)\./.test(id))
+    .map((id) => [id, resultWithoutInvestment(round, previous, ...id.split("."))]));
+  const explanation = explainPerformance(round, previous, omittedResults);
 
   const map = disclosure("Decision-to-outcome map");
   if (round.quarter === 1) {
@@ -630,11 +700,12 @@ function showSelectedRound(rounds) {
   if (round.result.explanations.some((id) => /^(immediate|applied)\./.test(id))) {
     map.append(node("p", "Each modeled amount compares this quarter with the same quarter omitting that investment effect. Marginal effects can interact."));
   }
-  appendInvestmentEffects(map, round, previous, false, true);
+  appendInvestmentEffects(map, round, previous, omittedResults);
   detail.replaceChildren(
     title,
     node("h4", "Performance summary", "overview-heading"),
     performance,
+    ...(explanation ? [explanation] : []),
     node("h4", "Financial impact", "overview-heading"),
     financialSummary,
     disclosure("Submitted investment blocks", decisionFacts(round.decision),

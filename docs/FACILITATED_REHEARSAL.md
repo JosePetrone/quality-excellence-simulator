@@ -2,6 +2,8 @@
 
 Run one professional-level session with one instructor and two teams, Cedar and Maple, on three separate computers. Choose a participant on each team who is unfamiliar with the decision screens. The instructor runs the session and watches each team's first attempt separately. Keep the other team out of earshot during scored responses. Use the [validation procedures](VALIDATION.md#private-https-rehearsal) for access, recovery and retention.
 
+Use the [instructor workbook](INSTRUCTOR_WORKBOOK.md) for investment coaching and synthetic worked examples during debrief.
+
 ## Before the clock starts
 
 - Start a fresh session. Record the endpoint owner, TLS check, access restriction to the invited computers, forwarding limits and health monitoring. Confirm the external Host header is preserved and traffic forwards to the loopback service only.

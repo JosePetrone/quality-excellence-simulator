@@ -425,6 +425,15 @@ main:has(#session:not([hidden])) {
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.result-explainer {
+  padding: .65rem .75rem;
+  border: 1px solid #cbdcf2;
+  border-radius: .55rem;
+  background: #f5f9ff;
+}
+.result-explainer h4 { margin: 0; font-size: 1rem; }
+.result-explainer ul { margin: .35rem 0 0; padding-inline-start: 1.15rem; }
+.result-explainer li + li { margin-top: .25rem; }
 .allocation-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .round-control {
   display: flex;

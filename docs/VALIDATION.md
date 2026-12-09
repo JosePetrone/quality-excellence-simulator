@@ -143,3 +143,17 @@ The standalone participant prototype was also checked locally at 1440 and 390 px
 Run `node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts` with local loopback access. With Playwright and Chrome configured as above, run `node tests/sprint-010-browser.mjs`, `node tests/sprint-011-browser.mjs` and `node tests/sprint-012-browser.mjs` sequentially. Also run `node --check src/pilot-view.js` and `git diff --check`.
 
 In a temporary pilot, inspect Decision Center, Participant Results, Instructor Session Control and Final Debrief at 1440 and 390 px. Use the keyboard to follow the Decision Center, Results and Final Debrief links. Confirm visible focus and that the navigation stays available after jumping. Keep a draft open across same-quarter polling and verify its value. Check that result cards use six KPIs from the selected publication and that narrow tables scroll within their own regions. Resolve and publish Q6 separately, confirm the instructor's debrief becomes available only after publication, then sign out and confirm private content and navigation clear. The live readiness process continues to follow the [facilitator runbook](FACILITATED_REHEARSAL.md#readiness-decision).
+
+## Participant Results explainer and instructor workbook
+
+Run the existing Node and sequential Sprint 010–012 Chrome checks above. Run the workbook and focused browser fixtures from the repository root.
+
+```sh
+node --test --test-isolation=none tests/sprint-015-workbook.test.ts
+CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
+  CHROME_PATH=/usr/bin/google-chrome node tests/sprint-015-browser.mjs
+```
+
+The workbook tests replay the five categories in purchase and effect quarters, including the Q1 complaint comparison, delayed productivity and the differing single-quarter and six-quarter rankings. The browser fixture checks Q1 satisfaction against both the opening baseline and the omission replay, a Q3 flat measure helped by an earlier investment, delayed Q3 training and a Q3 margin decline that still reflects a modeled benefit and $20,000 of current purchases. The fixture also checks scope before publication and across teams, Q6 purchases without a later in-session benefit, quarter selection, cleanup and 1440 px and 390 px placement. Set `QUALITYEDGE_SCREENSHOTS_DIR` to an existing directory to capture both widths and inspect the explanation directly below the six cards.
+
+Use the [facilitator runbook](FACILITATED_REHEARSAL.md#readiness-decision) to record live rehearsal evidence and assess invitation readiness.
