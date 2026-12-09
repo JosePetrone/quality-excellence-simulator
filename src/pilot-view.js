@@ -17,6 +17,7 @@ const formatList = new Intl.ListFormat("en-US");
 const categories = Object.entries(investmentLabels);
 const form = element("decision-form");
 const reviewQuarter = element("results-quarter");
+const sessionLinks = [...document.querySelectorAll(".session-nav a")];
 const trendMetrics = [
   { label: "On-time delivery", iconPath: "M2 8h3m-4 4h4m1 5H3m4-12h10v12H7z M17 9h4l2 4v4h-6 M10 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4 M20 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: percent, formatChange: percentagePoints },
   { label: "Customer satisfaction", iconPath: "M3 4h18v12H10l-5 4v-4H3z M7 8h10m-10 4h7", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: score },
@@ -118,14 +119,16 @@ function decisionFacts(decision) {
   return facts(categories.map(([name, label]) => [label, decision[name]]));
 }
 
-function performanceRows(kpis) {
+function performanceRows(kpis, compact = false) {
   return [
     ["Customer satisfaction", score(kpis.satisfaction)],
     ["Operating profit margin", percent(kpis.operatingMarginPercent)],
     ["On-time delivery", percent(kpis.onTimePercent)],
     ["Nonconforming transactions", ppm(kpis.nonconformingPpm)],
     ["Cost of poor quality", money(kpis.poorQualityCost)],
-    ["Employee productivity", productivity(kpis.transactionsPerHour)],
+    compact
+      ? ["Employee productivity (transactions/hour)", fixed(kpis.transactionsPerHour)]
+      : ["Employee productivity", productivity(kpis.transactionsPerHour)],
   ];
 }
 
@@ -266,6 +269,10 @@ function showTeamBlockHistory(rounds = []) {
 }
 
 function showInstructor(state) {
+  const submitted = state.teams.filter(({ decision }) => decision).length;
+  element("submission-count").textContent = state.phase === "complete"
+    ? `All ${QUARTERS} quarters published`
+    : `${submitted} of ${state.teams.length} teams submitted`;
   element("teams").replaceChildren(...state.teams.map(({ id, alias, decision }) => {
     const panel = node("section", undefined, "panel");
     const rotate = node("button", "Replace team credential", "secondary");
@@ -274,7 +281,7 @@ function showInstructor(state) {
     rotate.addEventListener("click", () => run("rotate-team", { teamId: id }));
     const submission = state.phase === "complete" ? "Session complete" : decision ? "Submitted" : "Awaiting submission";
     panel.append(
-      node("h3", alias), node("p", submission),
+      node("h3", alias), node("p", submission, decision || state.phase === "complete" ? "submission-state submitted" : "submission-state"),
       instructorBlockHistory(state, id, alias, decision), rotate,
     );
     return panel;
@@ -294,9 +301,13 @@ function showTeam(state, quarterChanged) {
   ] : [], element("pilot-budget"));
   form.hidden = state.phase !== "open" || !!state.decision;
   const priorRound = state.rounds.find(({ quarter }) => quarter === state.quarter - 1);
+  element("decision-performance").hidden = !priorRound;
+  element("decision-performance-title").textContent = priorRound ? `Published performance · Q${priorRound.quarter}` : "";
+  facts(priorRound ? performanceRows(priorRound.result.kpis, true) : [], element("decision-performance-values"));
   showPreviousAllocations(form.hidden ? null : priorRound, state.quarter);
   displaySpend(form.hidden ? null : state.budget);
   const accepted = element("accepted-decision");
+  accepted.hidden = !state.decision;
   accepted.replaceChildren();
   if (state.decision) accepted.append(node("p", "Decision submitted."), decisionFacts(state.decision));
   const published = element("published-rounds");
@@ -607,6 +618,10 @@ function showSelectedRound(rounds) {
   charts.replaceChildren(...trendMetrics.map((metric) => trendChart(metric, rounds, index)));
   const title = node("h3", `Quarter ${round.quarter} results review`);
   title.id = "selected-result-title";
+  const performance = facts(performanceRows(round.result.kpis, true), node("dl", undefined, "overview-cards"));
+  const financialRows = financeRows(round.result.finances);
+  const financialSummary = facts(financialRows.filter(([label]) => label !== "Remaining spending authority"),
+    node("dl", undefined, "overview-cards"));
 
   const map = disclosure("Decision-to-outcome map");
   if (round.quarter === 1) {
@@ -618,11 +633,15 @@ function showSelectedRound(rounds) {
   appendInvestmentEffects(map, round, previous, false, true);
   detail.replaceChildren(
     title,
+    node("h4", "Performance summary", "overview-heading"),
+    performance,
+    node("h4", "Financial impact", "overview-heading"),
+    financialSummary,
     disclosure("Submitted investment blocks", decisionFacts(round.decision),
       node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`)),
     map,
     disclosure("Observed outcomes", compareOutcomes(round, previous)),
-    disclosure("Financial results", facts(financeRows(round.result.finances))),
+    disclosure("Financial results", facts(financialRows)),
     disclosure("ISO 9001 Learning Insights", learningReview(round, previous)),
   );
 }
@@ -853,6 +872,7 @@ function showDebrief(rounds) {
   const content = element("debrief-content");
   content.replaceChildren();
   element("debrief").hidden = !rounds;
+  element("debrief-heading").hidden = !rounds;
   if (!rounds) {
     debriefLearningSelection = null;
     return;
@@ -916,7 +936,7 @@ function render(state) {
   const instructor = state.role === "instructor";
   const phase = state.phase === "resolved" ? "Awaiting publication" : "Open for decisions";
   element("phase").textContent = state.phase === "complete" ? "Session complete" : `Quarter ${state.quarter} of ${QUARTERS} · ${phase}`;
-  element("session-title").textContent = instructor ? "Instructor controls" : state.alias;
+  element("session-title").textContent = instructor ? "Instructor" : state.alias;
   element("instructor").hidden = !instructor;
   element("team").hidden = instructor || state.phase === "complete";
   element("business-brief").hidden = instructor || state.phase !== "open" || state.quarter !== 1;
@@ -933,6 +953,7 @@ function render(state) {
   for (const detail of details) detail.open = open.has(detail.firstChild.textContent);
   privateRounds.replaceChildren(...details);
   element("private-results").hidden = details.length === 0;
+  for (const link of sessionLinks) link.hidden = element(link.hash.slice(1)).hidden;
   element("admission").hidden = true;
   element("session").hidden = false;
   element("sign-out").hidden = false;
@@ -953,7 +974,11 @@ function signOut() {
   element("sign-out").hidden = true;
   element("admission").hidden = false;
   element("teams").replaceChildren();
+  element("submission-count").textContent = "";
   element("pilot-budget").replaceChildren();
+  element("decision-performance").hidden = true;
+  element("decision-performance-title").textContent = "";
+  element("decision-performance-values").replaceChildren();
   element("accepted-decision").replaceChildren();
   element("private-rounds").replaceChildren();
   element("published-rounds").replaceChildren();
