@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import { pathToFileURL } from "node:url";
 import { openPilot, PilotError, provisionPilot, rotateInstructor } from "../src/pilot-store.mjs";
+import { workbook } from "../src/pilot-workbook.mjs";
 import { TARGETED_RULESET_VERSION } from "../src/simulation.ts";
 
 const routes = new Map([
@@ -84,6 +85,9 @@ function createHandler(store, assets) {
       const credential = /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(request.headers.authorization ?? "")?.[1];
       if (method === "GET" && url === "/api/session") {
         send(response, 200, store.read(credential));
+      } else if (method === "GET" && url === "/api/workbook") {
+        store.requireInstructor(credential);
+        send(response, 200, workbook);
       } else if (method === "POST" && commands.has(url)) {
         verifyOrigin(request);
         const payload = await readJson(request);

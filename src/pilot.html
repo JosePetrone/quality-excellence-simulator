@@ -33,6 +33,7 @@
           <a href="#team-trends" hidden>Results</a>
           <a href="#team-block-history" hidden>Investment History</a>
           <a href="#instructor" hidden>Session Control</a>
+          <a href="#instructor-workbook" hidden>Instructor Workbook</a>
           <a href="#debrief-heading" hidden>Final Debrief</a>
         </div>
       </nav>
@@ -146,6 +147,13 @@
             <button type="submit">Submit final decision</button>
           </form>
           <div id="accepted-decision" class="panel" hidden></div>
+        </section>
+        <section id="instructor-workbook" hidden tabindex="-1" aria-labelledby="workbook-title">
+          <div class="workbook-heading">
+            <h1 id="workbook-title" class="screen-title">Instructor Workbook</h1>
+            <a href="#instructor">Return to Session Control</a>
+          </div>
+          <div id="workbook-content" class="workbook-content" aria-busy="false"></div>
         </section>
         <h2 id="debrief-heading" class="screen-title" hidden tabindex="-1">Final Debrief Dashboard</h2>
         <section id="final-standings" class="panel" hidden aria-labelledby="standings-title">

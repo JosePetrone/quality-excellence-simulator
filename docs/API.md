@@ -23,12 +23,15 @@ Send `Authorization: Bearer <credential>`. POST routes accept same-origin JSON w
 | Method and path | Role | Body |
 | --- | --- | --- |
 | GET /api/session | Either | — |
+| GET /api/workbook | Instructor | — |
 | POST /api/submit | Team | `quarter` and a version-specific `decision` |
 | POST /api/resolve | Instructor | `quarter` |
 | POST /api/publish | Instructor | `quarter` and, in v2 Q1–Q5, `nextIssue` |
 | POST /api/rotate-team | Instructor | `teamId` of `a` or `b` |
 
 Absent, invalid or expired access returns 401. A valid credential with the wrong role returns 403. Invalid command data returns 400. A stale quarter, invalid phase or conflicting duplicate returns 409. Resolved details are visible to the instructor until publication. The shared published projection contains the quarter and two alias/QES pairs.
+
+The workbook endpoint returns coaching prompts, hints, timing and synthetic worked examples in either ruleset and at any session phase. The workbook payload is separate from the session snapshot and is served with no-store headers.
 
 ### Versioned decisions and issues
 

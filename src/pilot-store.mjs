@@ -287,6 +287,9 @@ export function openPilot(path) {
     throw error;
   }
   return {
+    requireInstructor(credential) {
+      if (identify(db, credential) !== "instructor") throw new PilotError(403, "forbidden");
+    },
     read(credential) {
       return transaction(db, "BEGIN", () => {
         const role = identify(db, credential);

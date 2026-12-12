@@ -8,6 +8,7 @@ const currency = new Intl.NumberFormat("en-US", {
 });
 const money = (value) => currency.format(value);
 const fixed = (value) => value.toFixed(2);
+const compactNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const percent = (value) => `${fixed(value)}%`;
 const percentagePoints = (value) => `${fixed(value)} percentage points`;
 const score = (value) => `${fixed(value)} / 100`;
@@ -136,6 +137,15 @@ const learningInsights = {
     rationale: "Use the simulated margin to discuss trade-offs between quality costs, investment spending and profitability. The clause sets no margin requirement.",
   },
 };
+const learningQuestions = {
+  "On-time delivery": "Which control or staffing decision would you review if deadlines slipped again?",
+  "Customer satisfaction": "What customer feedback would help you interpret this score?",
+  "Operating profit": "Which purchase or quality cost would you compare with this quarter’s profit?",
+  "Nonconforming transactions": "Where could you detect and contain the next service error?",
+  "Cost of poor quality": "Which source of defects or rework would you investigate first?",
+  "Employee productivity": "What evidence of competence would you check alongside this rate?",
+  "Operating profit margin": "How would you weigh this margin against the operational effect of your investments?",
+};
 let credential = sessionStorage.getItem(storageKey);
 let snapshot = null;
 let pending = null;
@@ -166,30 +176,51 @@ function decisionFacts(decision) {
   return facts(rows);
 }
 
-function staffingFacts(staffing) {
-  const { affectedCell, donorCell, shortage, spareShifts, trainedShifts, shortfalls } = staffing;
-  return [
-    ["Affected cell", cellLabel(affectedCell)],
-    ["Opening shortage", `${shortage} shifts`],
-    [`${cellLabel(donorCell)} spare capacity`, `${spareShifts} shift`],
-    ["Trained coverage", `${trainedShifts} ${trainedShifts === 1 ? "shift" : "shifts"}`],
-    ...Object.entries(shortfalls).map(([cell, shifts]) => [
-      `${cellLabel(cell)} remaining shortfall`, `${shifts} ${shifts === 1 ? "shift" : "shifts"}`,
-    ]),
-  ];
+const shiftsLabel = (count) => `${count} ${count === 1 ? "shift" : "shifts"}`;
+
+function staffingCoverage(staffing) {
+  const { affectedCell, donorCell, shortage, spareShifts, trainedShifts, transferShifts, shortfalls } = staffing;
+  const coverage = node("div", undefined, "coverage-cards");
+  for (const [cell, role, opening, spare, movement] of [
+    [donorCell, "Sending cell", 0, spareShifts, "Shifts moved out"],
+    [affectedCell, "Receiving cell", shortage, null, "Shifts moved in"],
+  ]) {
+    const card = node("section", undefined, "coverage-card");
+    const title = node("h4", cellLabel(cell));
+    title.append(node("small", role));
+    const ending = facts([[`${cellLabel(cell)} remaining shortfall`, shiftsLabel(shortfalls[cell])]],
+      node("dl", undefined, shortfalls[cell] ? "coverage-ending is-short" : "coverage-ending is-covered"));
+    card.append(title, facts([
+      ["Opening shortage", shiftsLabel(opening)],
+      ...(spare === null ? [] : [[`${cellLabel(cell)} spare capacity`, shiftsLabel(spare)]]),
+      [movement, shiftsLabel(transferShifts)],
+    ]), ending);
+    coverage.append(card);
+  }
+  const section = node("div", undefined, "coverage-summary");
+  const summary = node("p");
+  summary.append(node("span", `Trained coverage: ${shiftsLabel(trainedShifts)}`),
+    node("span", `Shifts moved: ${transferShifts}`));
+  section.append(summary, coverage);
+  return section;
 }
 
-function eventResult(result) {
+function eventResult(result, previous) {
   const section = node("section", undefined, "quarter-issue-result");
   section.append(node("h4", "Quarter issue and response"),
     node("p", `${issueLabels[result.issue.kind]}. ${issueDescription(result.issue)}`));
   if (result.staffing) {
+    const { donorCell, affectedCell, trainedShifts, onTimePenalty } = result.staffing;
+    section.append(staffingCoverage(result.staffing));
+    if (trainedShifts > 0 && previous?.quarter === result.quarter - 1
+        && previous.decision.trainingFocus === "cross-training"
+        && previous.decision.trainingDirection === `${donorCell}-to-${affectedCell}`) {
+      section.append(node("p", `Coverage training purchased in Q${previous.quarter}.`, "coverage-source"));
+    }
     section.append(facts([
-      ...staffingFacts(result.staffing),
-      ["Shifts moved", result.staffing.transferShifts],
-      ["On-time deliveries lost to uncovered shifts", result.staffing.onTimePenalty],
+      ["On-time deliveries lost to uncovered shifts", onTimePenalty],
       ["On-time delivery", percent(result.kpis.onTimePercent)],
-    ]));
+    ], node("dl", undefined, "facts coverage-outcome")));
   }
   return section;
 }
@@ -222,20 +253,21 @@ function financeRows(finances, includeOpeningBalances = false) {
   return rows;
 }
 
-function detailResult(alias, decision, result, label = "") {
+function detailGroup(title, ...content) {
+  const section = node("section", undefined, "result-group");
+  section.append(node("h3", title), ...content);
+  return section;
+}
+
+function detailResult(alias, decision, result, label = "", previous) {
   const { quarter, finances, kpis, qes, explanations } = result;
-  const detail = node("details");
+  const detail = node("details", undefined, "quarter-detail");
   detail.append(
     node("summary", `Quarter ${quarter} · ${alias} · ${fixed(qes)} / 100${label}`),
-    node("h3", "Submitted investment blocks"),
-    decisionFacts(decision),
-    node("h3", "Performance"),
-    facts(performanceRows(kpis)),
-    node("h3", "Financial results"),
-    facts(financeRows(finances, true)),
-    node("h3", "Decision effects"),
+    detailGroup("Submitted investment blocks", decisionFacts(decision)),
+    detailGroup("Performance", facts(performanceRows(kpis))),
+    detailGroup("Financial results", facts(financeRows(finances, true))),
   );
-  if (result.issue) detail.append(eventResult(result));
   const effects = node("ul");
   const messages = isTargeted(result)
     ? explanations.flatMap((id) => {
@@ -251,7 +283,7 @@ function detailResult(alias, decision, result, label = "") {
     ? explanations.map((id) => explain(id, quarter))
     : ["The scenario recorded no disruption or investment effects this quarter."];
   effects.append(...messages.map((message) => node("li", message)));
-  detail.append(effects);
+  detail.append(detailGroup("Decision effects", ...(result.issue ? [eventResult(result, previous)] : []), effects));
   return detail;
 }
 
@@ -378,8 +410,12 @@ function showInstructor(state) {
   currentIssue.textContent = state.issue ? `${issueLabels[state.issue.kind]}. ${issueDescription(state.issue)}` : "";
   if (snapshot?.quarter !== state.quarter) resetIssueControls();
   showIssueControls(state);
-  return state.rounds.toReversed().flatMap((round) => round.teams.map(({ alias, decision, result }) =>
-    detailResult(alias, decision, result, round.published ? "" : " · Awaiting publication")));
+  return state.rounds.toReversed().flatMap((round) => round.teams.map(({ id, alias, decision, result }) => {
+    const previous = state.rounds[round.quarter - 2];
+    const previousDecision = previous?.teams.find((team) => team.id === id)?.decision;
+    return detailResult(alias, decision, result, round.published ? "" : " · Awaiting publication",
+      previousDecision && { quarter: previous.quarter, decision: previousDecision });
+  }));
 }
 
 function resetIssueControls() {
@@ -433,7 +469,7 @@ function updateTrainingControls(state) {
   }
   const pending = state.rounds.at(-1)?.decision ?? { training: 0 };
   const projection = projectStaffing(state.issue, pending, transfer.validity.valid ? transfer.valueAsNumber : 0);
-  preview.replaceChildren(facts(staffingFacts(projection)));
+  preview.replaceChildren(staffingCoverage(projection));
 }
 
 function showTeam(state, quarterChanged) {
@@ -478,7 +514,8 @@ function showTeam(state, quarterChanged) {
     return card;
   }));
   element("published-results").hidden = state.published.length === 0;
-  return state.rounds.toReversed().map(({ decision, result }) => detailResult(state.alias, decision, result));
+  return state.rounds.toReversed().map(({ quarter, decision, result }) =>
+    detailResult(state.alias, decision, result, "", state.rounds[quarter - 2]));
 }
 
 function showInvestmentFeedback(rounds = []) {
@@ -661,16 +698,34 @@ function learningInvestments(round, previous) {
   return section;
 }
 
+function measureHeading(tag, metric) {
+  const title = node(tag, undefined, "measure-heading");
+  const icon = svgNode("svg", {
+    viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", class: "measure-icon",
+  });
+  icon.append(svgNode("path", { d: metric.iconPath }));
+  title.append(icon, node("span", metric.label));
+  return title;
+}
+
 function learningReview(round, previous) {
   const section = node("section", undefined, "learning-insights");
   const mapping = node("ul", undefined, "learning-links");
-  for (const [metric, insight] of Object.entries(learningInsights)) {
+  for (const metric of trendMetrics) {
+    const { label } = metric;
+    const insight = learningInsights[label];
     const item = node("li");
+    const observed = `Observed Q${round.quarter}: ${metric.format(metric.value(round.result))}.`;
+    const staffing = label === "On-time delivery" ? round.result.staffing : null;
+    const connection = staffing
+      ? `${observed} The team moved ${shiftsLabel(staffing.transferShifts)}. The uncovered shifts cost ${staffing.onTimePenalty} on-time deliveries before limits.`
+      : `${observed} ${insight.rationale}`;
     item.append(
-      node("h4", metric),
+      measureHeading("h4", metric),
       node("p", `${insight.number} ${insight.title}`, "learning-clause"),
       node("p", insight.description),
-      node("p", insight.rationale),
+      node("p", insight.number === "9.1.3" ? `Financial teaching application. ${connection}` : connection),
+      node("p", learningQuestions[label], "learning-question"),
     );
     mapping.append(item);
   }
@@ -692,10 +747,27 @@ function learningReview(round, previous) {
   return section;
 }
 
+function trendTicks(values, isPercentage) {
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const interval = (maximum - minimum) / 3;
+  const magnitude = interval > 0 ? 10 ** Math.floor(Math.log10(interval))
+    : 10 ** Math.floor(Math.log10(Math.abs(minimum) || 1)) / 10;
+  const step = isPercentage && interval <= 5 ? 5
+    : [1, 2, 5, 10].map((factor) => factor * magnitude).find((candidate) => candidate >= interval);
+  let first = Math.floor(minimum / step);
+  let last = Math.ceil(maximum / step);
+  if (first === last) {
+    first -= 1;
+    last += 1;
+  }
+  return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step);
+}
+
 function trendChart(metric, rounds, selectedIndex) {
   const values = [metric.baseline, ...rounds.map(({ result }) => metric.value(result))];
   const selected = rounds[selectedIndex];
-  const card = node("section", undefined, "panel");
+  const card = node("section", undefined, "panel trend-card");
   const canvas = node("canvas");
   const width = 320;
   const height = 145;
@@ -703,7 +775,7 @@ function trendChart(metric, rounds, selectedIndex) {
   canvas.height = height * 2;
   canvas.setAttribute("aria-hidden", "true");
   card.append(
-    node("h3", metric.label),
+    measureHeading("h3", metric),
     node("p", `Q${selected.quarter} · ${metric.format(values[selectedIndex + 1])}`, "trend-value"),
     node("p", `Baseline · ${metric.format(metric.baseline)}`, "trend-baseline"),
     canvas,
@@ -715,24 +787,27 @@ function trendChart(metric, rounds, selectedIndex) {
   const palette = getComputedStyle(document.documentElement);
   context.strokeStyle = palette.getPropertyValue("--border");
   context.fillStyle = palette.getPropertyValue("--muted");
-  const left = Math.max(...values.map((value) => context.measureText(metric.format(value)).width)) + 9;
+  const ticks = trendTicks(values, metric.format === percent);
+  const formatTick = metric.format === percent ? (value) => `${compactNumber.format(value)}%`
+    : metric.format === money || metric.format === productivity
+      ? (metric.format === money ? money : fixed)
+      : (value) => compactNumber.format(value);
+  const left = Math.max(...ticks.map((tick) => context.measureText(formatTick(tick)).width)) + 9;
   const right = width - 16;
   const top = 15;
   const bottom = height - 26;
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
+  const minimum = ticks[0];
+  const maximum = ticks.at(-1);
   const x = (index) => left + (right - left) * index / QUARTERS;
-  const y = (value) => maximum === minimum
-    ? (top + bottom) / 2
-    : bottom - (bottom - top) * (value - minimum) / (maximum - minimum);
+  const y = (value) => bottom - (bottom - top) * (value - minimum) / (maximum - minimum);
 
-  for (const tick of new Set(minimum < 0 && maximum > 0 ? [minimum, 0, maximum] : [minimum, maximum])) {
+  for (const tick of ticks) {
     context.beginPath();
     context.moveTo(left, y(tick));
     context.lineTo(right, y(tick));
     context.stroke();
     context.textAlign = "right";
-    context.fillText(metric.format(tick), left - 5, y(tick) + 4);
+    context.fillText(formatTick(tick), left - 5, y(tick) + 4);
   }
 
   context.beginPath();
@@ -786,6 +861,7 @@ function compareOutcomes(round, previous) {
 function resultDisclosure(label, wasOpen, ...content) {
   const disclosure = node("details", undefined, "result-disclosure");
   disclosure.open = wasOpen ?? true;
+  if (label === "Submitted investment blocks") disclosure.classList.add("submitted-blocks");
   disclosure.append(node("summary", label), ...content);
   return disclosure;
 }
@@ -893,7 +969,7 @@ function showSelectedRound(rounds) {
     node("h4", "Performance summary", "overview-heading"),
     performance,
     ...(explanation ? [explanation] : []),
-    ...(round.result.issue ? [eventResult(round.result)] : []),
+    ...(round.result.issue ? [eventResult(round.result, previous)] : []),
     node("h4", "Financial impact", "overview-heading"),
     financialSummary,
     disclosure("Submitted investment blocks", decisionFacts(round.decision),
@@ -1190,6 +1266,127 @@ function showDebrief(rounds) {
   content.append(...steps);
 }
 
+const workbookSection = element("instructor-workbook");
+const workbookContent = element("workbook-content");
+const workbookLink = sessionLinks.find((link) => link.hash === "#instructor-workbook");
+let workbookRequest = null;
+let workbookLoaded = false;
+
+function teachingDisclosure(label, ...content) {
+  const details = node("details", undefined, "teaching-disclosure");
+  details.append(node("summary", label), ...content);
+  return details;
+}
+
+function workbookCard(title, ...content) {
+  const card = node("section", undefined, "panel workbook-card");
+  card.append(node("h2", title), ...content);
+  return card;
+}
+
+function workbookSteps(steps, arrowLabel = "") {
+  const list = node("ol", undefined, "workbook-steps");
+  for (const [title, explanation] of steps) {
+    const item = node("li");
+    item.append(node("strong", title));
+    if (explanation) item.append(node("p", explanation));
+    list.append(item);
+  }
+  if (arrowLabel) list.setAttribute("aria-label", arrowLabel);
+  return list;
+}
+
+function renderWorkbook(data) {
+  const overview = node("div", undefined, "workbook-grid");
+  overview.append(
+    workbookCard("Coach the staffing decision", node("p", data.coverage.question),
+      teachingDisclosure("Reveal coaching hint", node("p", data.coverage.hint))),
+    workbookCard("Investment timing", workbookSteps(data.timing), node("p", data.timingNote)),
+  );
+
+  const investments = node("div", undefined, "workbook-grid");
+  for (const [name, effect, question, hint] of data.investments) {
+    investments.append(workbookCard(name, node("p", effect), node("p", question),
+      teachingDisclosure("Reveal coaching hint", node("p", hint))));
+  }
+  const training = node("ul", undefined, "workbook-training");
+  for (const [name, effect, question] of data.training) {
+    const item = node("li");
+    item.append(node("strong", name), node("p", effect), node("p", question));
+    training.append(item);
+  }
+  const worked = node("div", undefined, "workbook-examples");
+  for (const [index, [title, question, answer]] of data.worked.entries()) {
+    const evidence = index === 0 ? data.coverage.examples.map(([direction, rows]) =>
+      resultsTable(direction, ["Shifts moved", "Cell A shortfall", "Cell B shortfall", "On-time delivery"], rows)) : [];
+    worked.append(teachingDisclosure(title, node("p", question),
+      teachingDisclosure("Reveal worked answer", ...evidence, node("p", answer))));
+  }
+  const diagram = workbookSteps(data.coverage.cells.map((cell, index) =>
+    [cell, index === 0 ? "Sends backup coverage" : "Receives backup coverage"]),
+    `${data.coverage.direction} from ${data.coverage.cells[0]} to ${data.coverage.cells[1]}`);
+  diagram.classList.add("workbook-diagram");
+  workbookContent.replaceChildren(
+    node("p", data.introduction, "workbook-intro"),
+    overview,
+    workbookCard("Cross-training and coverage", diagram, node("p", data.coverage.note)),
+    workbookCard("Coaching investment choices", investments),
+    workbookCard("Targeted training and quarterly issues", training, node("p", data.issues)),
+    workbookCard("Worked examples for debrief", worked),
+  );
+}
+
+function clearWorkbook() {
+  workbookRequest?.abort();
+  workbookRequest = null;
+  workbookLoaded = false;
+  workbookContent.setAttribute("aria-busy", "false");
+  workbookContent.replaceChildren();
+  workbookLink.hidden = true;
+  workbookSection.hidden = true;
+  if (location.hash === workbookLink.hash) history.replaceState(null, "", location.pathname + location.search);
+}
+
+async function loadWorkbook() {
+  if (snapshot?.role !== "instructor" || !credential || workbookLoaded || workbookRequest) return;
+  const activeCredential = credential;
+  const request = new AbortController();
+  const stillCurrent = () => workbookRequest === request && credential === activeCredential
+    && snapshot?.role === "instructor";
+  workbookRequest = request;
+  workbookContent.setAttribute("aria-busy", "true");
+  workbookContent.replaceChildren(node("p", "Loading instructor workbook…"));
+  try {
+    const response = await fetch("/api/workbook", {
+      headers: { Authorization: `Bearer ${activeCredential}` },
+      cache: "no-store",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(5000)]),
+    });
+    if (!stillCurrent()) return;
+    if (response.status === 401 || response.status === 403) {
+      signOut();
+      element("status").textContent = "Workbook access expired. Enter a current instructor credential.";
+      return;
+    }
+    if (!response.ok) throw new Error("Workbook unavailable");
+    const data = await response.json();
+    if (!stillCurrent()) return;
+    renderWorkbook(data);
+    workbookLoaded = true;
+  } catch {
+    if (!stillCurrent()) return;
+    const retry = node("button", "Retry workbook", "secondary");
+    retry.type = "button";
+    retry.addEventListener("click", loadWorkbook);
+    workbookContent.replaceChildren(node("p", "The workbook could not load."), retry);
+  } finally {
+    if (stillCurrent()) {
+      workbookContent.setAttribute("aria-busy", "false");
+      workbookRequest = null;
+    }
+  }
+}
+
 function render(state) {
   const previous = snapshot;
   if (JSON.stringify(previous) === JSON.stringify(state)) return;
@@ -1198,6 +1395,8 @@ function render(state) {
   element("phase").textContent = state.phase === "complete" ? "Session complete" : `Quarter ${state.quarter} of ${QUARTERS} · ${phase}`;
   element("session-title").textContent = instructor ? "Instructor" : state.alias;
   element("instructor").hidden = !instructor;
+  if (instructor) workbookSection.hidden = false;
+  else clearWorkbook();
   element("team").hidden = instructor || state.phase === "complete";
   element("business-brief").hidden = instructor || state.phase !== "open" || state.quarter !== 1;
   if (instructor) element("published-results").hidden = true;
@@ -1218,6 +1417,7 @@ function render(state) {
   element("session").hidden = false;
   element("sign-out").hidden = false;
   snapshot = state;
+  if (instructor && location.hash === workbookLink.hash) loadWorkbook();
   if (!previous) element("session-title").focus();
 }
 
@@ -1229,6 +1429,7 @@ function clearIssued() {
 function signOut() {
   credential = null;
   snapshot = null;
+  clearWorkbook();
   sessionStorage.removeItem(storageKey);
   element("session").hidden = true;
   element("sign-out").hidden = true;
@@ -1330,6 +1531,10 @@ element("sign-out").addEventListener("click", () => {
   element("status").textContent = "";
 });
 element("dismiss-credential").addEventListener("click", clearIssued);
+workbookLink.addEventListener("click", loadWorkbook);
+window.addEventListener("hashchange", () => {
+  if (location.hash === workbookLink.hash) loadWorkbook();
+});
 reviewQuarter.addEventListener("change", () => {
   if (snapshot?.role === "team" && snapshot.rounds.length) showSelectedRound(snapshot.rounds);
 });

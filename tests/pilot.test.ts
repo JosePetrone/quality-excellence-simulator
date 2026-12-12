@@ -130,7 +130,12 @@ async function setup(t: TestContext) {
     assert.equal(response.status, 200, JSON.stringify(response.body));
     return response.body;
   }
-  return { path, credentials, inspect, restart, call, ok };
+  const origin = () => {
+    const address = server?.address();
+    assert.ok(address && typeof address === "object");
+    return "http://127.0.0.1:" + address.port;
+  };
+  return { path, credentials, inspect, restart, call, ok, origin };
 }
 
 test("provisioning, credential expiry and both rotation paths enforce distinct access", async (t) => {
@@ -362,4 +367,32 @@ test("database failure after a resolution write rolls back all state before a cl
   assert.equal(recovered.phase, "resolved");
   assert.equal(recovered.rounds.length, 1);
   assert.equal(recovered.rounds[0].teams.length, 2);
+});
+
+test("workbook answers reach only a current instructor through the private API", async (t) => {
+  const { credentials, path, call, ok, origin } = await setup(t);
+  const marker = "What happens to each cell if you move one more shift?";
+  const workbook = await ok(credentials.instructor, "workbook");
+  assert.equal(workbook.coverage.question, marker);
+  assert.deepEqual(workbook.coverage.examples.map(([, rows]) => rows.map((row) => row[3])), [
+    ["81%", "83%", "84%"], ["83%", "84%", "83%"],
+  ]);
+  for (const credential of [undefined, "x".repeat(43)]) {
+    assert.equal((await call(credential, "workbook")).status, 401);
+  }
+  for (const team of [credentials.a, credentials.b]) {
+    assert.equal((await call(team, "workbook")).status, 403);
+    assert.ok(!JSON.stringify(await ok(team)).includes(marker));
+  }
+  for (const asset of ["/", "/pilot.css", "/pilot-view.js", "/participant.ts", "/simulation.ts"]) {
+    const response = await fetch(origin() + asset);
+    assert.equal(response.status, 200, asset);
+    assert.ok(!(await response.text()).includes(marker), asset);
+  }
+  for (const asset of ["/pilot-workbook.mjs", "/src/pilot-workbook.mjs", "/docs/INSTRUCTOR_WORKBOOK.md"]) {
+    assert.equal((await fetch(origin() + asset)).status, 404, asset);
+  }
+  const replacement = rotateInstructor(path);
+  assert.equal((await call(credentials.instructor, "workbook")).status, 401);
+  assert.equal((await ok(replacement, "workbook")).coverage.question, marker);
 });

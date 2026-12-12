@@ -185,3 +185,7 @@ For the workbook example, use Q2 Normal operations, buy two A-to-B cross-trainin
 Check invalid issue and transfer inputs, instructor-only publication, rejection of stale or conflicting commands, rollback, persisted replay and a saved v1 checkpoint. Record local verification separately from [facilitated rehearsal readiness](FACILITATED_REHEARSAL.md#readiness-decision).
 
 Use the [facilitator runbook](FACILITATED_REHEARSAL.md#readiness-decision) to record live rehearsal evidence and assess invitation readiness.
+
+## Instructor Workbook and participant design
+
+Run the pilot API, original workbook and targeted staffing regressions. The workbook API test checks absent and invalid access, both team roles, instructor access, no-store responses and public asset separation. The Sprint 017 browser test checks both rulesets, phase availability, keyboard disclosures, navigation, revocation, stale responses and Final Debrief. Sprint 016 browser coverage checks the two-cell preview and published results in opposite directions, training provenance, official versus modeled results, seven insights and charts, and desktop and narrow layouts. The detailed commands and results are in the [Sprint 017 briefing](../planning/ARCHITECT_BRIEFING.md). These are local checks. Use the facilitated rehearsal to assess live readiness.

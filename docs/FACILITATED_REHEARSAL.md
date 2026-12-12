@@ -2,7 +2,7 @@
 
 Run one professional-level session with one instructor and two teams, Cedar and Maple, on three separate computers. Choose a participant on each team who is unfamiliar with the decision screens. The instructor runs the session and watches each team's first attempt separately. Keep the other team out of earshot during scored responses. Use the [validation procedures](VALIDATION.md#private-https-rehearsal) for access, recovery and retention.
 
-Use the [instructor workbook](INSTRUCTOR_WORKBOOK.md) for investment coaching and synthetic worked examples during debrief.
+Open **Instructor Workbook** beside **Session Control** for investment coaching and synthetic worked examples during debrief. Open hints only after recording an unaided answer. Open worked answers during debrief. The [source workbook](INSTRUCTOR_WORKBOOK.md) carries the underlying examples.
 
 ## Before the clock starts
 

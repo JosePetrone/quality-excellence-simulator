@@ -29,6 +29,17 @@ try {
   });
   async function joinRole(key) {
     const page = await browser.newPage({ viewport });
+    await page.addInitScript(() => {
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      const labels = new WeakMap();
+      Object.defineProperty(window, "chartLabels", { value: labels });
+      CanvasRenderingContext2D.prototype.fillText = function (label, ...args) {
+        const existing = labels.get(this.canvas) ?? [];
+        existing.push(label);
+        labels.set(this.canvas, existing);
+        return fillText.call(this, label, ...args);
+      };
+    });
     await page.goto(origin);
     await page.locator("#credential").fill(credentials[key]);
     await page.locator("#sign-in button").click();
@@ -68,6 +79,7 @@ try {
       if (process.env.QUALITYEDGE_SCREENSHOTS_DIR) {
         await page.locator(section).screenshot({
           path: join(process.env.QUALITYEDGE_SCREENSHOTS_DIR, `qualityedge-s016-${label}-${width}.png`),
+          style: ".session-nav { position: static !important; }",
         });
       }
     }
@@ -165,10 +177,14 @@ try {
   await cedar.reload();
   await cedar.locator("#accepted-decision").waitFor();
   assert.match(await cedar.locator("#accepted-decision").innerText(), /Shifts moved\s+2/i);
+  await maple.locator("#training").fill("2");
+  await maple.locator("#training-focus").selectOption("cross-training");
+  await maple.locator("#training-direction").selectOption("b-to-a");
   await clickCommand(maple, '#decision-form button[type="submit"]', "submit");
   await clickCommand(instructor, "#resolve", "resolve");
   for (const page of [cedar, maple]) assert.equal((await waitForPoll(page)).rounds.length, 2);
-  await instructor.locator("#next-issue").selectOption("normal");
+  await instructor.locator("#next-issue").selectOption("staffing-shortage");
+  await instructor.locator("#shortage-cell").selectOption("a");
   await clickCommand(instructor, "#publish", "publish");
 
   for (const page of [cedar, maple]) {
@@ -179,13 +195,14 @@ try {
   const mapleResults = maple.locator("#selected-result");
   const cedarQ3Text = await cedarResults.innerText();
   assert.match(cedarQ3Text, /Staffing shortage/i);
-  assert.match(cedarQ3Text, /84\.00%/);
-  assert.match(cedarQ3Text, /81\.00%|3\.00 percentage points/);
-  assert.match(cedarQ3Text, /staffing shortage stays fixed and the enabled transfer is removed/i);
+  assert.match(await cedarResults.locator(".coverage-outcome").innerText(), /On-time delivery\s+84\.00%/);
+  assert.match(await cedarResults.locator(".coverage-source").innerText(), /Q2/);
+  const cedarDeliveryExplanation = cedarResults.locator(".result-explainer li").filter({ hasText: /^On-time delivery\./ });
+  assert.match(await cedarDeliveryExplanation.innerText(), /Published Q3: 84\.00%.*model gives 81\.00%.*staffing shortage stays fixed and the enabled transfer is removed/i);
   assert.match(cedarQ3Text, /Tools and workflow/i);
   assert.match(await cedarResults.locator(".result-explainer").innerText(), /Operating profit margin[^\n]*\$20,000/);
   assert.match(await mapleResults.innerText(), /81\.00%/);
-  assert.doesNotMatch(await mapleResults.innerText(), /Cross-training and coverage|Tools and workflow|84\.00%/i);
+  assert.doesNotMatch(await mapleResults.innerText(), /Tools and workflow|84\.00%|Coverage training purchased/i);
   await cedar.locator("#results-quarter").selectOption("2");
   assert.doesNotMatch(await cedarResults.innerText(), /Staffing shortage/i);
   await cedar.locator("#results-quarter").selectOption("3");
@@ -193,12 +210,39 @@ try {
   for (const [role, page] of [["cedar", cedar], ["maple", maple]]) {
     await inspectWidths(page, "#selected-result .quarter-issue-result", `${role}-results`);
   }
-  assert.equal(await transfer.isVisible(), false);
-  for (let quarter = 4; quarter <= 6; quarter++) {
+  await Promise.all([cedar, maple].map((page) => waitForText(briefing(page), /Cell A is short/i)));
+  assert.equal(await transfer.isEnabled(), false);
+  assert.equal(await cedar.locator("#staffing-preview .coverage-card").count(), 2);
+  const mapleTransfer = maple.locator("#transfer-shifts");
+  const maplePreview = maple.locator("#staffing-preview");
+  for (const [moves, a, b] of [[0, 2, 0], [1, 1, 0], [2, 0, 1]]) {
+    await mapleTransfer.fill(String(moves));
+    const text = await maplePreview.innerText();
+    assert.match(text, new RegExp(`Cell A remaining shortfall\\s+${a} shift`));
+    assert.match(text, new RegExp(`Cell B remaining shortfall\\s+${b} shift`));
+    assert.match(text, new RegExp(`Shifts moved: ${moves}`));
+    assert.doesNotMatch(text, /on-time delivery|%/i);
+  }
+  await inspectWidths(maple, "#staffing-controls", "maple-reverse-preview");
+  await mapleTransfer.fill("1");
+  await api("a", "submit", { quarter: 4, decision: zero });
+  await clickCommand(maple, '#decision-form button[type="submit"]', "submit");
+  await api("instructor", "resolve", { quarter: 4 });
+  assert.equal((await waitForPoll(maple)).rounds.length, 3);
+  await api("instructor", "publish", { quarter: 4, nextIssue: { kind: "normal" } });
+  await maple.waitForFunction(() => document.querySelector("#results-quarter").options.length === 4);
+  await maple.locator("#results-quarter").selectOption("4");
+  assert.match(await mapleResults.locator(".coverage-outcome").innerText(), /On-time delivery\s+84\.00%/);
+  assert.match(await mapleResults.locator(".coverage-source").innerText(), /Q3/);
+  await inspectWidths(maple, "#selected-result .quarter-issue-result", "maple-reverse-results");
+
+  for (let quarter = 5; quarter <= 6; quarter++) {
     await api("a", "submit", { quarter, decision: quarter === 6 ? {
       ...zero, training: 2, trainingFocus: "cross-training", trainingDirection: "b-to-a",
     } : zero });
-    await api("b", "submit", { quarter, decision: zero });
+    await api("b", "submit", { quarter, decision: quarter === 6 ? {
+      ...zero, training: 5, process: 5, technology: 5, risk: 5, trainingFocus: "standard-work",
+    } : zero });
     await api("instructor", "resolve", { quarter });
     await api("instructor", "publish", quarter < 6 ? { quarter, nextIssue: { kind: "normal" } } : { quarter });
   }
@@ -206,6 +250,46 @@ try {
   await cedar.locator("#results-quarter").selectOption("6");
   assert.match(await cedarResults.locator(".result-explainer").innerText(), /\$20,000/);
   assert.doesNotMatch(await cedarResults.innerText(), /\bQ7\b|\bquarter 7\b/i);
+  await maple.waitForFunction(() => document.querySelector("#results-quarter").options.length === 6);
+  await maple.locator("#results-quarter").selectOption("6");
+  const cards = await maple.locator(".learning-links > li").all();
+  const charts = await maple.locator(".trend-card").all();
+  const clauses = [
+    "8.5.1 Control of production and service provision", "9.1.2 Customer satisfaction",
+    "9.1.3 Analysis and evaluation", "8.7 Control of nonconforming outputs",
+    "9.1.3 Analysis and evaluation", "7.2 Competence", "9.1.3 Analysis and evaluation",
+  ];
+  assert.equal(cards.length, clauses.length);
+  assert.equal(charts.length, clauses.length);
+  for (const [index, card] of cards.entries()) {
+    const chart = charts[index];
+    assert.equal(await card.locator(".learning-clause").innerText(), clauses[index]);
+    assert.equal(await card.locator("h4").innerText(), await chart.locator("h3").innerText());
+    assert.equal(await card.locator("svg path").getAttribute("d"), await chart.locator("svg path").getAttribute("d"));
+    assert.match(await card.locator(".learning-question").innerText(), /\?$/);
+    assert.match(await card.innerText(), /Observed Q6:/);
+    if (clauses[index].startsWith("9.1.3")) assert.match(await card.innerText(), /Financial teaching application/);
+    const labels = await chart.locator("canvas").evaluate((canvas) => window.chartLabels.get(canvas));
+    assert.deepEqual(labels.slice(-7), ["Base", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]);
+    const ticks = labels.slice(0, -7);
+    assert.ok(ticks.length >= 2 && ticks.length <= 5, ticks.join(", "));
+    assert.equal(new Set(ticks).size, ticks.length);
+    if (index === 0) {
+      assert.ok(ticks.every((tick) => Number.parseFloat(tick) % 5 === 0));
+      await maple.locator("#results-quarter").selectOption("4");
+      assert.match(await chart.locator(".trend-value").innerText(), /84\.00%/);
+      await maple.locator("#results-quarter").selectOption("6");
+    }
+    if (index === 2) assert.ok(ticks.some((tick) => /^-/.test(tick)) && ticks.some((tick) => /^\$/.test(tick)));
+    if (index === 5) assert.ok(ticks.every((tick) => /^\d+\.\d{2}$/.test(tick)));
+  }
+  await inspectWidths(maple, "#trend-charts", "maple-trends");
+  await inspectWidths(maple, ".learning-links", "maple-learning");
+  const latestDetail = maple.locator("#private-rounds > details").first();
+  await latestDetail.locator("summary").click();
+  assert.deepEqual(await latestDetail.locator(".result-group > h3").allTextContents(),
+    ["Submitted investment blocks", "Performance", "Financial results", "Decision effects"]);
+  await inspectWidths(maple, "#private-rounds > details:first-child", "maple-detailed-results");
   console.log("Sprint 016 browser acceptance passed: instructor issue locking, isolated team drafts and coverage, reconnect, release gates, modeled comparison, cost and responsive views.");
 } finally {
   await browser?.close();

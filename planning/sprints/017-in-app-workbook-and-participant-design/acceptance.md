@@ -1,0 +1,7 @@
+# Sprint 017 acceptance
+
+1. Both valid pilot types expose the workbook to the instructor in open, resolved and complete phases. Missing and invalid credentials and both team roles are denied server-side. Public assets and team snapshots omit workbook content. Check return, collapsed hints/answers, keyboard use, polling, sign-out/revocation and existing Q6 Final Debrief.
+2. At desktop and narrow widths, draft and published staffing both show sender, receiver, opening shortage, donor spare capacity, moved shifts and residual cell shortfalls. Verify both directions including zero/one/two moves, unmatched coverage, before/after publication, selected purchase quarter and exact actual delivery. Keep draft outcomes distinct from official and modeled values.
+3. Check all seven clause/title/icon mappings, decision/result context, reflection and financial teaching framing. Exercise participant Results and instructor Final Debrief. Preserve current learning timing.
+4. Check all seven chart cards, icon correspondence, sparse rounded ticks including flat/signed/decimal ranges, quarter labels, exact values and responsive layout. Verify blue contrast and hierarchy for submitted and detailed results plus remaining participant views.
+5. Run affected Node and browser checks, document the desktop and narrow real-surface review, obtain independent inspection and complete standard close-out. Keep live rehearsal and pilot invitation status separate.
