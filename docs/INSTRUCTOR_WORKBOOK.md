@@ -10,13 +10,40 @@ Each block costs $10,000 in the purchase quarter. Purchases use spending authori
 
 | Investment | Affected measures and trade-off | Neutral question | Rule-based hint |
 | --- | --- | --- | --- |
-| Employee training | In the next quarter, more transactions arrive on time, fewer are nonconforming, and fewer labor hours are needed. Delivery and defects can lift satisfaction, and fewer defects can improve cost and margin. Spending comes first. | Where is your team seeing a capability gap, and how would you recognize improvement? | Compare published delivery, nonconformance, and productivity one quarter after purchase. |
+| Employee training, original ruleset | In the next quarter, more transactions arrive on time, fewer are nonconforming, and fewer labor hours are needed. Delivery and defects can lift satisfaction, and fewer defects can improve cost and margin. Spending comes first. | Where is your team seeing a capability gap, and how would you recognize improvement? | Compare published delivery, nonconformance, and productivity one quarter after purchase. |
 | Process improvement | In the next quarter, delivery improves and defects fall, supporting satisfaction and lowering poor-quality cost. Margin can benefit from lower quality costs. Labor hours receive no direct change. | Which part of your process would you change first, and what measure would tell you it worked? | Look for delivery and defect movement in the following quarter, then examine the cost of poor quality. |
 | Complaint management | Satisfaction benefits in the purchase quarter, subject to the score limit. Delivery, defects and hours receive no direct change. The purchase still reduces current profit and margin. | What do customers need from you this quarter, and what evidence would show your response helped? | Compare the published satisfaction change with the same-quarter modeled result with complaint management omitted. |
 | Technology and infrastructure | In the next quarter, delivery improves and labor hours fall, supporting satisfaction and productivity. The pilot assigns no direct defect or labor-cost savings to the investment. | Where would technology change how the team delivers the service? | Start with delivery and transactions per hour in the quarter after purchase. |
 | Risk prevention | In the next quarter, nonconformance falls, supporting satisfaction, poor-quality cost, and margin. Delivery and hours receive no direct change. | What failure would you prevent, and how would you detect a difference? | Look for fewer nonconforming transactions and lower poor-quality cost in the quarter after purchase. |
 
-## Worked debrief
+## Coaching targeted training and issues
+
+Use these prompts with the opt-in targeted ruleset. Teams buy one training focus per quarter and get its benefit the following quarter only. Introduce the choices before teams invest. Keep the next issue private until the next quarter opens.
+
+| Training focus | Next-quarter effect per block | Neutral question |
+| --- | --- | --- |
+| Standard work and handoffs | 100 more on-time transactions before limits | Where would a better handoff help you deliver on time? |
+| Error prevention | 25 fewer nonconforming transactions before limits | Which recurring error would you address first? |
+| Tools and workflow | 100 fewer labor hours | Where would better tools or workflow reduce the time required? |
+| Cross-training and coverage | One eligible backup shift, up to two shifts, in the chosen direction | Which cell could cover the other, and what would you check before moving staff? |
+
+Q1 starts with the opening disruption. After resolving each of Q1–Q5, select an issue for the following quarter, then publish. Both teams get the same briefing when that quarter opens. Normal operations adds no issue pressure. A service demand surge takes 300 transactions off the on-time count, and a quality problem adds 75 nonconforming transactions, before limits. A staffing shortage leaves the selected cell two shifts short and the other cell one shift spare. Moving a second shift can leave the donor cell short. Each uncovered shift costs 100 on-time transactions in Cell A or 200 in Cell B, before limits. The shortage and transfer affect delivery through that shortfall. Cross-training alone provides backup capacity, and its purchase still costs $10,000 per block.
+
+### Worked coverage debrief
+
+In Q2 Normal operations, explain that without cross-training, only Cell B’s regular staff can do its work. Let teams make their own investment choices. Use this synthetic comparison during debrief. In Q2 a team bought two A-to-B cross-training blocks for $20,000 and made no other purchases. In Q3 the instructor chose a Cell B shortage and the team made no purchases. Compare the three eligible transfers.
+
+| Shifts moved A to B | Cell A shortfall | Cell B shortfall | On-time delivery |
+| --- | --- | --- | --- |
+| 0 | 0 | 2 | 81% |
+| 1 | 0 | 1 | 83% |
+| 2 | 1 | 0 | 84% |
+
+Ask, “What did moving the second shift do to each cell, and why did overall delivery improve?” If the team needs a hint, compare the cost of an uncovered shift in each cell. Then reverse the scenario with a Cell A shortage and prior B-to-A training. On-time delivery for zero, one and two shifts moved is 83%, 84% and 83%. Ask why one shift now gives the best delivery.
+
+In the first example, a published result of 84% reflects both the fixed shortage and the two-shift transfer. The modeled result without the applied cross-training removes its associated transfer and keeps the same shortage, yielding 81%. Ask which value was observed, which was modeled, and when the team spent the $20,000.
+
+## Worked debrief for the original ruleset
 
 ### Q1 satisfaction can fall even when complaint management helps
 
@@ -43,4 +70,4 @@ Strategy B has the highest single quarter, helped by the three process blocks bo
 
 Ask which strategy had the strongest quarter, which ranks first across the session, and what the teams would change about purchase timing.
 
-The examples use the professional pilot engine and standings calculation. Reproduce them from the repository root with `node --test --test-isolation=none tests/sprint-015-workbook.test.ts`.
+The original examples use the v1 engine and standings calculation. Reproduce them from the repository root with `node --test --test-isolation=none tests/sprint-015-workbook.test.ts`. Use the [targeted pilot validation](VALIDATION.md#targeted-training-and-shared-issues) for the coverage example.

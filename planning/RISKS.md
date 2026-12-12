@@ -9,3 +9,4 @@
 | Prototype cost or classroom time exceeds intake bounds | Medium | Medium | Review infrastructure costs before purchase and record phase timings at rehearsal. | Open |
 | Debrief overstates ISO 9001 alignment | Medium | Medium | Label the pilot edition and document the sources for clause descriptions. Facilitate the financial links as applications for discussion. | Sprint 010 content reviewed |
 | Local prototype progress is lost on refresh | High | Low for local use | Verify reset in Sprint 003 and define durable state and reconnect in Sprint 004. | Local behavior verified |
+| Locked issues or staffing decisions replay against the wrong ruleset | Medium | High | Validate versioned checkpoints and reject inconsistent issue, result and accepted decision records. Verify original and targeted sessions separately. | Local checks passed |

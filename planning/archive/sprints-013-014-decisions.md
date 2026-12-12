@@ -1,0 +1,6 @@
+| Date | Decision | Reason | Impact |
+| --- | --- | --- | --- |
+| 2026-12-06 | Apply the approved blue palette and use metric tiles for applied modeled contributions, including Q1. | Make effects and their timing readable during discussion. | Keep the disruption breakdown, purchase costs, schedules and observed values distinct. |
+| 2026-12-06 | Add collapsible team results, a wider desktop review, and quarter-by-quarter investment histories. | Teams and instructors need quick access to earlier choices and outcomes. | Instructor history uses authorized current and past submissions. Team history uses own published rounds only. |
+| 2026-12-06 | List every purchase and prior applied effect in Learning Insights and prompt reflection on the whole quarter. | Link timing and teaching clauses across all investments. | Both views reuse the existing measure references and published team history. |
+| 2026-12-06 | Use the four screen references to redesign the pilot browser presentation. | Put the next action and relevant business values closer to hand during facilitation. | Keep the current pilot data and release rules authoritative. Configurable starts, difficulty and between-quarter events are deferred. |

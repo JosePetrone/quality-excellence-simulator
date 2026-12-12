@@ -44,6 +44,27 @@
             <div>
               <h2 id="overview-title">Session overview</h2>
               <p id="submission-count"></p>
+              <p id="instructor-issue" hidden></p>
+              <fieldset id="next-issue-controls" class="targeted-controls" hidden>
+                <legend>Issue for the next quarter</legend>
+                <label for="next-issue">Quarter issue</label>
+                <select id="next-issue">
+                  <option value="">Choose an issue</option>
+                  <option value="normal">Normal operations</option>
+                  <option value="demand-surge">Service demand surge</option>
+                  <option value="quality-problem">Quality problem</option>
+                  <option value="staffing-shortage">Staffing shortage</option>
+                </select>
+                <div id="shortage-cell-control" hidden>
+                  <label for="shortage-cell">Affected cell</label>
+                  <select id="shortage-cell">
+                    <option value="">Choose a cell</option>
+                    <option value="a">Cell A</option>
+                    <option value="b">Cell B</option>
+                  </select>
+                </div>
+                <p>Publishing locks the issue and opens the next quarter for both teams.</p>
+              </fieldset>
             </div>
             <div class="actions">
               <button id="resolve" type="button">Resolve quarter</button>
@@ -82,17 +103,45 @@
                 <h2 id="disruption-title">Quarter 1 event · Service delay</h2>
                 <p>A service delay is affecting on-time delivery and increasing nonconforming transactions this quarter.</p>
               </section>
+              <section id="quarter-issue" class="panel event-card" hidden></section>
               <dl id="pilot-budget" class="grid metrics"></dl>
             </div>
           </div>
           <form id="decision-form" class="panel" hidden novalidate>
             <h2>Budget Allocation</h2>
             <p id="guidance"></p>
+            <p id="training-timing" hidden></p>
             <dl class="overview-cards allocation-totals">
               <div><dt>Planned spend</dt><dd id="pilot-spend"></dd></div>
               <div><dt>Spending allowance</dt><dd id="pilot-allowance-balance"></dd></div>
             </dl>
             <div id="pilot-inputs"></div>
+            <fieldset id="targeted-training" class="targeted-controls" hidden>
+              <legend>Employee training focus</legend>
+              <label for="training-focus">Training focus</label>
+              <select id="training-focus">
+                <option value="">Choose a focus</option>
+                <option value="standard-work">Standard work and handoffs</option>
+                <option value="error-prevention">Error prevention</option>
+                <option value="tools-workflow">Tools and workflow</option>
+                <option value="cross-training">Cross-training and coverage</option>
+              </select>
+              <div id="training-direction-control" hidden>
+                <label for="training-direction">Coverage direction</label>
+                <select id="training-direction">
+                  <option value="">Choose a direction</option>
+                  <option value="a-to-b">Cell A covers Cell B</option>
+                  <option value="b-to-a">Cell B covers Cell A</option>
+                </select>
+                <p id="training-coverage-preview" aria-live="polite"></p>
+              </div>
+            </fieldset>
+            <fieldset id="staffing-controls" class="targeted-controls" hidden>
+              <legend>Staffing coverage</legend>
+              <label for="transfer-shifts">Shifts to move</label>
+              <input id="transfer-shifts" type="number" min="0" max="0" step="1" value="0" required>
+              <div id="staffing-preview" aria-live="polite"></div>
+            </fieldset>
             <p id="pilot-budget-warning" class="budget-warning" role="status" tabindex="-1"></p>
             <button type="submit">Submit final decision</button>
           </form>

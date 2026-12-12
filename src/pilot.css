@@ -482,3 +482,25 @@ main:has(#session:not([hidden])) {
   #business-brief .brief-metrics { grid-template-columns: 1fr; }
   #selected-result { padding: .75rem; }
 }
+.targeted-controls {
+  min-inline-size: 0;
+  margin-block: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+}
+
+.targeted-controls label {
+  display: block;
+  margin-block: 0.5rem 0.25rem;
+}
+
+.targeted-controls select {
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .35rem .5rem;
+  border: 1px solid var(--control-border);
+  border-radius: .3rem;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+}

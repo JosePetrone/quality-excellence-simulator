@@ -156,4 +156,32 @@ CODEX_PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs \
 
 The workbook tests replay the five categories in purchase and effect quarters, including the Q1 complaint comparison, delayed productivity and the differing single-quarter and six-quarter rankings. The browser fixture checks Q1 satisfaction against both the opening baseline and the omission replay, a Q3 flat measure helped by an earlier investment, delayed Q3 training and a Q3 margin decline that still reflects a modeled benefit and $20,000 of current purchases. The fixture also checks scope before publication and across teams, Q6 purchases without a later in-session benefit, quarter selection, cleanup and 1440 px and 390 px placement. Set `QUALITYEDGE_SCREENSHOTS_DIR` to an existing directory to capture both widths and inspect the explanation directly below the six cards.
 
+## Targeted training and shared issues
+
+Run the original engine, standalone participant and pilot suites together with the focused versioned checks. Run the original workbook separately. Run in a local environment that permits binding to loopback.
+
+```sh
+node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-016.test.ts
+node --test --test-isolation=none tests/sprint-015-workbook.test.ts
+node --check src/pilot-view.js
+node --check tests/sprint-016-browser.mjs
+git diff --check
+```
+
+Use the Chrome and Playwright settings above. Run the browser fixtures sequentially.
+
+```sh
+node tests/sprint-010-browser.mjs
+node tests/sprint-011-browser.mjs
+node tests/sprint-012-browser.mjs
+node tests/sprint-015-browser.mjs
+node tests/sprint-016-browser.mjs
+```
+
+Use a disposable v2 pilot with separate instructor and team browser contexts. Verify that the instructor selects the next issue after resolution, both teams receive the same issue at opening, and their coverage and decisions remain private. Check editable drafts across polling, accepted values on reconnect, and zero default transfers on a new quarter. Inspect Decision Center, instructor controls and published Results at 1440 and 390 px. Verify that switching published quarters keeps each observed result and its modeled comparison attached to the correct issue. A Q6 purchase still costs money in Q6 and has no in-session delayed benefit.
+
+For the workbook example, use Q2 Normal operations, buy two A-to-B cross-training blocks for $20,000 and select a Cell B shortage for Q3. With all other allocations zero, zero, one and two transfers should yield 81%, 83% and 84% on-time delivery. The corresponding A/B shortfalls are 0/2, 0/1 and 1/0. The two-transfer comparison that omits applied cross-training should hold the issue fixed, remove the dependent transfer and yield 81%. Repeat with the opposite direction and a Cell A shortage to verify 83%, 84% and 83%. See the [worked coverage debrief](INSTRUCTOR_WORKBOOK.md#worked-coverage-debrief).
+
+Check invalid issue and transfer inputs, instructor-only publication, rejection of stale or conflicting commands, rollback, persisted replay and a saved v1 checkpoint. Record local verification separately from [facilitated rehearsal readiness](FACILITATED_REHEARSAL.md#readiness-decision).
+
 Use the [facilitator runbook](FACILITATED_REHEARSAL.md#readiness-decision) to record live rehearsal evidence and assess invitation readiness.

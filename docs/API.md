@@ -10,6 +10,8 @@ node scripts/serve-pilot.mjs serve <absolute-db>
 node scripts/serve-pilot.mjs rotate-instructor <absolute-db>
 ```
 
+The `init` command provisions the original `professional-pilot-v1` ruleset. To start a new local session with targeted training and instructor-selected issues, run `node scripts/serve-pilot.mjs init-targeted <absolute-db> Cedar Maple` to provision `professional-pilot-v2`. Both versions use the same `serve` and credential commands. Existing database files retain their original ruleset.
+
 Open the printed loopback URL. The default port is 4175 and `PORT` can override it. Use three independent browser contexts and enter the corresponding credential in each. The browser keeps the credential in session storage for refresh. The instructor can rotate either team credential in the instructor view. Credential rotation invalidates the previous credential and preserves session state. Credentials expire 24 hours after issuance.
 
 For access from separate computers, provide private HTTPS forwarding to the loopback service. Preserve the external Host header for the same-origin check. Keep the database and backups in an operator-controlled directory, set retention before invitations and keep request credentials and decisions out of forwarding logs. Separate-computer access remains a rehearsal gate.
@@ -21,12 +23,24 @@ Send `Authorization: Bearer <credential>`. POST routes accept same-origin JSON w
 | Method and path | Role | Body |
 | --- | --- | --- |
 | GET /api/session | Either | — |
-| POST /api/submit | Team | `quarter` and `decision` with the five named investment categories |
+| POST /api/submit | Team | `quarter` and a version-specific `decision` |
 | POST /api/resolve | Instructor | `quarter` |
-| POST /api/publish | Instructor | `quarter` |
+| POST /api/publish | Instructor | `quarter` and, in v2 Q1–Q5, `nextIssue` |
 | POST /api/rotate-team | Instructor | `teamId` of `a` or `b` |
 
 Absent, invalid or expired access returns 401. A valid credential with the wrong role returns 403. Invalid command data returns 400. A stale quarter, invalid phase or conflicting duplicate returns 409. Resolved details are visible to the instructor until publication. The shared published projection contains the quarter and two alias/QES pairs.
+
+### Versioned decisions and issues
+
+The v1 decision contains the five whole-block counts `training`, `process`, `complaints`, `technology` and `risk`. A v2 decision includes those counts and these fields.
+
+| Field | V2 value |
+| --- | --- |
+| `trainingFocus` | `standard-work`, `error-prevention`, `tools-workflow` or `cross-training`. Use `null` at zero training blocks. Cross-training allows at most two blocks. |
+| `trainingDirection` | `a-to-b` or `b-to-a` for a cross-training purchase. Use `null` for other focuses and zero training blocks. |
+| `transferShifts` | Whole shifts up to the available matching coverage and receiving cell shortage. Use zero when there is no eligible transfer. Eligibility comes from the preceding quarter’s training. |
+
+V2 opens Q1 with `{"kind":"opening-disruption"}`. After resolving Q1–Q5, the instructor supplies `nextIssue` with `kind` equal to `normal`, `demand-surge`, or `quality-problem`, or with `kind` equal to `staffing-shortage` and `cell` equal to `a` or `b`. The same successful command releases results and locks the issue as the next quarter opens. Both teams receive the same locked issue, with their own coverage and decisions scoped to their respective snapshots. V1 publication and v2 Q6 publication take only `quarter`.
 
 ## Final standings
 

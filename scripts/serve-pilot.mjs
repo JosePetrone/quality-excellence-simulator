@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import { pathToFileURL } from "node:url";
 import { openPilot, PilotError, provisionPilot, rotateInstructor } from "../src/pilot-store.mjs";
+import { TARGETED_RULESET_VERSION } from "../src/simulation.ts";
 
 const routes = new Map([
   ["/", ["pilot.html", "text/html"]],
@@ -119,8 +120,8 @@ export async function startPilot(path, port = 4175) {
 
 async function main(args) {
   const [action, path, ...aliases] = args;
-  if (action === "init" && aliases.length === 2) {
-    const credentials = provisionPilot(path, aliases);
+  if (["init", "init-targeted"].includes(action) && aliases.length === 2) {
+    const credentials = provisionPilot(path, aliases, action === "init-targeted" ? TARGETED_RULESET_VERSION : undefined);
     console.log(`Instructor: ${credentials.instructor}\nTeam A: ${credentials.a}\nTeam B: ${credentials.b}`);
   } else if (action === "rotate-instructor" && path && !aliases.length) {
     console.log(`Instructor: ${rotateInstructor(path)}`);
@@ -128,7 +129,7 @@ async function main(args) {
     const server = await startPilot(path, Number(process.env.PORT ?? 4175));
     console.log(`QualityEdge pilot is running at http://127.0.0.1:${server.address().port}/`);
   } else {
-    console.error("Usage: node scripts/serve-pilot.mjs init <absolute-db> <alias-a> <alias-b> | rotate-instructor <absolute-db> | serve <absolute-db>");
+    console.error("Usage: node scripts/serve-pilot.mjs init|init-targeted <absolute-db> <alias-a> <alias-b> | rotate-instructor <absolute-db> | serve <absolute-db>");
     process.exitCode = 1;
   }
 }

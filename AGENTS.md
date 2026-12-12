@@ -18,6 +18,8 @@ This project uses the 120x Architect / Builder methodology.
 
 The handoff is a folder, not a conversation.
 
+For each new sprint, save the full Architect kickoff brief as a Markdown handoff in `planning/`, including the scope, references, constraints, and verification expectations. Keep the new chat's kickoff to one sentence. Begin it with the literal prefix `Run $120x-fly`. Then point to the Markdown handoff, ask the Architect to prepare the plan, and say to wait for the owner's explicit `go` before creating the Architect Pack or starting implementation.
+
 The Architect defines requirements, blueprint, acceptance criteria, risks, decisions, and Builder handoff prompts.
 
 The Builder executes from written artifacts and must not redefine scope or invent product behavior.

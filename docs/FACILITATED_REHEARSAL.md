@@ -34,6 +34,15 @@ Use the [instructor workbook](INSTRUCTOR_WORKBOOK.md) for investment coaching an
 
 For each task, record **Independent** for a correct unaided first attempt, **Prompted** for a correct result reached with a hint, **Unsuccessful** for an observed attempt that did not meet the criterion, or **Unobserved** if the attempt could not be assessed. A neutral prompt states the task. Naming the recovery step, pointing to a screen control or suggesting the source quarter counts as a hint. If a team stalls, log the independent outcome before helping it continue. Record all interventions, including technical help, and mark any task that depended on the help.
 
+### Opt-in targeted training rehearsal
+
+For the targeted prototype, provision a fresh session with `init-targeted`. Use the same access, timing and evidence sheet. Teach the four training choices during the introduction, including that cross-training selects one direction and prepares one or two shifts for the following quarter. For the six-block recovery exercise, ask teams to choose a focus other than cross-training for the three training blocks. See [local pilot operation](API.md#local-operation) and [targeted coaching](INSTRUCTOR_WORKBOOK.md#coaching-targeted-training-and-issues).
+
+- After resolving Q1, select Normal operations for Q2 and publish. Check that both teams get the same briefing. Explain that without cross-training, only Cell B’s regular staff can perform Cell B work. Let teams plan before revealing any subsequent issue.
+- After resolving Q2, use a Cell B shortage for the worked sequence and publish. Once Q3 opens, ask teams, “What coverage do you have, and what happens in each cell if you move a shift?” Record whether each team identifies its available coverage or explains why none is available. Keep private draft values out of the shared discussion and evidence log.
+- After Q3 publication, ask what came from the issue, what the team chose and which delivery outcome was official. Use the synthetic zero-, one- and two-shift example during debrief so both teams can compare the trade-off regardless of their investments. See the [worked coverage debrief](INSTRUCTOR_WORKBOOK.md#worked-coverage-debrief).
+- Choose an issue before publishing Q3–Q5. For Q6, publish without choosing a subsequent issue. Keep live observations separate from local test evidence when applying the existing readiness criteria.
+
 ### Debrief
 
 | Activity | Target | Facilitation |

@@ -1,4 +1,4 @@
-import { BLOCK_COST, QUARTERS, initialTeamState, resolveQuarter } from "./simulation.ts";
+import { BLOCK_COST, QUARTERS, initialTeamState, projectStaffing, resolveQuarter, TARGETED_RULESET_VERSION } from "./simulation.ts";
 import { explain, investmentLabels } from "./participant.ts";
 
 const element = (id) => document.getElementById(id);
@@ -34,6 +34,9 @@ const errors = {
   "invalid-blocks": "Enter a whole number from 0 to 5 in each category.",
   "over-allowance": "Your planned spend exceeds the spending allowance. Remove blocks to fit the allowance and try again.",
   "over-cash": "Your planned spend exceeds opening cash. Remove blocks to fit the opening cash and try again.",
+  "invalid-training": "Choose a training focus for your blocks and a direction for cross-training.",
+  "invalid-transfer": "Choose a whole number of shifts within the available coverage.",
+  "invalid-issue": "Choose the next issue and its affected cell if needed.",
 };
 const investmentEffects = {
   training: [
@@ -52,6 +55,44 @@ const investmentEffects = {
   ],
   risk: [["Nonconforming transactions", "fewer nonconforming transactions"]],
 };
+const trainingLabels = {
+  "standard-work": "Standard work and handoffs",
+  "error-prevention": "Error prevention",
+  "tools-workflow": "Tools and workflow",
+  "cross-training": "Cross-training and coverage",
+};
+const trainingEffects = {
+  "standard-work": [investmentEffects.training[0]],
+  "error-prevention": [investmentEffects.training[1]],
+  "tools-workflow": [investmentEffects.training[2]],
+  "cross-training": [["On-time delivery", "backup coverage when a matching shortage occurs"]],
+};
+const issueLabels = {
+  "opening-disruption": "Service delay",
+  normal: "Normal operations",
+  "demand-surge": "Service demand surge",
+  "quality-problem": "Quality problem",
+  "staffing-shortage": "Staffing shortage",
+};
+const issueDescriptions = {
+  "opening-disruption": "The opening disruption reduces on-time deliveries by 400 and adds 100 nonconforming transactions before investment effects.",
+  normal: "There is no additional operational pressure this quarter.",
+  "demand-surge": "Queue pressure reduces on-time deliveries by 300 before investment effects.",
+  "quality-problem": "The issue adds 75 nonconforming transactions before investment effects.",
+};
+const cellLabel = (cell) => `Cell ${cell.toUpperCase()}`;
+const isTargeted = ({ rulesetVersion }) => rulesetVersion === TARGETED_RULESET_VERSION;
+const trainingName = (category, decision) => category === "training" && decision?.trainingFocus
+  ? `${investmentLabels.training} · ${trainingLabels[decision.trainingFocus]}`
+  : investmentLabels[category];
+const effectsFor = (category, decision) => category === "training" && decision?.trainingFocus
+  ? trainingEffects[decision.trainingFocus]
+  : investmentEffects[category];
+function issueDescription(issue) {
+  return issue.kind === "staffing-shortage"
+    ? `${cellLabel(issue.cell)} is short two shifts. The other cell can spare one shift.`
+    : issueDescriptions[issue.kind];
+}
 const analysisClause = {
   number: "9.1.3",
   title: "Analysis and evaluation",
@@ -116,7 +157,41 @@ function facts(rows, list = node("dl", undefined, "facts")) {
 }
 
 function decisionFacts(decision) {
-  return facts(categories.map(([name, label]) => [label, decision[name]]));
+  const rows = categories.map(([name]) => [trainingName(name, decision), decision[name]]);
+  if (decision.trainingDirection) {
+    const [donor, , receiver] = decision.trainingDirection.split("-");
+    rows.push(["Coverage direction", `${cellLabel(donor)} covers ${cellLabel(receiver)}`]);
+  }
+  if (Object.hasOwn(decision, "transferShifts")) rows.push(["Shifts moved", decision.transferShifts]);
+  return facts(rows);
+}
+
+function staffingFacts(staffing) {
+  const { affectedCell, donorCell, shortage, spareShifts, trainedShifts, shortfalls } = staffing;
+  return [
+    ["Affected cell", cellLabel(affectedCell)],
+    ["Opening shortage", `${shortage} shifts`],
+    [`${cellLabel(donorCell)} spare capacity`, `${spareShifts} shift`],
+    ["Trained coverage", `${trainedShifts} ${trainedShifts === 1 ? "shift" : "shifts"}`],
+    ...Object.entries(shortfalls).map(([cell, shifts]) => [
+      `${cellLabel(cell)} remaining shortfall`, `${shifts} ${shifts === 1 ? "shift" : "shifts"}`,
+    ]),
+  ];
+}
+
+function eventResult(result) {
+  const section = node("section", undefined, "quarter-issue-result");
+  section.append(node("h4", "Quarter issue and response"),
+    node("p", `${issueLabels[result.issue.kind]}. ${issueDescription(result.issue)}`));
+  if (result.staffing) {
+    section.append(facts([
+      ...staffingFacts(result.staffing),
+      ["Shifts moved", result.staffing.transferShifts],
+      ["On-time deliveries lost to uncovered shifts", result.staffing.onTimePenalty],
+      ["On-time delivery", percent(result.kpis.onTimePercent)],
+    ]));
+  }
+  return section;
 }
 
 function performanceRows(kpis, compact = false) {
@@ -160,8 +235,19 @@ function detailResult(alias, decision, result, label = "") {
     facts(financeRows(finances, true)),
     node("h3", "Decision effects"),
   );
+  if (result.issue) detail.append(eventResult(result));
   const effects = node("ul");
-  const messages = explanations.length
+  const messages = isTargeted(result)
+    ? explanations.flatMap((id) => {
+      const [timing, category] = id.split(".");
+      if (category === "training" && timing === "applied") return ["The prior quarter’s training was active."];
+      if (category === "training" && timing === "scheduled" && quarter < QUARTERS) {
+        return [`${trainingName(category, decision)} takes effect in Q${quarter + 1}.`];
+      }
+      if (timing === "scheduled" && quarter === QUARTERS) return [];
+      return [explain(id, quarter)];
+    })
+    : explanations.length
     ? explanations.map((id) => explain(id, quarter))
     : ["The scenario recorded no disruption or investment effects this quarter."];
   effects.append(...messages.map((message) => node("li", message)));
@@ -287,14 +373,82 @@ function showInstructor(state) {
     return panel;
   }));
   element("resolve").disabled = state.phase !== "open" || !state.teams.every((team) => team.decision);
-  element("publish").disabled = state.phase !== "resolved";
+  const currentIssue = element("instructor-issue");
+  currentIssue.hidden = !state.issue;
+  currentIssue.textContent = state.issue ? `${issueLabels[state.issue.kind]}. ${issueDescription(state.issue)}` : "";
+  if (snapshot?.quarter !== state.quarter) resetIssueControls();
+  showIssueControls(state);
   return state.rounds.toReversed().flatMap((round) => round.teams.map(({ alias, decision, result }) =>
     detailResult(alias, decision, result, round.published ? "" : " · Awaiting publication")));
 }
 
+function resetIssueControls() {
+  element("next-issue").value = "";
+  element("shortage-cell").value = "";
+}
+
+function nextIssue() {
+  const kind = element("next-issue").value;
+  return kind === "staffing-shortage" ? { kind, cell: element("shortage-cell").value } : { kind };
+}
+
+function showIssueControls(state) {
+  const requiresIssue = isTargeted(state) && state.quarter < QUARTERS && state.phase === "resolved";
+  const issue = nextIssue();
+  element("next-issue-controls").hidden = !requiresIssue;
+  element("shortage-cell-control").hidden = issue.kind !== "staffing-shortage";
+  element("publish").disabled = state.phase !== "resolved" || (requiresIssue && (!issue.kind || issue.cell === ""));
+}
+
+function updateTrainingControls(state) {
+  const targeted = isTargeted(state);
+  const focus = element("training-focus");
+  const direction = element("training-direction");
+  const blocks = element("training");
+  const crossTraining = targeted && focus.value === "cross-training";
+  blocks.max = crossTraining ? "2" : "5";
+  element("targeted-training").hidden = !targeted;
+  const timing = element("training-timing");
+  timing.hidden = !targeted;
+  timing.textContent = state.quarter === QUARTERS
+    ? "Training purchased this quarter still costs money and has no effect within this session."
+    : "Cross-training prepares a backup cell for future absences. Each block enables one shift of backup coverage in the following quarter, up to two shifts.";
+  element("training-direction-control").hidden = !crossTraining;
+  direction.disabled = !crossTraining;
+  const coveragePreview = element("training-coverage-preview");
+  const shifts = blocks.valueAsNumber;
+  coveragePreview.textContent = crossTraining && blocks.validity.valid && state.quarter < QUARTERS
+    ? `Available in Q${state.quarter + 1}: ${shifts} backup ${shifts === 1 ? "shift" : "shifts"}${direction.value ? ` · ${direction.selectedOptions[0].textContent}` : ""}.`
+    : "";
+
+  const transfer = element("transfer-shifts");
+  const limit = state.staffing?.maxTransfer ?? 0;
+  transfer.disabled = limit === 0;
+  transfer.max = String(limit);
+  element("staffing-controls").hidden = !state.staffing;
+  const preview = element("staffing-preview");
+  if (!state.staffing) {
+    preview.replaceChildren();
+    return;
+  }
+  const pending = state.rounds.at(-1)?.decision ?? { training: 0 };
+  const projection = projectStaffing(state.issue, pending, transfer.validity.valid ? transfer.valueAsNumber : 0);
+  preview.replaceChildren(facts(staffingFacts(projection)));
+}
+
 function showTeam(state, quarterChanged) {
   if (quarterChanged) form.reset();
-  element("disruption").hidden = state.quarter !== 1 || state.phase !== "open";
+  element("disruption").hidden = isTargeted(state) || state.quarter !== 1 || state.phase !== "open";
+  const issuePanel = element("quarter-issue");
+  issuePanel.hidden = !state.issue;
+  issuePanel.replaceChildren();
+  if (state.issue) {
+    issuePanel.append(node("h2", `Quarter ${state.quarter} issue · ${issueLabels[state.issue.kind]}`),
+      node("p", issueDescription(state.issue)));
+    if (state.quarter === 2 && state.issue.kind === "normal") {
+      issuePanel.append(node("p", "Without cross-training, only Cell B’s regular staff can perform its work."));
+    }
+  }
   facts(state.budget ? [
     ["Available spending authority", money(state.budget.authority)],
     ["Opening cash", money(state.budget.cash)],
@@ -305,6 +459,13 @@ function showTeam(state, quarterChanged) {
   element("decision-performance-title").textContent = priorRound ? `Published performance · Q${priorRound.quarter}` : "";
   facts(priorRound ? performanceRows(priorRound.result.kpis, true) : [], element("decision-performance-values"));
   showPreviousAllocations(form.hidden ? null : priorRound, state.quarter);
+  if (state.decision && isTargeted(state)) {
+    for (const input of inputs) input.value = String(state.decision[input.name]);
+    element("training-focus").value = state.decision.trainingFocus ?? "";
+    element("training-direction").value = state.decision.trainingDirection ?? "";
+    element("transfer-shifts").value = String(state.decision.transferShifts);
+  }
+  updateTrainingControls(state);
   displaySpend(form.hidden ? null : state.budget);
   const accepted = element("accepted-decision");
   accepted.hidden = !state.decision;
@@ -332,7 +493,7 @@ function showInvestmentFeedback(rounds = []) {
 }
 
 function resultWithoutInvestment(round, previous, timing, category) {
-  const opening = initialTeamState();
+  const opening = initialTeamState(round.result.rulesetVersion);
   if (round.quarter > 1) {
     if (!previous || previous.quarter !== round.quarter - 1) return null;
     opening.nextQuarter = round.quarter;
@@ -341,15 +502,23 @@ function resultWithoutInvestment(round, previous, timing, category) {
     for (const name of Object.keys(opening.pending)) opening.pending[name] = previous.decision[name];
   }
   const decision = { ...round.decision };
-  if (timing === "applied") opening.pending[category] = 0;
-  else decision[category] = 0;
-  const omitted = resolveQuarter(opening, decision);
+  if (timing === "applied") {
+    opening.pending[category] = 0;
+    if (isTargeted(round.result) && category === "training") {
+      if (opening.pending.trainingFocus === "cross-training") decision.transferShifts = 0;
+      opening.pending.trainingFocus = null;
+      opening.pending.trainingDirection = null;
+    }
+  } else {
+    decision[category] = 0;
+  }
+  const omitted = resolveQuarter(opening, decision, round.result.issue);
   return omitted.ok ? omitted.result : null;
 }
 
-function modeledContribution(round, omitted, timing, category) {
+function modeledContribution(round, omitted, timing, category, sourceDecision) {
   if (!omitted) return null;
-  const direct = new Set(investmentEffects[category].map(([label]) => label));
+  const direct = new Set(effectsFor(category, sourceDecision).map(([label]) => label));
   const amounts = [];
   for (const metric of trendMetrics) {
     if (timing === "immediate" && !direct.has(metric.label)) continue;
@@ -388,9 +557,12 @@ function appendInvestmentEffects(content, round, previous, omittedResults) {
     for (const id of round.result.explanations) {
       const [effectTiming, category] = id.split(".");
       if (effectTiming !== timing) continue;
+      const targeted = isTargeted(round.result);
+      if (targeted && timing === "scheduled" && round.quarter === QUARTERS) continue;
+      const label = trainingName(category, source?.decision);
       const decision = source
-        ? `Q${source.quarter} · ${investmentLabels[category]} · ${blockCount(source.decision[category])}`
-        : investmentLabels[category];
+        ? `Q${source.quarter} · ${label} · ${blockCount(source.decision[category])}`
+        : label;
       const item = node("li");
       const scheduled = timing === "scheduled";
       const applyQuarter = round.quarter + Number(scheduled);
@@ -399,25 +571,32 @@ function appendInvestmentEffects(content, round, previous, omittedResults) {
       if (quantify && source) {
         const header = node("div", undefined, "effect-receipt");
         header.append(
-          node("h4", investmentLabels[category]),
+          node("h4", label),
           node("p", `Q${source.quarter} purchase · ${blockCount(source.decision[category])} · ${money(source.decision[category] * BLOCK_COST)} · ${scheduled ? schedule : `Applied in Q${applyQuarter}`}`),
         );
         item.append(header);
       } else {
         item.append(node("strong", decision));
       }
-      const effects = investmentEffects[category];
+      const effects = effectsFor(category, source?.decision);
       const directions = formatList.format(effects.map(([, direction]) => direction));
       if (scheduled) {
         item.append(quantify
           ? node("p", `Expected to support ${directions}.`, "effect-description")
           : ` — ${schedule}. Expected to support ${directions}.`);
+      } else if (category === "training" && source?.decision.trainingFocus === "cross-training"
+        && round.decision.transferShifts === 0) {
+        item.append(node("p", "Backup training was active. No shifts moved, so it did not change delivery."));
       } else {
-        const modeled = quantify ? modeledContribution(round, omittedResults.get(id), timing, category) : null;
+        const modeled = quantify ? modeledContribution(round, omittedResults.get(id), timing, category, source?.decision) : null;
         if (modeled?.length) {
           const tiles = node("ul", undefined, "effect-tiles");
           tiles.append(...modeled.map(contributionTile));
           item.append(node("h5", "Modeled contributions"), tiles);
+          if (category === "training" && source?.decision.trainingFocus === "cross-training"
+            && round.decision.transferShifts > 0) {
+            item.append(node("p", "The omission keeps the staffing shortage and removes the shifts enabled by cross-training."));
+          }
         } else if (quantify) {
           item.append(node("p", `Modeled contribution supports ${directions}.`, "effect-description"));
         } else {
@@ -437,16 +616,19 @@ function appendInvestmentEffects(content, round, previous, omittedResults) {
   if (!hasEffects) content.append(node("p", "No investment effects were recorded for this quarter."));
 }
 
-function learningInvestment(category, count, purchased, applied, status) {
+function learningInvestment(category, purchase, applied, status) {
   const item = node("li");
-  const effects = investmentEffects[category];
+  const { quarter: purchased, decision, result } = purchase;
+  const effects = effectsFor(category, decision);
   const clauses = new Map(effects.map(([measure]) => {
     const { number, title } = learningInsights[measure];
     return [number, `${number} ${title}`];
   }));
   item.append(
-    node("strong", investmentLabels[category]),
-    node("p", `${blockCount(count)} purchased in Q${purchased}. ${status} Q${applied}${applied > QUARTERS ? " (beyond the session)" : ""}.`),
+    node("strong", trainingName(category, decision)),
+    node("p", `${blockCount(decision[category])} purchased in Q${purchased}. ${isTargeted(result) && applied > QUARTERS
+      ? "No effect within this session."
+      : `${status} Q${applied}${applied > QUARTERS ? " (beyond the session)" : ""}.`}`),
     node("p", `Modeled to support ${formatList.format(effects.map(([, direction]) => direction))}.`),
     node("p", `Related clauses: ${formatList.format([...clauses.values()])}.`),
   );
@@ -462,11 +644,11 @@ function learningInvestments(round, previous) {
     const effects = round.result.explanations;
     if (round.decision[category] > 0) {
       const immediate = effects.includes(`immediate.${category}`);
-      purchases.append(learningInvestment(category, round.decision[category], quarter,
+      purchases.append(learningInvestment(category, round,
         quarter + Number(!immediate), immediate ? "Modeled effect applied in" : "Modeled effect scheduled for"));
     }
     if (previous?.quarter === quarter - 1 && effects.includes(`applied.${category}`)) {
-      carried.append(learningInvestment(category, previous.decision[category], previous.quarter,
+      carried.append(learningInvestment(category, previous,
         quarter, "Modeled effect applied in"));
     }
   }
@@ -633,7 +815,12 @@ function explainPerformance(round, previous, omittedResults) {
       if (lowerIsBetter ? observed >= without : observed <= without) continue;
       const [timing, category] = id.split(".");
       const purchaseQuarter = timing === "applied" ? previous.quarter : quarter;
-      evidence = `The Q${quarter} model gives ${format(without)} with the Q${purchaseQuarter} ${investmentLabels[category].toLowerCase()} effect omitted.`;
+      const source = timing === "applied" ? previous : round;
+      const label = trainingName(category, source.decision).toLowerCase();
+      evidence = `The Q${quarter} model gives ${format(without)} with the Q${purchaseQuarter} ${label} effect omitted.`;
+      if (category === "training" && source.decision.trainingFocus === "cross-training" && round.decision.transferShifts > 0) {
+        evidence += " The staffing shortage stays fixed and the enabled transfer is removed.";
+      }
       break;
     }
 
@@ -649,7 +836,7 @@ function explainPerformance(round, previous, omittedResults) {
       continue;
     }
     const scheduled = scheduledCategories
-      .find((category) => investmentEffects[category].some(([affected]) => affected === label));
+      .find((category) => effectsFor(category, round.decision).some(([affected]) => affected === label));
     if (!scheduled) continue;
     const measures = scheduledMeasures.get(scheduled) ?? [];
     measures.push(`${label.toLowerCase()} (${format(observed)} vs ${format(prior)})`);
@@ -658,7 +845,7 @@ function explainPerformance(round, previous, omittedResults) {
 
   for (const [category, measures] of scheduledMeasures) {
     const item = node("li");
-    item.append(node("strong", `${investmentLabels[category]}. `),
+    item.append(node("strong", `${trainingName(category, round.decision)}. `),
       `Bought in Q${quarter}, scheduled for Q${quarter + 1}. Q${quarter} vs ${reference}: ${formatList.format(measures)}.`);
     list.append(item);
   }
@@ -706,6 +893,7 @@ function showSelectedRound(rounds) {
     node("h4", "Performance summary", "overview-heading"),
     performance,
     ...(explanation ? [explanation] : []),
+    ...(round.result.issue ? [eventResult(round.result)] : []),
     node("h4", "Financial impact", "overview-heading"),
     financialSummary,
     disclosure("Submitted investment blocks", decisionFacts(round.decision),
@@ -816,7 +1004,7 @@ function consequentialDecisions(rounds) {
     const next = rounds[index + 1];
     const effect = immediate ? round : next?.result.explanations.includes(`applied.${category}`) ? next : null;
     return [{
-      category, blocks, immediate, effect,
+      category, blocks, immediate, effect, purchase: round,
       sourceQuarter: round.quarter,
       effectQuarter: round.quarter + Number(!immediate),
     }];
@@ -830,12 +1018,12 @@ function consequentialDecisions(rounds) {
     const example = pick(examples.filter((candidate) => !selected.includes(candidate)));
     if (example) selected.push(example);
   }
-  return selected.map(({ category, blocks, effect, sourceQuarter, effectQuarter }) => {
-    const effects = investmentEffects[category];
+  return selected.map(({ category, blocks, effect, purchase, sourceQuarter, effectQuarter }) => {
+    const effects = effectsFor(category, purchase.decision);
     const directions = effects.map(([, direction]) => direction);
     const card = node("li", undefined, "debrief-decision");
     card.append(
-      node("strong", `Q${sourceQuarter} · ${investmentLabels[category]} · ${blockCount(blocks)}`),
+      node("strong", `Q${sourceQuarter} · ${trainingName(category, purchase.decision)} · ${blockCount(blocks)}`),
       node("p", `Purchase-quarter cost: ${money(blocks * BLOCK_COST)} in Q${sourceQuarter}.`),
       node("p", `Modeled contribution: supports ${formatList.format(directions)}.`),
     );
@@ -846,7 +1034,8 @@ function consequentialDecisions(rounds) {
         node("p", `Observed Q${effectQuarter} finances: operating profit ${money(effect.result.finances.operatingProfit)}.`),
       );
     } else {
-      card.append(node("p", `Scheduled for Q${effectQuarter} beyond the session. Pending, with no observed outcome.`));
+      card.append(node("p", isTargeted(purchase.result) ? "No effect within this session."
+        : `Scheduled for Q${effectQuarter} beyond the session. Pending, with no observed outcome.`));
     }
     return card;
   });
@@ -1065,6 +1254,10 @@ function signOut() {
   element("phase").textContent = "";
   clearIssued();
   form.reset();
+  resetIssueControls();
+  for (const id of ["quarter-issue", "staffing-preview", "training-coverage-preview", "instructor-issue"]) {
+    element(id).replaceChildren();
+  }
   displaySpend(null);
   element("credential").focus();
 }
@@ -1140,12 +1333,17 @@ element("dismiss-credential").addEventListener("click", clearIssued);
 reviewQuarter.addEventListener("change", () => {
   if (snapshot?.role === "team" && snapshot.rounds.length) showSelectedRound(snapshot.rounds);
 });
-form.addEventListener("input", () => displaySpend(snapshot?.budget));
+form.addEventListener("input", () => {
+  if (snapshot?.role === "team") updateTrainingControls(snapshot);
+  displaySpend(snapshot?.budget);
+});
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const invalid = inputs.find((input) => !input.validity.valid);
   if (invalid) {
-    element("status").textContent = errors["invalid-blocks"];
+    element("status").textContent = invalid.id === "training" && invalid.max === "2"
+      ? "Enter 0, 1 or 2 cross-training blocks."
+      : errors["invalid-blocks"];
     invalid.focus();
     return;
   }
@@ -1154,10 +1352,34 @@ form.addEventListener("submit", (event) => {
     return;
   }
   const decision = Object.fromEntries(inputs.map((input) => [input.name, input.valueAsNumber]));
+  if (isTargeted(snapshot)) {
+    const focus = element("training-focus");
+    const direction = element("training-direction");
+    const transfer = element("transfer-shifts");
+    if (decision.training && (!focus.value || (focus.value === "cross-training" && !direction.value))) {
+      element("status").textContent = errors["invalid-training"];
+      (focus.value ? direction : focus).focus();
+      return;
+    }
+    if (!transfer.disabled && !transfer.validity.valid) {
+      element("status").textContent = errors["invalid-transfer"];
+      transfer.focus();
+      return;
+    }
+    decision.trainingFocus = decision.training ? focus.value : null;
+    decision.trainingDirection = decision.trainingFocus === "cross-training" ? direction.value : null;
+    decision.transferShifts = transfer.disabled ? 0 : transfer.valueAsNumber;
+  }
   run("submit", { quarter: snapshot.quarter, decision });
 });
-for (const action of ["resolve", "publish"]) {
-  element(action).addEventListener("click", () => run(action, { quarter: snapshot.quarter }));
+for (const control of ["next-issue", "shortage-cell"]) {
+  element(control).addEventListener("change", () => showIssueControls(snapshot));
 }
+element("resolve").addEventListener("click", () => run("resolve", { quarter: snapshot.quarter }));
+element("publish").addEventListener("click", () => {
+  const { quarter } = snapshot;
+  const body = isTargeted(snapshot) && quarter < QUARTERS ? { quarter, nextIssue: nextIssue() } : { quarter };
+  run("publish", body);
+});
 setInterval(run, 1000);
 run();
