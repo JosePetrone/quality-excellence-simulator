@@ -160,6 +160,9 @@ const learningQuestions = {
 let credential = sessionStorage.getItem(storageKey);
 let snapshot = null;
 let pending = null;
+let sending = false;
+let needsRefresh = false;
+let sessionGeneration = 0;
 
 function node(tag, content, className) {
   const item = document.createElement(tag);
@@ -336,6 +339,27 @@ const allocationHeadings = node("div", undefined, "input-row allocation-headings
 allocationHeadings.append(node("span", "Investment"), priorHeading, currentHeading);
 allocationGrid.append(allocationHeadings);
 
+function stepper(input, name) {
+  const group = node("div", undefined, "stepper");
+  function button(increase) {
+    const control = node("button", increase ? "+" : "−", "secondary");
+    control.type = "button";
+    control.setAttribute("aria-label", (increase ? "Increase " : "Decrease ") + name);
+    control.addEventListener("click", () => {
+      if (input.disabled) return;
+      if (increase) input.stepUp();
+      else input.stepDown();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    return control;
+  }
+  group.append(button(false), input, button(true));
+  return group;
+}
+
+const transferInput = element("transfer-shifts");
+const transferContainer = transferInput.parentElement;
+transferContainer.insertBefore(stepper(transferInput, "shifts to move"), element("staffing-preview"));
 const previousAllocations = new Map();
 const inputs = categories.map(([name, label]) => {
   const row = node("div", undefined, "input-row");
@@ -346,7 +370,15 @@ const inputs = categories.map(([name, label]) => {
   const description = node("span", undefined, "previous-allocation");
   description.id = `previous-${name}`;
   previousAllocations.set(input, description);
-  row.append(caption, description, input);
+  const title = node("div");
+  const timing = node("small");
+  timing.id = name + "-period";
+  title.append(caption, timing);
+  const quantity = node("div", undefined, "quantity");
+  const cost = node("strong");
+  cost.id = name + "-cost";
+  quantity.append(stepper(input, label), cost);
+  row.append(title, description, quantity);
   allocationGrid.append(row);
   return input;
 });
@@ -376,7 +408,16 @@ function blockCount(count) {
 function displaySpend(budget) {
   const plannedSpend = element("pilot-spend");
   const allowanceBalance = element("pilot-allowance-balance");
+  const meter = element("budget-meter");
+  const summary = element("draft-summary");
+  summary.replaceChildren();
+  meter.hidden = !budget?.authority;
+  meter.value = 0;
+  for (const input of inputs) {
+    element(input.name + "-cost").textContent = budget && input.validity.valid ? money(input.valueAsNumber * BLOCK_COST) : "—";
+  }
   if (!budget || inputs.some((input) => !input.validity.valid)) {
+    if (budget) summary.textContent = "Check the quantity limits before reviewing.";
     plannedSpend.textContent = "—";
     allowanceBalance.textContent = "—";
     updateBudgetWarning("");
@@ -388,6 +429,17 @@ function displaySpend(budget) {
   const cashOverage = spend - budget.cash;
   plannedSpend.textContent = money(spend);
   allowanceBalance.textContent = `${money(Math.abs(remaining))} ${remaining < 0 ? "over budget" : "remaining"}`;
+  meter.max = budget.authority || 1;
+  meter.value = spend;
+  const changes = inputs.filter(input => input.valueAsNumber).map(input =>
+    blockCount(input.valueAsNumber) + " · " + investmentLabels[input.name]);
+  if (!transferInput.disabled && transferInput.validity.valid && transferInput.valueAsNumber) {
+    changes.push(shiftsLabel(transferInput.valueAsNumber) + " moved");
+  }
+  const freeze = element("freeze-action");
+  if (!freeze.disabled && freeze.value) changes.push(freezeLabels[freeze.value]);
+  summary.append(node("p", changes.length ? changes.join(" · ") : "No investments selected."),
+    node("p", plannedSpend.textContent + " allocated · " + allowanceBalance.textContent));
   const limits = [];
   if (remaining < 0) limits.push(`${money(-remaining)} over the ${money(budget.authority)} spending allowance.`);
   if (cashOverage > 0) limits.push(`${money(cashOverage)} over your ${money(budget.cash)} opening cash.`);
@@ -485,6 +537,11 @@ function updateTrainingControls(state) {
   const blocks = element("training");
   const crossTraining = targeted && focus.value === "cross-training";
   blocks.max = crossTraining ? "2" : "5";
+  if (state.quarter < sessionLength(state)) {
+    element("training-period").textContent = crossTraining && isProfessional(state)
+      ? `Q${state.quarter + 1} through Q${sessionLength(state)}`
+      : `Q${state.quarter + 1} only`;
+  }
   const frozen = state.issue?.kind === "budget-freeze";
   element("targeted-training").hidden = !targeted || frozen;
   const timing = element("training-timing");
@@ -514,6 +571,7 @@ function updateTrainingControls(state) {
   const limit = state.staffing?.maxTransfer ?? 0;
   transfer.disabled = limit === 0;
   transfer.max = String(limit);
+  for (const button of transfer.parentElement.querySelectorAll("button")) button.disabled = !limit;
   element("staffing-controls").hidden = !state.staffing;
   const preview = element("staffing-preview");
   if (!state.staffing) {
@@ -525,7 +583,9 @@ function updateTrainingControls(state) {
   const coverage = isProfessional(state) ? { [`${donorCell}-to-${affectedCell}`]: trainedShifts } : undefined;
   const projection = projectStaffing(state.issue, pending,
     transfer.validity.valid ? transfer.valueAsNumber : 0, coverage);
-  preview.replaceChildren(staffingCoverage(projection));
+  const uncovered = projection.shortfalls[affectedCell] + projection.shortfalls[donorCell];
+  preview.replaceChildren(node("p", `${cellLabel(donorCell)} to ${cellLabel(affectedCell)} · Move 0–${limit} · ${shiftsLabel(uncovered)} uncovered`),
+    staffingCoverage(projection));
 }
 
 function showTeam(state, quarterChanged) {
@@ -535,6 +595,9 @@ function showTeam(state, quarterChanged) {
   element("freeze-action").disabled = !frozen;
   element("pilot-inputs").hidden = frozen;
   for (const input of inputs) {
+    element(input.name + "-period").textContent = input.name === "complaints" ? "This quarter"
+      : state.quarter === sessionLength(state) ? "No effect before session end"
+      : "Q" + (state.quarter + 1) + " only";
     input.disabled = frozen;
     if (frozen) input.value = "0";
   }
@@ -552,6 +615,7 @@ function showTeam(state, quarterChanged) {
       issuePanel.append(node("p", "Without cross-training, only Cell B’s regular staff can perform its work."));
     }
   }
+  element("budget-title").textContent = `Q${state.quarter} budget`;
   facts(state.budget ? [
     ["Available spending authority", money(state.budget.authority)],
     ["Opening cash", money(state.budget.cash)],
@@ -561,6 +625,25 @@ function showTeam(state, quarterChanged) {
   element("decision-performance").hidden = !priorRound;
   element("decision-performance-title").textContent = priorRound ? `Published performance · Q${priorRound.quarter}` : "";
   facts(priorRound ? performanceRows(priorRound.result.kpis, true) : [], element("decision-performance-values"));
+  element("empty-performance").hidden = !!priorRound;
+  const comparison = state.rounds.at(-2);
+  for (const tile of element("decision-performance-values").children) {
+    const label = tile.firstChild.textContent.split(" (")[0];
+    const metric = trendMetrics.find(item => item.label === label);
+    if (metric.format === productivity) {
+      tile.firstChild.textContent = metric.label;
+      tile.lastChild.textContent += " tx/hour";
+      tile.lastChild.setAttribute("aria-label", productivity(metric.value(priorRound.result)));
+    }
+    tile.firstChild.prepend(measureHeading("span", metric).firstChild);
+    const change = metric.value(priorRound.result) - (comparison ? metric.value(comparison.result) : metric.baseline);
+    const lowerBetter = metric.format === ppm || metric.label === "Cost of poor quality";
+    const meaning = Number(fixed(change)) === 0 ? "Unchanged" : (change < 0) === lowerBetter ? "Improved" : "Worse";
+    const delta = metric.format === score ? (change > 0 ? "+" : "") + fixed(change) + " points"
+      : formatChange(metric, change);
+    const basis = comparison ? "Q" + comparison.quarter : "baseline";
+    tile.append(node("small", `${meaning} · ${delta} vs ${basis}`, meaning.toLowerCase()));
+  }
   showPreviousAllocations(form.hidden ? null : priorRound, state.quarter);
   if (state.decision && isTargeted(state)) {
     for (const input of inputs) input.value = String(state.decision[input.name]);
@@ -573,7 +656,8 @@ function showTeam(state, quarterChanged) {
   const accepted = element("accepted-decision");
   accepted.hidden = !state.decision;
   accepted.replaceChildren();
-  if (state.decision) accepted.append(node("p", "Decision submitted."), decisionFacts(state.decision));
+  if (state.decision) accepted.append(node("p", "Decision submitted."), decisionFacts(state.decision),
+    node("p", "Waiting for the instructor to publish results."));
   const published = element("published-rounds");
   published.replaceChildren(...state.published.toReversed().map(({ quarter, teams }) => {
     const card = node("section", undefined, "panel");
@@ -912,11 +996,15 @@ function trendChart(metric, rounds, selectedIndex) {
     node("p", `Baseline · ${metric.format(metric.baseline)}`, "trend-baseline"),
     canvas,
   );
+  const data = node("details");
+  data.append(node("summary", "Chart data"), resultsTable(metric.label, ["Period", "Value"],
+    values.map((value, index) => [index ? "Q" + rounds[index - 1].quarter : "Baseline", metric.format(value)])));
+  card.append(data);
   const context = canvas.getContext("2d");
   if (!context) return card;
   context.scale(2, 2);
   context.font = "13px system-ui";
-  context.strokeStyle = "#607696";
+  context.strokeStyle = "#91a8ca";
   context.fillStyle = "#fff";
   const ticks = trendTicks(values, metric.format === percent);
   const formatTick = metric.format === percent ? (value) => `${compactNumber.format(value)}%`
@@ -1538,15 +1626,57 @@ async function loadWorkbook() {
   }
 }
 
+const menu = element("menu-toggle");
+menu.setAttribute("aria-expanded", String(matchMedia("(min-width: 768px)").matches));
+menu.addEventListener("click", () => {
+  menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+});
+function currentDestination(hash = location.hash) {
+  const active = sessionLinks.find(link => !link.hidden && link.hash === hash) ?? sessionLinks.find(link => !link.hidden);
+  menu.hidden = !active;
+  for (const link of sessionLinks) {
+    if (link === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+const navigationIcons = {
+  "#team": "M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4M8 17v4",
+  "#team-trends": "M3 3v18h18M7 15l5-6 4 3 5-7",
+  "#team-block-history": "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l4 2",
+  "#instructor": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  "#instructor-workbook": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  "#debrief-heading": "M3 5h18v12H9l-6 4zM7 9h10M7 13h6",
+};
+for (const link of sessionLinks) {
+  const icon = svgNode("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+  icon.append(svgNode("path", { d: navigationIcons[link.hash] }));
+  link.prepend(icon);
+  link.addEventListener("click", () => currentDestination(link.hash));
+}
+
+let review = null;
+function closeReview() {
+  if (review) form.hidden = false;
+  review = null;
+  element("decision-review").hidden = true;
+  element("review-content").replaceChildren();
+  element("confirm-decision").disabled = false;
+}
+
 function render(state) {
   const previous = snapshot;
   if (JSON.stringify(previous) === JSON.stringify(state)) return;
+  closeReview();
   const instructor = state.role === "instructor";
   const setup = state.phase === "setup";
   const phase = state.phase === "resolved" ? "Awaiting publication" : "Open for decisions";
   element("phase").textContent = setup ? "Session setup" : state.phase === "complete"
     ? "Session complete" : `Quarter ${state.quarter} of ${sessionLength(state)} · ${phase}`;
   element("session-title").textContent = instructor ? "Instructor" : state.alias;
+  const progress = element("quarter-progress");
+  progress.hidden = setup;
+  progress.max = sessionLength(state);
+  progress.value = state.quarter ?? 0;
   element("session-setup").hidden = !setup || !instructor;
   element("team-waiting").hidden = !setup || instructor;
   element("instructor").hidden = !instructor || setup;
@@ -1567,6 +1697,7 @@ function render(state) {
     element("admission").hidden = true;
     element("session").hidden = false;
     element("sign-out").hidden = false;
+    currentDestination();
     snapshot = state;
     if (!previous) element("session-title").focus();
     return;
@@ -1590,6 +1721,7 @@ function render(state) {
   element("sign-out").hidden = false;
   snapshot = state;
   workbookLink.hidden = !instructor;
+  currentDestination();
   if (!previous) element("session-title").focus();
 }
 
@@ -1600,6 +1732,12 @@ function clearIssued() {
 
 function signOut() {
   credential = null;
+  sessionGeneration++;
+  closeReview();
+  needsRefresh = false;
+  element("quarter-progress").hidden = true;
+  element("budget-title").textContent = "";
+  element("setup-form").querySelector(".setup-brief").hidden = false;
   snapshot = null;
   clearWorkbook();
   sessionStorage.removeItem(storageKey);
@@ -1627,6 +1765,10 @@ function signOut() {
   element("phase").textContent = "";
   clearIssued();
   form.reset();
+  for (const field of form.querySelectorAll("[aria-invalid]")) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-errormessage");
+  }
   setupForm.reset();
   resetIssueControls();
   for (const id of ["quarter-issue", "staffing-preview", "training-coverage-preview", "instructor-issue"]) {
@@ -1638,6 +1780,9 @@ function signOut() {
 
 async function request(activeCredential, action, body) {
   const status = element("status");
+  const generation = sessionGeneration;
+  const current = () => credential === activeCredential && sessionGeneration === generation;
+  if (!snapshot) status.textContent = "Connecting to the session…";
   try {
     const headers = { Authorization: `Bearer ${activeCredential}` };
     const options = { headers, cache: "no-store", signal: AbortSignal.timeout(5000) };
@@ -1647,16 +1792,19 @@ async function request(activeCredential, action, body) {
       options.body = JSON.stringify(body);
     }
     const response = await fetch(`/api/${action ?? "session"}`, options);
-    if (credential !== activeCredential) return;
+    if (!current()) return;
     if (response.status === 401) {
       signOut();
       status.textContent = "This access credential is invalid or expired. Enter a current credential.";
       return;
     }
     const data = await response.json();
-    if (credential !== activeCredential) return;
+    if (!current()) return;
     if (!response.ok) {
+      if (action === "submit") closeReview();
+      if (response.status === 409 || response.status >= 500) needsRefresh = true;
       if (action === "submit" && (data.error === "over-allowance" || data.error === "over-cash")) {
+        status.textContent = "";
         updateBudgetWarning(errors[data.error]);
         return;
       }
@@ -1671,20 +1819,55 @@ async function request(activeCredential, action, body) {
     } else {
       render(data);
     }
-    if (action || status.textContent.startsWith("Connection interrupted")) status.textContent = "";
+    needsRefresh = false;
+    if (action || /^(Connection interrupted|Connecting to the session|Checking current)/.test(status.textContent)) status.textContent = "";
   } catch {
-    if (credential === activeCredential) status.textContent = "Connection interrupted. The session will reconnect when the service is available.";
+    if (!current()) return;
+    if (review) closeReview();
+    needsRefresh = true;
+    status.textContent = "Connection interrupted. The session will reconnect when the service is available.";
   }
 }
 
 async function run(action, body) {
   const activeCredential = credential;
-  if (!activeCredential) return;
-  if (!action && pending) return;
-  while (pending) await pending;
-  if (credential !== activeCredential) return;
-  pending = request(activeCredential, action, body).finally(() => { pending = null; });
-  await pending;
+  if (!activeCredential || sending || (!action && pending)) return;
+  const generation = sessionGeneration;
+  const status = element("status");
+  if (action) {
+    if (needsRefresh) {
+      status.textContent = "Checking current session before you can retry…";
+      return;
+    }
+    sending = true;
+    const origin = snapshot;
+    if (pending) await pending;
+    if (generation !== sessionGeneration || origin !== snapshot || needsRefresh ||
+        (action === "submit" && review?.body !== body)) {
+      sending = false;
+      if (generation === sessionGeneration) status.textContent = "Checking current round. Review before trying again.";
+      return;
+    }
+    status.textContent = "Sending…";
+    element("confirm-decision").disabled = true;
+    element("edit-decision").disabled = true;
+  }
+  const target = snapshot ? element("session") : element("sign-in");
+  if (action || !snapshot) target.setAttribute("aria-busy", "true");
+  try {
+    pending = request(activeCredential, action, body);
+    await pending;
+    if (action && needsRefresh && generation === sessionGeneration) {
+      pending = request(activeCredential);
+      await pending;
+    }
+  } finally {
+    target.removeAttribute("aria-busy");
+    pending = null;
+    if (action) sending = false;
+    element("confirm-decision").disabled = false;
+    element("edit-decision").disabled = false;
+  }
 }
 
 const allocationGuidance = `Choose 0 to 5 whole blocks per category. Each block costs ${money(BLOCK_COST)}.`;
@@ -1700,7 +1883,7 @@ setupForm.addEventListener("submit", (event) => {
 });
 element("sign-in").addEventListener("submit", (event) => {
   event.preventDefault();
-  if (pending) return;
+  if (pending || sending) return;
   const input = element("credential");
   credential = input.value.trim() || null;
   input.value = "";
@@ -1722,23 +1905,35 @@ for (const link of sessionLinks) {
   if (link !== workbookLink) link.addEventListener("click", () => setWorkbookOpen(false));
 }
 window.addEventListener("hashchange", () => {
+  currentDestination();
   if (location.hash !== workbookLink.hash) setWorkbookOpen(false);
 });
 reviewQuarter.addEventListener("change", () => {
   if (snapshot?.role === "team" && snapshot.rounds.length) showSelectedRound(snapshot.rounds);
 });
 form.addEventListener("input", () => {
+  if (review && !sending) closeReview();
+  for (const field of form.querySelectorAll("[aria-invalid]")) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-errormessage");
+  }
+  if (!needsRefresh && !sending) element("status").textContent = "";
   if (snapshot?.role === "team") updateTrainingControls(snapshot);
   displaySpend(snapshot?.budget);
 });
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+function fieldError(input) {
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-errormessage", "status");
+  input.focus();
+}
+
+function validatedDecision() {
   const invalid = inputs.find((input) => !input.validity.valid);
   if (invalid) {
     element("status").textContent = invalid.id === "training" && invalid.max === "2"
       ? "Enter 0, 1 or 2 cross-training blocks."
       : errors["invalid-blocks"];
-    invalid.focus();
+    fieldError(invalid);
     return;
   }
   if (displaySpend(snapshot?.budget)) {
@@ -1747,7 +1942,7 @@ form.addEventListener("submit", (event) => {
   }
   if (snapshot?.issue?.kind === "budget-freeze" && !element("freeze-action").value) {
     element("status").textContent = errors["invalid-freeze-action"];
-    element("freeze-action").focus();
+    fieldError(element("freeze-action"));
     return;
   }
   const decision = Object.fromEntries(inputs.map((input) => [input.name, input.valueAsNumber]));
@@ -1757,12 +1952,12 @@ form.addEventListener("submit", (event) => {
     const transfer = element("transfer-shifts");
     if (decision.training && (!focus.value || (focus.value === "cross-training" && !direction.value))) {
       element("status").textContent = errors["invalid-training"];
-      (focus.value ? direction : focus).focus();
+      fieldError(focus.value ? direction : focus);
       return;
     }
     if (!transfer.disabled && !transfer.validity.valid) {
       element("status").textContent = errors["invalid-transfer"];
-      transfer.focus();
+      fieldError(transfer);
       return;
     }
     decision.trainingFocus = decision.training ? focus.value : null;
@@ -1770,7 +1965,39 @@ form.addEventListener("submit", (event) => {
     decision.transferShifts = transfer.disabled ? 0 : transfer.valueAsNumber;
     if (snapshot.issue?.kind === "budget-freeze") decision.freezeAction = element("freeze-action").value;
   }
-  run("submit", { quarter: snapshot.quarter, decision });
+  return { quarter: snapshot.quarter, decision };
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (form.hidden || sending || snapshot?.phase !== "open" || snapshot.decision) return;
+  const body = validatedDecision();
+  if (!body) return;
+  const { quarter, decision } = body;
+  review = { state: snapshot, body };
+  element("review-title").textContent = `Review Q${quarter} decision`;
+  element("review-content").replaceChildren(
+    decisionFacts(decision),
+    facts([["Opening cash", money(snapshot.budget.cash)], ["Spending authority", money(snapshot.budget.authority)],
+      ["Allocated", element("pilot-spend").textContent], ["Balance", element("pilot-allowance-balance").textContent]]),
+    node("p", "Your team cannot edit this decision after submission."));
+  form.hidden = true;
+  element("decision-review").hidden = false;
+  element("review-title").focus();
+});
+element("edit-decision").addEventListener("click", () => {
+  closeReview();
+  element("review-decision").focus();
+});
+element("confirm-decision").addEventListener("click", () => {
+  if (!review || sending) return;
+  if (review.state !== snapshot || JSON.stringify(review.body) !== JSON.stringify(validatedDecision())) {
+    closeReview();
+    element("status").textContent = "The draft changed. Review it again before submitting.";
+    element("review-decision").focus();
+    return;
+  }
+  run("submit", review.body);
 });
 for (const control of ["next-issue", "shortage-cell"]) {
   element(control).addEventListener("change", () => showIssueControls(snapshot));

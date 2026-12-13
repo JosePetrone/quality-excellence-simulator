@@ -1,0 +1,3 @@
+# Sprint 019 requirements
+
+Implement the first slice of references/sprint-019/QualityEdge-UI-UX.md using all eight images as design references, especially both Decision Center palettes. Complete shared pilot shell, admission and recovery A01–12, participant decisions D01–16, configurable instructor setup I01–03 and offline appearance O01 per planning/UI-COVERAGE.md. Theme existing secondary pilot screens including plots for continuity. Preserve existing controls and navigation. Leave detailed secondary migrations, standalone redesign and full replay toolbar redesign to later sprints. No new notes, identity, simulation, persistence or release behavior beyond browser appearance. No deployment or invitation.

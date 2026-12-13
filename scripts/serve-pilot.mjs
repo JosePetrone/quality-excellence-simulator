@@ -9,6 +9,7 @@ import { TARGETED_RULESET_VERSION } from "../src/simulation.ts";
 const routes = new Map([
   ["/", ["pilot.html", "text/html"]],
   ["/pilot.css", ["pilot.css", "text/css"]],
+  ["/pilot-theme.js", ["pilot-theme.js", "text/javascript"]],
   ["/pilot-view.js", ["pilot-view.js", "text/javascript"]],
   ["/participant.ts", ["participant.ts", "text/javascript"]],
   ["/simulation.ts", ["simulation.ts", "text/javascript"]],

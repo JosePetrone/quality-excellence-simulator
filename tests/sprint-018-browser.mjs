@@ -165,6 +165,7 @@ async function checkPilot(length) {
           assert.equal(await page.locator("#process").isEnabled(), false);
           await page.locator("#freeze-action").selectOption(decisions[index].freezeAction);
           await page.locator("#decision-form button[type=submit]").click();
+          await page.locator("#confirm-decision").click();
           await page.locator("#accepted-decision").getByText("Decision submitted.").waitFor();
         }
       } else {

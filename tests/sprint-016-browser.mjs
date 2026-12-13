@@ -59,6 +59,7 @@ try {
     const response = page.waitForResponse((item) => item.url() === `${origin}/api/${command}`
       && item.request().method() === "POST");
     await page.locator(selector).click();
+    if (command === "submit") await page.locator("#confirm-decision").click();
     const result = await response;
     assert.equal(result.status(), 200, `${command}: ${await result.text()}`);
     return result.json();

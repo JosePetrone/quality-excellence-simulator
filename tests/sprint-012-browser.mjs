@@ -151,6 +151,10 @@ try {
       await checkTextContrast(page.locator(".masthead strong"));
       await checkTextContrast(join);
       await page.keyboard.press("Tab");
+      assert.ok(await page.locator(".skip-link").evaluate(link => link.matches(":focus-visible")));
+      await page.keyboard.press("Tab");
+      assert.ok(await page.locator("#appearance").evaluate(select => select.matches(":focus-visible")));
+      await page.keyboard.press("Tab");
       const field = page.locator("#credential");
       assert.equal(await field.evaluate((input) => input.matches(":focus-visible") && getComputedStyle(input).outlineWidth === "3px"), true);
       assert.ok((await join.boundingBox()).height >= 44);

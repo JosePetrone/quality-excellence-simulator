@@ -1,0 +1,19 @@
+# Sprint 019 Architect handoff — QualityEdge interface redesign
+
+Prepare the plan for bringing the owner's application-wide design into QualityEdge. Start with the closed Sprint 018 baseline at `bcf4f34`. Check the current branch, commit and working tree before relying on that baseline. Follow the project’s 120x Fly discovery and approval process. Wait for the owner's explicit `go` before writing a Pack, changing the roadmap or starting implementation.
+
+## Design resources
+
+The original [UI/UX specification](../references/sprint-019/QualityEdge-UI-UX.md) and all eight PNGs are saved locally from the owner's QualityEdge-Architect.zip. Read the specification and inspect the [Decision Center in Light](../references/sprint-019/references/01-Decision-Light.png) and [Dark](../references/sprint-019/references/01-Decision-Dark.png), [Results](../references/sprint-019/references/02-Results.png), [Investment History](../references/sprint-019/references/03-History.png), [Learning Insights](../references/sprint-019/references/04-Insights.png), [Instructor Dashboard](../references/sprint-019/references/05-Dashboard.png), [Workbook](../references/sprint-019/references/06-Workbook.png) and [Final Debrief](../references/sprint-019/references/07-Debrief.png). The owner wants a cohesive interface that is comfortable during long sessions, including less glare when switching between decisions and results.
+
+## Discovery and proposed sequence
+
+Read the [briefing](ARCHITECT_BRIEFING.md), [roadmap](ROADMAP.md), [architecture](../docs/ARCHITECTURE.md), [API](../docs/API.md), [validation](../docs/VALIDATION.md) and [rehearsal guidance](../docs/FACILITATED_REHEARSAL.md). Compare the running app and [offline replay](../docs/demo/qualityedge-sprint-018-offline.html) with the design. Treat the supplied material as design input. Confirm functional changes separately, including any new storage for reflections or instructor notes.
+
+1. Present a commit-specific coverage register in chat before estimating. Trace all roots, roles, accessible states, navigation and nested controls, including setup, waiting, the standalone participant experience, errors, recovery, private results and replay. Give each row a stable ID, trigger, current source and behavior, destination pattern, task, test evidence and status. Count coverage and identify gaps, owners, conflicts and dependencies.
+2. Recommend a realistic Sprint 019 boundary and sequence for the remaining surfaces. Consider starting with shared styling, navigation, forms and feedback plus one complete participant decision and one instructor action. Propose Light, Dark and System with System as default, startup flash prevention and personal or device preferences that preserve drafts, focus and simulation state. Include narrow layouts, plots and the offline toolbar.
+3. Preserve authoritative calculations, quarter timing, published versus modeled values, permissions, existing saved sessions, briefing, ISO mappings and workbook protection. Check examples against replay data. Keep shared issue selection, lasting cross-training, budget freezes, resolve and publish, and the Final Debrief available under their existing rules. Preserve all capabilities omitted from mockups. Keep deployment and invitation decisions separate.
+
+## Evidence expected
+
+Plan verification against the specification's A01–A08 checks. Use measured contrast, keyboard and screen reader checks, chart alternatives, zoom and reflow at the listed widths, theme continuity and blocked storage, deterministic before/after replay and role isolation. Cover both complexities and lengths, first and terminal quarters, approved legacy paths and offline mode. Record unverified states honestly. Sprint 018 recorded 39 passing Node tests and seven Chrome checks. Review the deferred terminal-freeze case. Present the proposed scope, risks and decisions for owner review before the approval gate.

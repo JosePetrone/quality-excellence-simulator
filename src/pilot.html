@@ -4,22 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QualityEdge pilot</title>
+  <script src="/pilot-theme.js"></script>
   <link rel="stylesheet" href="/pilot.css">
   <script type="module" src="/pilot-view.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="brand">
       <strong>QualityEdge</strong>
       <span>ISO 9001 &amp; Service Quality Simulation</span>
     </div>
+    <p id="session-title" class="session-identity" tabindex="-1"></p>
+    <label class="appearance">Appearance
+      <select id="appearance">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+    <progress id="quarter-progress" aria-label="Current quarter" hidden></progress>
     <p id="phase" class="phase" role="status"></p>
     <button id="sign-out" class="secondary" type="button" hidden>Sign out</button>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <section id="admission" class="panel admission" aria-labelledby="join-title">
       <h1 id="join-title">Join the pilot</h1>
-      <form id="sign-in">
+      <form id="sign-in" aria-describedby="status">
         <label for="credential">Access credential</label>
         <input id="credential" type="password" required spellcheck="false" autocomplete="off">
         <button type="submit">Join session</button>
@@ -28,7 +39,8 @@
     <p id="status" role="status"></p>
     <section id="session" hidden aria-labelledby="session-title">
       <nav class="session-nav" aria-label="Session navigation">
-        <div class="session-links">
+        <button type="button" id="menu-toggle" aria-controls="session-links" aria-expanded="false">Menu</button>
+        <div class="session-links" id="session-links">
           <a href="#team" hidden>Decision Center</a>
           <a href="#team-trends" hidden>Results</a>
           <a href="#team-block-history" hidden>Investment History</a>
@@ -38,10 +50,9 @@
         </div>
       </nav>
       <div class="session-workspace">
-        <p id="session-title" class="session-identity" tabindex="-1"></p>
         <section id="session-setup" class="panel" hidden aria-labelledby="setup-title">
           <h1 id="setup-title">Set up the session</h1>
-          <form id="setup-form">
+          <form id="setup-form" aria-describedby="status">
             <label for="setup-complexity">Complexity</label>
             <select id="setup-complexity" name="complexity">
               <option value="foundational">Foundational</option>
@@ -112,7 +123,7 @@
           <h1 id="team-title">Participant Decision Center</h1>
           <div class="decision-context">
             <section id="business-brief" class="panel" hidden aria-labelledby="brief-title">
-              <h3 id="brief-title">Quarter 1 business brief</h3>
+              <h2 id="brief-title">Quarter 1 business brief</h2>
               <p>You manage a service operation that completes 10,000 transactions per quarter. The figures below describe the business before the Quarter 1 disruption.</p>
               <dl class="brief-metrics">
                 <div><dt>On-time delivery</dt><dd>85%</dd></div>
@@ -122,7 +133,7 @@
               <p>The business is already missing delivery deadlines, and 400 transactions per quarter fail to meet requirements. The Quarter 1 service disruption reduces on-time deliveries by 400 and adds 100 nonconforming transactions before investment effects.</p>
               <p>Improve delivery, customer satisfaction, and service quality while protecting profitability and cash. You start with $100,000 in cash and $50,000 in Quarter 1 spending authority.</p>
               <section id="professional-brief" hidden aria-labelledby="professional-brief-title">
-                <h4 id="professional-brief-title">Prepare for later quarters</h4>
+                <h3 id="professional-brief-title">Prepare for later quarters</h3>
                 <p>Both teams may face normal operations, a demand surge, a quality problem, a staffing shortage or a budget freeze. You learn the shared issue when its quarter opens.</p>
                 <p>Cross-training starts next quarter and lasts through the session. Paid improvements bought earlier take effect on schedule, even during a freeze. During a freeze, use existing staff time to review risks or follow up on complaints, or focus on regular work.</p>
               </section>
@@ -131,64 +142,83 @@
               <h2 id="decision-performance-title"></h2>
               <dl id="decision-performance-values" class="overview-cards"></dl>
             </section>
+            <p id="empty-performance">No results have been published yet.</p>
             <div class="decision-aside">
               <section id="disruption" class="panel event-card" aria-labelledby="disruption-title" hidden>
                 <h2 id="disruption-title">Quarter 1 event · Service delay</h2>
                 <p>A service delay is affecting on-time delivery and increasing nonconforming transactions this quarter.</p>
               </section>
               <section id="quarter-issue" class="panel event-card" hidden></section>
-              <dl id="pilot-budget" class="grid metrics"></dl>
             </div>
           </div>
-          <form id="decision-form" class="panel" hidden novalidate>
-            <h2>Budget Allocation</h2>
-            <p id="guidance"></p>
-            <p id="training-timing" hidden></p>
-            <dl class="overview-cards allocation-totals">
-              <div><dt>Planned spend</dt><dd id="pilot-spend"></dd></div>
-              <div><dt>Spending allowance</dt><dd id="pilot-allowance-balance"></dd></div>
-            </dl>
-            <div id="pilot-inputs"></div>
-            <fieldset id="freeze-controls" class="targeted-controls" hidden>
-              <legend>Budget freeze response</legend>
-              <label for="freeze-action">Choose one action</label>
-              <select id="freeze-action" name="freezeAction" required disabled>
-                <option value="">Choose an action</option>
-                <option value="regular-work">Focus on regular work</option>
-                <option value="review-risks">Review risks · up to 10 fewer errors · 20 staff hours</option>
-                <option value="follow-up-complaints">Follow up on complaints · 1 satisfaction point · 20 staff hours</option>
-              </select>
-            </fieldset>
-            <fieldset id="targeted-training" class="targeted-controls" hidden>
-              <legend>Employee training focus</legend>
-              <label for="training-focus">Training focus</label>
-              <select id="training-focus">
-                <option value="">Choose a focus</option>
-                <option value="standard-work">Standard work and handoffs</option>
-                <option value="error-prevention">Error prevention</option>
-                <option value="tools-workflow">Tools and workflow</option>
-                <option value="cross-training">Cross-training and coverage</option>
-              </select>
-              <div id="training-direction-control" hidden>
-                <label for="training-direction">Coverage direction</label>
-                <select id="training-direction">
-                  <option value="">Choose a direction</option>
-                  <option value="a-to-b">Cell A covers Cell B</option>
-                  <option value="b-to-a">Cell B covers Cell A</option>
+          <form id="decision-form" hidden novalidate>
+            <div class="decision-editor panel">
+              <h2>Budget Allocation</h2>
+              <p id="guidance"></p>
+              <p id="training-timing" hidden></p>
+              <div id="pilot-inputs"></div>
+              <fieldset id="freeze-controls" class="targeted-controls" hidden>
+                <legend>Budget freeze response</legend>
+                <label for="freeze-action">Choose one action</label>
+                <select id="freeze-action" name="freezeAction" required disabled>
+                  <option value="">Choose an action</option>
+                  <option value="regular-work">Focus on regular work</option>
+                  <option value="review-risks">Review risks · up to 10 fewer errors · 20 staff hours</option>
+                  <option value="follow-up-complaints">Follow up on complaints · 1 satisfaction point · 20 staff hours</option>
                 </select>
-                <p id="training-coverage-preview" aria-live="polite"></p>
+              </fieldset>
+              <fieldset id="targeted-training" class="targeted-controls" hidden>
+                <legend>Employee training focus</legend>
+                <label for="training-focus">Training focus</label>
+                <select id="training-focus">
+                  <option value="">Choose a focus</option>
+                  <option value="standard-work">Standard work and handoffs</option>
+                  <option value="error-prevention">Error prevention</option>
+                  <option value="tools-workflow">Tools and workflow</option>
+                  <option value="cross-training">Cross-training and coverage</option>
+                </select>
+                <div id="training-direction-control" hidden>
+                  <label for="training-direction">Coverage direction</label>
+                  <select id="training-direction">
+                    <option value="">Choose a direction</option>
+                    <option value="a-to-b">Cell A covers Cell B</option>
+                    <option value="b-to-a">Cell B covers Cell A</option>
+                  </select>
+                  <p id="training-coverage-preview" aria-live="polite"></p>
+                </div>
+              </fieldset>
+              <fieldset id="staffing-controls" class="targeted-controls" hidden>
+                <legend>Staffing coverage</legend>
+                <label for="transfer-shifts">Shifts to move</label>
+                <input id="transfer-shifts" type="number" min="0" max="0" step="1" value="0" required>
+                <div id="staffing-preview" aria-live="polite"></div>
+              </fieldset>
+            </div>
+            <aside class="decision-summary" aria-label="Decision summary">
+              <div class="budget-summary panel">
+                <h2 id="budget-title">Budget</h2>
+                <dl id="pilot-budget" class="grid metrics"></dl>
+                <dl class="overview-cards allocation-totals">
+                  <div><dt>Planned spend</dt><dd id="pilot-spend"></dd></div>
+                  <div><dt>Spending allowance</dt><dd id="pilot-allowance-balance"></dd></div>
+                </dl>
+                <progress id="budget-meter" aria-label="Allocated spending authority"></progress>
               </div>
-            </fieldset>
-            <fieldset id="staffing-controls" class="targeted-controls" hidden>
-              <legend>Staffing coverage</legend>
-              <label for="transfer-shifts">Shifts to move</label>
-              <input id="transfer-shifts" type="number" min="0" max="0" step="1" value="0" required>
-              <div id="staffing-preview" aria-live="polite"></div>
-            </fieldset>
-            <p id="pilot-budget-warning" class="budget-warning" role="status" tabindex="-1"></p>
-            <button type="submit">Submit final decision</button>
+              <div class="panel">
+                <h2>Decision summary</h2>
+                <div id="draft-summary" role="status"></div>
+                <p id="pilot-budget-warning" class="budget-warning" role="status" tabindex="-1"></p>
+                <button type="submit" id="review-decision">Review decision</button>
+              </div>
+            </aside>
           </form>
-          <div id="accepted-decision" class="panel" hidden></div>
+          <section id="decision-review" class="panel" hidden aria-labelledby="review-title">
+            <h2 id="review-title" tabindex="-1">Review decision</h2>
+            <div id="review-content"></div>
+            <button type="button" id="edit-decision" class="secondary">Edit decision</button>
+            <button type="button" id="confirm-decision">Submit final decision</button>
+          </section>
+          <div id="accepted-decision" role="status" class="panel" hidden></div>
         </section>
         <section id="instructor-workbook" hidden tabindex="-1" aria-labelledby="workbook-title">
           <div class="workbook-heading">

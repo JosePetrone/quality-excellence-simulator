@@ -213,4 +213,22 @@ The browser check uses configured six- and three-quarter Professional sessions, 
 
 ### Sprint 018 local outcome
 
-With Node v24.22.3, the required Node commands exited 0 with 37 and 2 passes respectively, zero failures, skips or cancellations. All seven Chrome scripts exited 0 after the retained-coverage review correction. The Sprint 018 browser script checked both configured Professional lengths plus the offline replay at 1440 and 390 px, including a retained transfer with observed delivery of 83.00% and a modeled 81.00% without the transfer. A team that left matching coverage unused received no applied-effect claim. Syntax checks and `git diff --check` passed. Two demo builds produced byte-identical HTML. See the [Sprint 018 briefing](../planning/ARCHITECT_BRIEFING.md) for evidence and the separate live-rehearsal decision.
+With Node v24.22.3, the required Node commands exited 0 with 37 and 2 passes respectively, zero failures, skips or cancellations. All seven Chrome scripts exited 0 after the retained-coverage review correction. The Sprint 018 browser script checked both configured Professional lengths plus the offline replay at 1440 and 390 px, including a retained transfer with observed delivery of 83.00% and a modeled 81.00% without the transfer. A team that left matching coverage unused received no applied-effect claim. Syntax checks and `git diff --check` passed. Two demo builds produced byte-identical HTML. See the [Sprint 018 briefing](../planning/archive/sprint-018-architect-briefing.md) for evidence and the separate live-rehearsal decision.
+
+## Sprint 019 interface foundation
+
+Use Node with native TypeScript support, local loopback access, and `CHROME_PATH` and `CODEX_PLAYWRIGHT_CORE` pointing to Chrome and the Playwright Core module. Generate the new replay before running its parity test. Repeat generation and compare the hashes.
+
+```sh
+node scripts/generate-sprint-019-demo.mjs
+sha256sum docs/demo/qualityedge-sprint-019-offline.html
+node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-016.test.ts tests/sprint-018.test.ts tests/sprint-019.test.ts
+node --test --test-isolation=none tests/sprint-015-workbook.test.ts
+for n in 010 011 012 015 016 017 018 019; do node tests/sprint-$n-browser.mjs || exit 1; done
+for file in src/pilot-{theme,view}.js scripts/{serve-pilot,generate-sprint-019-demo}.mjs tests/sprint-{012,016,018,019}-browser.mjs tests/sprint-019.test.ts; do node --check "$file" || exit 1; done
+git diff --check
+```
+
+The local run passed 40 simulation, pilot and interface cases plus two workbook cases. All eight browser scripts exited 0 when run sequentially, using individual shell sessions after the combined shell received SIGTERM. Check exact scenario parity, terminal freeze with prior effects, and separate modeled omissions. In Cedar Q4, the prior margin went from 7% to 11%, a four-percentage-point change. Operating profit rose by $20,000. The process contribution is $5,000. A $10,000 process block leaves $120,000 in authority with $210,000 opening cash. One shift from B to A leaves one uncovered.
+
+The 019 Chrome script writes opening and decision captures for both palettes to the system temporary folder. See the [coverage register](../planning/UI-COVERAGE.md) for measured contrast, reflow, keyboard, appearance, recovery and disclosure checks. Screen reader, native zoom, human keyboard testing and live rehearsal are still open. The [Sprint 019 briefing](../planning/ARCHITECT_BRIEFING.md) records the independent review and outstanding compact menu advisory.
