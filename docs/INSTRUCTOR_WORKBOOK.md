@@ -85,3 +85,7 @@ Open **Instructor Workbook** from Session Control. Ask the question before showi
 In **Worked examples for debrief**, open a scenario and ask its question. **Reveal optional hint** works independently of **Reveal worked answer**. Stop sharing the screen before exposing answers. Worked examples and answers close when you leave for Session Control or Final Debrief. Loss of access clears the workbook. Synthetic examples in the offline file are inspectable and cannot protect a scored assessment.
 
 In Final Debrief, select the team and published quarter. Ask participants to find the same topic, read the edition and full clause title, and explain which evidence would test their interpretation. Financial examples illustrate discussion only. A KPI alone cannot establish conformity.
+
+## Returning to the dashboard
+
+Use **Return to Session Control** at the top of the workbook before sharing your screen. Focus returns to the dashboard. Worked answers close on exit, including when opening Final Debrief. An authorized instructor can retain a staffing hint. After final publication, finish the discussion by asking each team to name a workplace action, its owner and a measure of success.

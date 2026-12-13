@@ -46,19 +46,19 @@ async function navigate(team, id) {
   assert.ok(focused.correct && focused.expanded && focused.visible, id + " " + JSON.stringify(focused));
 }
 
-async function traverse(team, quarter) {
-  const pins = await team.evaluate(() => {
+async function traverse(team, quarter, historical = true) {
+  const pins = await team.evaluate(historical => {
     const links = [...document.querySelectorAll(".session-nav a:not([hidden])")];
     const targets = [...document.querySelectorAll(".session-workspace details, .purchase-toggle, [data-metric]")]
-      .filter(target => !target.closest("[hidden]"));
+      .filter(target => !target.closest("[hidden]") && (historical || !target.id.startsWith("chart-")));
     for (const target of targets) {
       if (!links.some(link => link.hash === "#" + target.id)) throw Error("Missing pin " + target.outerHTML.slice(0, 100));
     }
     return links.map(link => [link.hash.slice(1), link.textContent]);
-  });
+  }, historical);
   assert.equal(new Set(pins.map(([, label]) => label)).size, pins.length);
   assert.equal(pins.filter(([id]) => id.startsWith("metric-")).length, 7);
-  assert.equal(pins.filter(([id]) => id.startsWith("chart-")).length, 7);
+  assert.equal(pins.filter(([id]) => id.startsWith("chart-")).length, historical ? 7 : 0);
   for (const prefix of ["private-Q", "toggle-Q"]) {
     assert.equal(pins.filter(([id]) => id.startsWith(prefix)).length, quarter);
   }
@@ -157,7 +157,7 @@ async function live() {
       assert.equal(await team.locator("#results-quarter option").count(), quarter - 1);
       assert.equal(await team.locator('[href="#private-Q' + quarter + '"]').count(), 0);
       if (quarter === 3) {
-        await traverse(team, 2);
+        await traverse(team, 2, false);
         await navigate(team, "team");
         await navigate(team, "toggle-Q2");
         await team.locator('#purchase-Q2-process [data-effect-quarter="2"]').press("Enter");

@@ -616,9 +616,24 @@ function showTeamBlockHistory(rounds = []) {
 
 function showInstructor(state) {
   const submitted = state.teams.filter(({ decision }) => decision).length;
-  element("submission-count").textContent = state.phase === "complete"
-    ? `All ${sessionLength(state)} quarters published`
-    : `${submitted} of ${state.teams.length} teams submitted`;
+  const complete = state.phase === "complete";
+  const count = state.teams.length;
+  const length = sessionLength(state);
+  const status = complete ? "Session complete" : state.phase === "resolved" ? "Resolved · Instructor only" : "Open for decisions";
+  element("dashboard-phase").textContent = `Q${state.quarter} of ${length} · ${status}`;
+  element("team-count").textContent = count;
+  element("submission-count").textContent = `${complete ? count : submitted} of ${count}`;
+  element("pending-label").textContent = complete ? "Quarters published" : "Awaiting submission";
+  element("pending-count").textContent = complete ? length : count - submitted;
+  const latest = state.rounds.findLast(round => round.published);
+  element("dashboard-comparison").replaceChildren(latest
+    ? resultsTable(`Q${latest.quarter} · Latest published results`,
+      ["Team", "QES", "On-time delivery", "Customer satisfaction", "Operating profit"],
+      latest.teams.map(({ alias, result }) => [
+        alias, score(result.qes), percent(result.kpis.onTimePercent),
+        score(result.kpis.satisfaction), money(result.finances.operatingProfit),
+      ]))
+    : node("p", "The first comparison will appear after Quarter 1 is published."));
   element("teams").replaceChildren(...state.teams.map(({ id, alias, decision }) => {
     const panel = node("section", undefined, "panel");
     const rotate = node("button", "Replace team credential", "secondary");
@@ -628,8 +643,12 @@ function showInstructor(state) {
     const submission = state.phase === "complete" ? "Session complete" : decision ? "Submitted" : "Awaiting submission";
     panel.append(
       node("h3", alias), node("p", submission, decision || state.phase === "complete" ? "submission-state submitted" : "submission-state"),
-      instructorBlockHistory(state, id, alias, decision), rotate,
+      instructorBlockHistory(state, id, alias, decision),
     );
+    if (decision && isTargeted(state)) {
+      panel.append(node("p", `Staffing · ${shiftsLabel(decision.transferShifts)} requested`));
+    }
+    panel.append(rotate);
     return panel;
   }));
   element("resolve").disabled = state.phase !== "open" || !state.teams.every((team) => team.decision);
@@ -662,7 +681,18 @@ function showIssueControls(state) {
   const issue = nextIssue();
   element("next-issue-controls").hidden = !requiresIssue;
   element("shortage-cell-control").hidden = issue.kind !== "staffing-shortage";
-  element("publish").disabled = state.phase !== "resolved" || (requiresIssue && (!issue.kind || issue.cell === ""));
+  const publish = element("publish");
+  publish.disabled = state.phase !== "resolved" || (requiresIssue && (!issue.kind || issue.cell === ""));
+  const final = state.quarter === sessionLength(state);
+  element("control-guidance").textContent = state.phase === "complete"
+    ? "All results are published. Continue to Final Debrief."
+    : state.phase === "open"
+      ? element("resolve").disabled
+        ? "Wait for every team to submit before resolving. Publish becomes available after resolution."
+        : "Resolve to preview results privately. Teams see results only after publication."
+      : "Quarter resolved. Review the instructor-only results before publishing. " + (publish.disabled
+        ? issue.kind ? "Select the affected cell to publish." : "Choose the next issue to publish."
+        : final ? "Publishing ends the session and releases final standings." : `Publishing opens Q${state.quarter + 1}.`);
 }
 
 function updateTrainingControls(state) {
@@ -1167,9 +1197,8 @@ function trendChart(metric, rounds, selectedIndex) {
     node("p", `Baseline · ${metric.format(metric.baseline)}`, "trend-baseline"),
     canvas,
   );
-  const data = node("details");
+  const data = node("details", undefined, "local-chart-data");
   data.id = "chart-" + metric.key;
-  data.dataset.pinLabel = metric.label + " · chart data";
   data.append(node("summary", "Chart data"), resultsTable(metric.label, ["Period", "Value"],
     values.map((value, index) => [index ? "Q" + rounds[index - 1].quarter : "Baseline", metric.format(value)])));
   card.append(data);
@@ -1798,6 +1827,18 @@ function showDebrief(rounds) {
     id, alias, history: history.filter(({ quarter }) => published.has(quarter)),
   }));
   if (published.size) steps[3].append(...debriefLearningReview(publishedHistories));
+  steps[2].querySelector("h3").after(node("p", "Observed changes compare actual quarters. Modeled effects isolate a decision against an alternative in the same quarter.", "impact-note"));
+  const review = node("button", "Review detailed results", "secondary");
+  review.type = "button";
+  review.addEventListener("click", () => {
+    const details = element("private-results");
+    details.open = true;
+    details.querySelector("summary").focus();
+    details.scrollIntoView({ block: "start" });
+  });
+  steps[2].append(review);
+  steps[4].append(node("h4", "Take one change back to work"),
+    node("p", "What action will you take? Who will own it? Which measure will tell you it worked?"));
   content.append(...steps);
 }
 
@@ -2005,7 +2046,7 @@ function refreshPins(team) {
   if (team) {
     const targets = document.querySelectorAll(".session-workspace details, #selected-result [data-metric], .purchase-toggle");
     for (const target of targets) {
-      if (target.closest("[hidden]") || target.matches("#team-insights, #team-block-history")) continue;
+      if (target.closest("[hidden]") || target.matches("#team-insights, #team-block-history, .local-chart-data")) continue;
       let label = target.dataset.pinLabel || target.querySelector("summary").textContent;
       if (target.id === "investment-feedback") label = "Investment feedback";
       if (target.dataset.quarter) {
@@ -2186,7 +2227,9 @@ function signOut() {
   element("sign-out").hidden = true;
   element("admission").hidden = false;
   element("teams").replaceChildren();
-  element("submission-count").textContent = "";
+  for (const id of ["submission-count", "dashboard-phase", "team-count", "pending-count", "dashboard-comparison", "control-guidance", "instructor-issue"]) {
+    element(id).replaceChildren();
+  }
   element("pilot-budget").replaceChildren();
   element("decision-performance").hidden = true;
   element("decision-performance-title").textContent = "";
@@ -2341,7 +2384,10 @@ element("dismiss-credential").addEventListener("click", clearIssued);
 workbookLink.addEventListener("click", () => {
   if (snapshot?.role === "instructor" && snapshot.phase !== "setup") setWorkbookOpen(true);
 });
-workbookSection.querySelector('a[href="#instructor"]').addEventListener("click", () => setWorkbookOpen(false));
+element("workbook-return").addEventListener("click", () => {
+  sessionLinks.find(link => link.hash === "#instructor").click();
+  element("instructor").focus({ preventScroll: true });
+});
 for (const link of sessionLinks) {
   if (link !== workbookLink) link.addEventListener("click", () => setWorkbookOpen(false));
 }

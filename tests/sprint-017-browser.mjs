@@ -49,7 +49,7 @@ async function checkWorkbook(browser, rulesetVersion, label) {
     await hint.focus();
     await page.keyboard.press("Enter");
     assert.equal(await hint.locator("..").evaluate((details) => details.open), true);
-    await page.getByRole("link", { name: "Return to Session Control" }).click();
+    await page.getByRole("button", { name: "Return to Session Control" }).click();
     assert.equal(new URL(page.url()).hash, "#instructor");
     await link.click();
     assert.equal(await hint.locator("..").evaluate((details) => details.open), true);

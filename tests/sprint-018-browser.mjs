@@ -134,13 +134,13 @@ async function checkPilot(length) {
     const workbookRequest = instructor.waitForRequest(request => request.url().endsWith("/api/workbook"));
     await workbookLink.click();
     await workbookRequest;
-    await workbook.getByRole("link", { name: "Return to Session Control" }).click();
+    await workbook.getByRole("button", { name: "Return to Session Control" }).click();
     unblockWorkbook();
     await instructor.locator("#instructor").waitFor();
     assert.equal(await workbook.isVisible(), false);
     await workbookLink.click();
     await workbook.getByText(/What happens to each cell/).waitFor();
-    await workbook.getByRole("link", { name: "Return to Session Control" }).click();
+    await workbook.getByRole("button", { name: "Return to Session Control" }).click();
     assert.equal(await workbook.isVisible(), false);
     await call("a", "workbook", undefined, 403);
     await call("b", "workbook", undefined, 403);

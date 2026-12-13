@@ -47,7 +47,7 @@ V2 opens Q1 with `{"kind":"opening-disruption"}`. After resolving Q1–Q5, the i
 
 ## Final standings
 
-Following Q6 publication, each authenticated snapshot adds `finalStandings` with `outcome` and `teams`. The outcome is `single-winner`, `shared-winners`, or `no-winner`. Each team row contains only `alias`, `qes` (the two-decimal final mean), `eligible`, and `rank` (a number for eligible teams and `null` otherwise). Rank 1 identifies the winner or joint winners. The field is absent during decisions and while Q6 awaits publication. Existing role-specific result fields retain their previous visibility.
+Following publication of the final quarter (Q3 or Q6 according to locked settings, Q6 for legacy sessions), each authenticated snapshot adds `finalStandings` with `outcome` and `teams`. The outcome is `single-winner`, `shared-winners`, or `no-winner`. Each team row contains only `alias`, `qes` (the two-decimal final mean), `eligible`, and `rank` (a number for eligible teams and `null` otherwise). Rank 1 identifies the winner or joint winners. The field is absent during decisions and while the final quarter awaits publication. Existing role-specific result fields retain their previous visibility.
 
 Before separate-computer access, confirm an owner-controlled HTTPS endpoint restricts access to the three invited computers and preserves the external Host header for same-origin validation. Keep the Node service bound to loopback. Record the approved forwarding limits and how the operator will detect connectivity or forwarding errors. Monitoring can record service health and status counts. Exclude credentials, authorization headers, request bodies and team decisions from logs. See [rehearsal procedure](VALIDATION.md).
 

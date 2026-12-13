@@ -466,14 +466,8 @@ main:has(#session:not([hidden])) { width: 100%; margin: 0 auto; }
   background: var(--surface);
 }
 
-.workbook-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .35rem 1rem;
-}
-.workbook-heading a { color: var(--primary); font-weight: 650; }
+.workbook-heading { display: grid; justify-items: start; gap: .75rem; margin-bottom: 1rem; }
+#workbook-return::before { content: "←  " / ""; }
 .workbook-intro { max-width: 65ch; margin: 0 0 1rem; }
 .workbook-grid, .coverage-cards {
   display: grid;
@@ -1049,3 +1043,67 @@ progress::-moz-progress-bar { background: var(--cyan); }
 .topic-choices { display: flex; gap: .5rem; flex-wrap: wrap; }
 .topic-choices button { max-width: 100%; overflow-wrap: anywhere; }
 .learning-links > li:focus { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* Instructor facilitation */
+.dashboard-heading, #teams > .panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: space-between;
+}
+.dashboard-heading { margin-bottom: 1rem; }
+.dashboard-heading h1, #teams h3, #teams .submission-state, #comparison-title { margin: 0; }
+#dashboard-phase, #instructor-issue, .impact-note {
+  color: var(--emphasis);
+  background: var(--support);
+  padding: .6rem .9rem;
+  border-radius: .6rem;
+}
+.dashboard-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+.dashboard-counts > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  padding: .85rem 1.15rem;
+}
+.dashboard-counts dt, #standings-content td { font-weight: 650; }
+.dashboard-counts dd { margin: 0; color: var(--primary); font-size: 1.65rem; font-weight: 750; }
+#instructor-issue { color: var(--warning); background: var(--warning-bg); border-inline-start: .25rem solid currentColor; }
+#teams { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+#teams > .panel { min-width: 0; align-content: start; }
+#teams .instructor-block-history { flex: 0 0 100%; min-width: 0; }
+#teams p { margin: 0; }
+.round-control > div { min-width: 0; }
+.round-control > div:first-child { flex: 1 1 24rem; }
+#control-guidance { max-width: 65ch; }
+#debrief-content { counter-reset: step; }
+.debrief-step > h3::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero) / "";
+  color: var(--primary);
+  margin-inline-end: .7rem;
+}
+.debrief-step > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.debrief-step .debrief-decision { margin: 0; background: var(--soft); border-radius: .75rem; padding: 1rem; }
+.debrief-step:last-child { border-inline-start: .3rem solid var(--positive); }
+.debrief-step:last-child h4 { color: var(--positive); margin-bottom: .25rem; }
+#final-standings tbody tr:first-child { background: var(--soft); }
+
+/* Let wide tables scroll inside their labelled, focusable regions before words split. */
+@media screen {
+  :is(#teams, #dashboard-comparison, #final-standings) th { overflow-wrap: normal; }
+  #dashboard-comparison table { min-width: 38rem; }
+  #final-standings table { min-width: 26rem; }
+}
