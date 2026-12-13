@@ -3,15 +3,15 @@ export const workbook = {
   introduction: "Ask the neutral question first. In a scored rehearsal, record the unaided answer before offering a hint. Save exact allocations and worked comparisons for debrief.",
   timing: [
     ["Purchase quarter", "Each block costs $10,000 and uses spending authority and opening cash. Complaint management takes effect this quarter."],
-    ["Following quarter", "The other four investments take effect in this quarter only. A delayed investment bought in Q6 has no in-session benefit."],
+    ["Following quarter", "The other four investments start this quarter. Most last one quarter. In configured Professional sessions, cross-training lasts through the session. A delayed investment bought in the final quarter has no in-session benefit."],
   ],
-  timingNote: "Each quarter adds $50,000 in spending authority to unused authority carried forward. Purchases lower operating profit in the purchase quarter.",
+  timingNote: "Each ordinary quarter adds $50,000 in spending authority to the unused balance. A Professional budget freeze holds that balance and adds no new grant. Purchases lower operating profit in the purchase quarter.",
   coverage: {
     question: "What happens to each cell if you move one more shift?",
     hint: "Compare spare capacity and the cost of leaving a shift uncovered in each cell. Cell A loses 100 on-time transactions per uncovered shift. Cell B loses 200, before limits.",
     cells: ["Cell A", "Cell B"],
     direction: "Backup shift",
-    note: "Before moving staff, ask the team to check the sending cell’s spare capacity.",
+    note: "Before moving staff, ask the team to check the sending cell’s spare capacity. These tables use the legacy targeted rules. In configured Professional play, transfers cannot exceed spare capacity.",
     examples: [
       ["A to B", [[0, 0, 2, "81%"], [1, 0, 1, "83%"], [2, 1, 0, "84%"]]],
       ["B to A", [[0, 2, 0, "83%"], [1, 1, 0, "84%"], [2, 0, 1, "83%"]]],
@@ -30,7 +30,7 @@ export const workbook = {
     ["Tools and workflow", "100 fewer labor hours per block", "Where would better tools or workflow reduce the time required?"],
     ["Cross-training and coverage", "One eligible backup shift per block, up to two, in the chosen direction", "Which cell could cover the other, and what would you check before moving staff?"],
   ],
-  issues: "Choose a shared issue after resolving each of Q1–Q5 and keep it private until the next quarter opens. Normal operations adds no issue pressure. A service demand surge reduces on-time transactions by 300 and a quality problem adds 75 nonconforming transactions, before limits. A staffing shortage starts the selected cell two shifts short and the other one shift spare.",
+  issues: "Choose a shared issue after resolving each quarter before the final one and keep it private until the next quarter opens. Normal operations adds no issue pressure. A service demand surge reduces on-time transactions by 300 and a quality problem adds 75 nonconforming transactions, before limits. A staffing shortage starts the selected cell two shifts short and the other one shift spare. Configured Professional also supports a budget freeze with one staff-led response and no new purchases.",
   worked: [
     ["Targeted coverage and delivery", "A team bought two A-to-B blocks in Q2 Normal operations for $20,000. In Q3, the instructor selected a Cell B shortage and the team made no new purchases. Compare the eligible moves, then reverse the shortage and the prior training direction. Which transfer gives the best delivery in each case?", "A-to-B delivery peaks at 84% after two moves. B-to-A peaks at 84% after one move. In the first case, 84% is observed with both moves and 81% is modeled with the same shortage and no trained transfer. The $20,000 was spent in Q2."],
     ["Original ruleset · satisfaction and complaint management", "Compare a Q1 complaint-management purchase with opening satisfaction and with the same-quarter result if that purchase were omitted. Which comparison tells you what the investment contributed?", "Opening satisfaction is 70.00. The Q1 disruption yields 64.00 without purchases and 67.00 with one complaint block. The team observes a three-point decline and models a three-point contribution. Operating profit is $40,000 with the $10,000 purchase versus $50,000 without."],

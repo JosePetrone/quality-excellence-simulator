@@ -71,3 +71,9 @@ Strategy B has the highest single quarter, helped by the three process blocks bo
 Ask which strategy had the strongest quarter, which ranks first across the session, and what the teams would change about purchase timing.
 
 The original examples use the v1 engine and standings calculation. Reproduce them from the repository root with `node --test --test-isolation=none tests/sprint-015-workbook.test.ts`. Use the [targeted pilot validation](VALIDATION.md#targeted-training-and-shared-issues) for the coverage example.
+
+### New configured Professional sessions
+
+Cross-training purchases activate the following quarter and stay available. Record which cell can cover which, plus the purchase quarter. A direction can earn up to two backup shifts. Actual movement depends on spare shifts in the sending cell. The previous calibrated examples use the legacy targeted rules and can move a second shift at a cost to the donor cell.
+
+For a budget freeze, ask which earlier decisions helped even without new purchases. Compare using twenty staff hours to review risks or follow up on complaints with using those hours for regular work. The reported benefit and observed productivity help teams explain the trade-off. In a shortened session, read the chosen final quarter wherever the older six-quarter examples refer to Quarter 6.

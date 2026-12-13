@@ -188,4 +188,29 @@ Use the [facilitator runbook](FACILITATED_REHEARSAL.md#readiness-decision) to re
 
 ## Instructor Workbook and participant design
 
-Run the pilot API, original workbook and targeted staffing regressions. The workbook API test checks absent and invalid access, both team roles, instructor access, no-store responses and public asset separation. The Sprint 017 browser test checks both rulesets, phase availability, keyboard disclosures, navigation, revocation, stale responses and Final Debrief. Sprint 016 browser coverage checks the two-cell preview and published results in opposite directions, training provenance, official versus modeled results, seven insights and charts, and desktop and narrow layouts. The detailed commands and results are in the [Sprint 017 briefing](../planning/ARCHITECT_BRIEFING.md). These are local checks. Use the facilitated rehearsal to assess live readiness.
+Run the pilot API, original workbook and targeted staffing regressions. The workbook API test checks absent and invalid access, both team roles, instructor access, no-store responses and public asset separation. The Sprint 017 browser test checks both rulesets, phase availability, keyboard disclosures, navigation, revocation, stale responses and Final Debrief. Sprint 016 browser coverage checks the two-cell preview and published results in opposite directions, training provenance, official versus modeled results, seven insights and charts, and desktop and narrow layouts. The detailed commands and results are in the [Sprint 017 briefing](../planning/archive/sprint-017-architect-briefing.md). These are local checks. Use the facilitated rehearsal to assess live readiness.
+
+## Configured instructor setup and Professional scenarios
+
+Run the configured pilot cases alongside the original simulation and pilot regressions.
+
+```sh
+node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-016.test.ts tests/sprint-018.test.ts
+node --test --test-isolation=none tests/sprint-015-workbook.test.ts
+node tests/sprint-010-browser.mjs
+node tests/sprint-011-browser.mjs
+node tests/sprint-012-browser.mjs
+node tests/sprint-015-browser.mjs
+node tests/sprint-016-browser.mjs
+node tests/sprint-017-browser.mjs
+node tests/sprint-018-browser.mjs
+node scripts/generate-sprint-018-demo.mjs
+```
+
+The Sprint 018 fixtures check all four setup combinations, credential and phase boundaries, competing starts, reopen, legacy replay, impossible checkpoints, three-quarter standings, and terminal publication. Normal-quarter training comparisons distinguish Foundational and Professional. The persistent coverage fixture buys both directions in separate quarters and crosses an idle period before using them. A freeze with retained allowance and an earlier process purchase distinguishes preserved effects and allowance from the three zero-spend staff responses.
+
+The browser check uses configured six- and three-quarter Professional sessions, scoped contexts for both teams and the instructor, and the generated credential-free replay. It verifies exact published trend values, visible quarter labels, linked Learning Insights accents, alternating outcomes rows, workbook navigation and request cleanup, both freeze response paths, and Full view to Cedar in one selection. Set `QUALITYEDGE_SCREENSHOTS_DIR` to an existing destination to capture the 1440 and 390 px views. The offline generator derives its fixtures from the store and simulation. Repeated builds from identical inputs should produce byte-identical HTML.
+
+### Sprint 018 local outcome
+
+With Node v24.22.3, the required Node commands exited 0 with 37 and 2 passes respectively, zero failures, skips or cancellations. All seven Chrome scripts exited 0 after the retained-coverage review correction. The Sprint 018 browser script checked both configured Professional lengths plus the offline replay at 1440 and 390 px, including a retained transfer with observed delivery of 83.00% and a modeled 81.00% without the transfer. A team that left matching coverage unused received no applied-effect claim. Syntax checks and `git diff --check` passed. Two demo builds produced byte-identical HTML. See the [Sprint 018 briefing](../planning/ARCHITECT_BRIEFING.md) for evidence and the separate live-rehearsal decision.

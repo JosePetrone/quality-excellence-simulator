@@ -1,6 +1,10 @@
 export const RULESET_VERSION = "professional-pilot-v1";
 export const TARGETED_RULESET_VERSION = "professional-pilot-v2";
 
+export const PROFESSIONAL_RULESET_VERSION = "professional-pilot-v3";
+export const isTargetedRuleset = (version: string | undefined) =>
+  version === TARGETED_RULESET_VERSION || version === PROFESSIONAL_RULESET_VERSION;
+
 export const QUARTERS = 6;
 const QUARTERLY_ALLOWANCE = 50_000;
 export const BLOCK_COST = 10_000;
@@ -31,14 +35,18 @@ const targetedTraining = {
 } as const;
 type TrainingFocus = keyof typeof targetedTraining;
 type Direction = "a-to-b" | "b-to-a";
+type Coverage = Readonly<Record<Direction, number>>;
+export const freezeActions = ["regular-work", "review-risks", "follow-up-complaints"] as const;
+type FreezeAction = typeof freezeActions[number];
 type Cell = "a" | "b";
-type QuarterIssue = { readonly kind: "opening-disruption" | "normal" | "demand-surge" | "quality-problem" }
+type QuarterIssue = { readonly kind: "opening-disruption" | "normal" | "demand-surge" | "quality-problem" | "budget-freeze" }
   | { readonly kind: "staffing-shortage"; readonly cell: Cell };
 export const targetedDecisionFields = ["trainingFocus", "trainingDirection", "transferShifts"] as const;
 type TargetedDecision = Decision & {
   readonly trainingFocus: TrainingFocus | null;
   readonly trainingDirection: Direction | null;
   readonly transferShifts: number;
+  readonly freezeAction?: FreezeAction;
 };
 type PendingTraining = {
   readonly training: number;
@@ -51,7 +59,9 @@ export interface TeamState {
   readonly cash: number;
   readonly carriedAllowance: number;
   readonly pending: DelayedBlocks & PendingTraining;
-  readonly rulesetVersion?: typeof TARGETED_RULESET_VERSION;
+  readonly rulesetVersion?: typeof TARGETED_RULESET_VERSION | typeof PROFESSIONAL_RULESET_VERSION;
+  readonly quarterCount?: number;
+  readonly coverage?: Coverage;
 }
 
 type ExplanationId =
@@ -60,10 +70,16 @@ type ExplanationId =
   | `scheduled.${DelayedCategory}`
   | `applied.${DelayedCategory}`;
 
-export function initialTeamState(version: string = RULESET_VERSION): TeamState {
-  const targeted = version === TARGETED_RULESET_VERSION;
+export function initialTeamState(
+  version: string = RULESET_VERSION,
+  quarterCount?: number,
+): TeamState {
+  const targeted = isTargetedRuleset(version);
   return {
-    ...(targeted ? { rulesetVersion: TARGETED_RULESET_VERSION } : {}),
+    ...(targeted ? { rulesetVersion: version as TeamState["rulesetVersion"] } : {}),
+    ...(quarterCount !== undefined ? { quarterCount } : {}),
+    ...(version === PROFESSIONAL_RULESET_VERSION
+      ? { coverage: { "a-to-b": 0, "b-to-a": 0 } } : {}),
     nextQuarter: 1,
     cash: 100_000,
     carriedAllowance: 0,
@@ -84,20 +100,27 @@ function isDecision(value: unknown): value is Decision {
   });
 }
 
-export function isQuarterIssue(value: unknown, quarter: number): value is QuarterIssue {
+export function isQuarterIssue(
+  value: unknown,
+  quarter: number,
+  quarterCount = QUARTERS,
+  version?: string,
+): value is QuarterIssue {
   if (!value || typeof value !== "object" || !Object.hasOwn(value, "kind")) return false;
   const issue = value as QuarterIssue;
   const keyCount = Object.keys(value).length;
   if (quarter === 1) return keyCount === 1 && issue.kind === "opening-disruption";
-  if (quarter < 2 || quarter > QUARTERS) return false;
+  if (quarter < 2 || quarter > quarterCount) return false;
   if (issue.kind === "staffing-shortage") {
     return keyCount === 2 && Object.hasOwn(value, "cell") && (issue.cell === "a" || issue.cell === "b");
   }
+  if (issue.kind === "budget-freeze") return keyCount === 1 && version === PROFESSIONAL_RULESET_VERSION;
   return keyCount === 1 && ["normal", "demand-surge", "quality-problem"].includes(issue.kind);
 }
 
-function isTargetedDecision(decision: Decision): decision is TargetedDecision {
-  if (Object.keys(decision).length !== categories.length + targetedDecisionFields.length
+function isTargetedDecision(decision: Decision, freeze: boolean): decision is TargetedDecision {
+  if (Object.keys(decision).length !== categories.length + targetedDecisionFields.length + Number(freeze)
+    || (freeze && !Object.hasOwn(decision, "freezeAction"))
     || !targetedDecisionFields.every((key) => Object.hasOwn(decision, key))) return false;
   const { training, trainingFocus, trainingDirection, transferShifts } = decision as TargetedDecision;
   if (!Number.isInteger(transferShifts) || transferShifts < 0) return false;
@@ -109,15 +132,21 @@ function isTargetedDecision(decision: Decision): decision is TargetedDecision {
   return trainingDirection === null;
 }
 
-export function projectStaffing(issue: QuarterIssue, pending: PendingTraining, transferShifts: number) {
+export function projectStaffing(
+  issue: QuarterIssue,
+  pending: PendingTraining,
+  transferShifts: number,
+  coverage?: Coverage,
+) {
   if (issue.kind !== "staffing-shortage") return null;
   const affectedCell = issue.cell;
   const donorCell = affectedCell === "a" ? "b" : "a";
   const shortage = 2;
   const spareShifts = 1;
-  const trainedShifts = pending.trainingFocus === "cross-training"
-    && pending.trainingDirection === `${donorCell}-to-${affectedCell}` ? pending.training : 0;
-  const maxTransfer = Math.min(shortage, trainedShifts);
+  const direction = `${donorCell}-to-${affectedCell}`;
+  const trainedShifts = coverage?.[direction] ?? (pending.trainingFocus === "cross-training"
+    && pending.trainingDirection === direction ? pending.training : 0);
+  const maxTransfer = Math.min(shortage, trainedShifts, coverage ? spareShifts : shortage);
   const receivingShortfall = shortage - transferShifts;
   const donorShortfall = Math.max(0, transferShifts - spareShifts);
   const shortfalls = affectedCell === "a"
@@ -138,31 +167,44 @@ function displayHundredths(numerator: number, denominator = 1): number {
   return magnitude === 0 ? 0 : Math.sign(numerator) * magnitude / 100;
 }
 
-export function availableAllowance(state: TeamState) {
+export function availableAllowance(state: TeamState, issue?: unknown) {
+  if (state.rulesetVersion === PROFESSIONAL_RULESET_VERSION
+    && (issue as QuarterIssue | undefined)?.kind === "budget-freeze") return 0;
   return state.carriedAllowance + QUARTERLY_ALLOWANCE;
 }
 
 export function resolveQuarter(state: TeamState, decision: unknown, issue?: unknown) {
   const quarter = state.nextQuarter;
-  if (!Number.isInteger(quarter) || quarter < 1 || quarter > QUARTERS) {
+  const { rulesetVersion, quarterCount, coverage } = state;
+  const length = quarterCount ?? QUARTERS;
+  if (!Number.isInteger(quarter) || quarter < 1 || quarter > length) {
     return { ok: false, error: "quarter-unavailable" } as const;
   }
   if (!isDecision(decision)) return { ok: false, error: "invalid-blocks" } as const;
+  if (Object.hasOwn(decision, "freezeAction") && rulesetVersion !== PROFESSIONAL_RULESET_VERSION) {
+    return { ok: false, error: "invalid-freeze-action" } as const;
+  }
   let targeted: { decision: TargetedDecision; issue: QuarterIssue } | undefined;
-  if (state.rulesetVersion === TARGETED_RULESET_VERSION) {
-    if (!isTargetedDecision(decision)) return { ok: false, error: "invalid-training" } as const;
-    if (!isQuarterIssue(issue, quarter)) return { ok: false, error: "invalid-issue" } as const;
+  if (isTargetedRuleset(rulesetVersion)) {
+    if (!isQuarterIssue(issue, quarter, length, rulesetVersion)) return { ok: false, error: "invalid-issue" } as const;
+    const freeze = issue.kind === "budget-freeze";
+    if (!isTargetedDecision(decision, freeze)) return { ok: false, error: "invalid-training" } as const;
+    if (freeze && !freezeActions.some(choice => choice === decision.freezeAction)) {
+      return { ok: false, error: "invalid-freeze-action" } as const;
+    }
     targeted = { decision, issue };
   }
-  const staffing = targeted ? projectStaffing(targeted.issue, state.pending, targeted.decision.transferShifts) : null;
+  const staffing = targeted
+    ? projectStaffing(targeted.issue, state.pending, targeted.decision.transferShifts, coverage) : null;
+  const freezeChoice = targeted?.issue.kind === "budget-freeze" ? targeted.decision.freezeAction : undefined;
   if (targeted && targeted.decision.transferShifts > (staffing?.maxTransfer ?? 0)) {
     return { ok: false, error: "invalid-transfer" } as const;
   }
 
   const improvementSpend = BLOCK_COST * categories.reduce((sum, category) => sum + decision[category], 0);
-  const authority = availableAllowance(state);
+  const authority = availableAllowance(state, issue);
   if (improvementSpend > authority) return { ok: false, error: "over-allowance" } as const;
-  if (improvementSpend > state.cash) return { ok: false, error: "over-cash" } as const;
+  if (!freezeChoice && improvementSpend > state.cash) return { ok: false, error: "over-cash" } as const;
 
   let onTime = BASE_ON_TIME;
   let nonconforming = BASE_NONCONFORMING;
@@ -184,19 +226,31 @@ export function resolveQuarter(state: TeamState, decision: unknown, issue?: unkn
     onTime += due * effect.onTime;
     nonconforming += due * effect.nonconforming;
     laborHours += due * effect.laborHours;
-    if (due > 0) explanations.push(`applied.${category}`);
+    if (due > 0 && !(coverage && category === "training" && state.pending.trainingFocus === "cross-training")) {
+      explanations.push(`applied.${category}`);
+    }
     if (decision[category] > 0) explanations.push(`scheduled.${category}`);
   }
   if (decision.complaints > 0) explanations.push("immediate.complaints");
   onTime = clamp(onTime, TRANSACTIONS);
   nonconforming = clamp(nonconforming, TRANSACTIONS);
+  const errorsPrevented = freezeChoice === "review-risks" ? Math.min(10, nonconforming) : 0;
+  const hours = freezeChoice && freezeChoice !== "regular-work" ? 20 : 0;
+  nonconforming -= errorsPrevented;
+  laborHours += hours;
 
   const poorQualityCost = 100 * nonconforming;
   const operatingProfit = REVENUE - BASE_EXPENSE - poorQualityCost - improvementSpend;
   const closingCash = state.cash + operatingProfit;
-  const closingAllowance = authority - improvementSpend;
+  const closingAllowance = freezeChoice ? state.carriedAllowance : authority - improvementSpend;
+  const newDirection = targeted?.decision.trainingFocus === "cross-training" ? targeted.decision.trainingDirection : null;
+  const nextCoverage = coverage && newDirection
+    ? { ...coverage, [newDirection]: Math.min(2, coverage[newDirection] + decision.training) }
+    : coverage;
   const nextState: TeamState = {
-    ...(targeted ? { rulesetVersion: TARGETED_RULESET_VERSION } : {}),
+    ...(targeted ? { rulesetVersion } : {}),
+    ...(quarterCount !== undefined ? { quarterCount } : {}),
+    ...(nextCoverage ? { coverage: nextCoverage } : {}),
     nextQuarter: quarter + 1,
     cash: closingCash,
     carriedAllowance: closingAllowance,
@@ -213,10 +267,11 @@ export function resolveQuarter(state: TeamState, decision: unknown, issue?: unkn
   };
 
   const maximumScore = 10_000;
-  const satisfaction = clamp(
+  const baseSatisfaction = clamp(
     7_000 + (onTime - BASE_ON_TIME) - 2 * (nonconforming - BASE_NONCONFORMING) + 300 * decision.complaints,
     maximumScore,
   );
+  const satisfaction = clamp(baseSatisfaction + (freezeChoice === "follow-up-complaints" ? 100 : 0), maximumScore);
   // Percentages in hundredths use a scale of 100 × 100.
   const margin = operatingProfit * 10_000 / REVENUE;
   const onTimeDelivery = onTime * 10_000 / TRANSACTIONS;
@@ -238,7 +293,12 @@ export function resolveQuarter(state: TeamState, decision: unknown, issue?: unkn
     ok: true,
     nextState,
     result: {
-      rulesetVersion: targeted ? TARGETED_RULESET_VERSION : RULESET_VERSION,
+      rulesetVersion: rulesetVersion ?? RULESET_VERSION,
+      ...(quarterCount !== undefined ? { quarterCount } : {}),
+      ...(coverage ? { coverage } : {}),
+      ...(freezeChoice ? { freezeAction: {
+        choice: freezeChoice, hours, errorsPrevented, satisfactionGain: (satisfaction - baseSatisfaction) / 100,
+      } } : {}),
       quarter,
       ...(targeted ? { issue: targeted.issue, staffing } : {}),
       operations: { transactions: TRANSACTIONS, onTime, nonconforming, laborHours },

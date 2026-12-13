@@ -2,7 +2,7 @@
 
 > A living estimate. The Architect revises the road as pilot evidence changes. The Builder marks the matching row done at close.
 
-**About:** 17 sprints on the road
+**About:** 18 sprints on the road
 
 **Last estimated:** 2026-12-12
 
@@ -25,6 +25,7 @@
 | 015 | Results explainer and instructor workbook | done | Help teams interpret published changes and help instructors coach and debrief investment trade-offs. |
 | 016 | Targeted training and quarterly issues | done | Let teams prepare for and respond to staffing gaps and help instructors lead a shared quarter scenario. |
 | 017 | In-app Instructor Workbook and participant design | done | Put coaching beside Session Control and clarify staffing, learning and trends. |
+| 018 | Instructor setup and Professional scenarios | done | Let instructors choose length and complexity, teach lasting preparedness and spending trade-offs, and carry the approved demo refinements into the pilot. |
 
 ## Notes
 

@@ -13,7 +13,7 @@ const routes = new Map([
   ["/participant.ts", ["participant.ts", "text/javascript"]],
   ["/simulation.ts", ["simulation.ts", "text/javascript"]],
 ]);
-const commands = new Set(["/api/submit", "/api/resolve", "/api/publish", "/api/rotate-team"]);
+const commands = new Set(["/api/start", "/api/submit", "/api/resolve", "/api/publish", "/api/rotate-team"]);
 const maximumBody = 4096;
 const headers = {
   "Cache-Control": "no-store",
@@ -124,8 +124,8 @@ export async function startPilot(path, port = 4175) {
 
 async function main(args) {
   const [action, path, ...aliases] = args;
-  if (["init", "init-targeted"].includes(action) && aliases.length === 2) {
-    const credentials = provisionPilot(path, aliases, action === "init-targeted" ? TARGETED_RULESET_VERSION : undefined);
+  if (["init", "init-targeted", "init-configurable"].includes(action) && aliases.length === 2) {
+    const credentials = provisionPilot(path, aliases, action === "init-targeted" ? TARGETED_RULESET_VERSION : action === "init-configurable" ? "configurable" : undefined);
     console.log(`Instructor: ${credentials.instructor}\nTeam A: ${credentials.a}\nTeam B: ${credentials.b}`);
   } else if (action === "rotate-instructor" && path && !aliases.length) {
     console.log(`Instructor: ${rotateInstructor(path)}`);
@@ -133,7 +133,7 @@ async function main(args) {
     const server = await startPilot(path, Number(process.env.PORT ?? 4175));
     console.log(`QualityEdge pilot is running at http://127.0.0.1:${server.address().port}/`);
   } else {
-    console.error("Usage: node scripts/serve-pilot.mjs init|init-targeted <absolute-db> <alias-a> <alias-b> | rotate-instructor <absolute-db> | serve <absolute-db>");
+    console.error("Usage: node scripts/serve-pilot.mjs init|init-targeted|init-configurable <absolute-db> <alias-a> <alias-b> | rotate-instructor <absolute-db> | serve <absolute-db>");
     process.exitCode = 1;
   }
 }

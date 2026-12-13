@@ -5,8 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import {
-  availableAllowance, initialTeamState, isQuarterIssue, projectStaffing, QUARTERS, resolveQuarter,
-  RULESET_VERSION, targetedDecisionFields, TARGETED_RULESET_VERSION,
+  availableAllowance, initialTeamState, isQuarterIssue, isTargetedRuleset, projectStaffing, QUARTERS, resolveQuarter,
+  PROFESSIONAL_RULESET_VERSION, RULESET_VERSION, targetedDecisionFields, TARGETED_RULESET_VERSION,
 } from "./simulation.ts";
 import { finalStandings } from "./pilot-standings.mjs";
 
@@ -99,7 +99,8 @@ function normalizeAliases(aliases) {
 }
 
 export function provisionPilot(path, aliases, rulesetVersion = RULESET_VERSION) {
-  if (rulesetVersion !== RULESET_VERSION && rulesetVersion !== TARGETED_RULESET_VERSION) {
+  const configurable = rulesetVersion === "configurable";
+  if (!configurable && rulesetVersion !== RULESET_VERSION && rulesetVersion !== TARGETED_RULESET_VERSION) {
     throw new Error("Unsupported pilot ruleset.");
   }
   const targeted = rulesetVersion === TARGETED_RULESET_VERSION;
@@ -116,10 +117,12 @@ export function provisionPilot(path, aliases, rulesetVersion = RULESET_VERSION) 
         ) STRICT;
       `);
       const state = {
-        version: 1, rulesetVersion, quarter: 1, phase: "open",
+        ...(configurable
+          ? { version: 2, settings: null, rulesetVersion: null, quarter: 0, phase: "setup" }
+          : { version: 1, rulesetVersion, quarter: 1, phase: "open" }),
         ...(targeted ? { issue: { kind: "opening-disruption" } } : {}),
         teams: ["a", "b"].map((id, index) => ({
-          id, alias: teamAliases[index], decision: null, state: initialTeamState(rulesetVersion),
+          id, alias: teamAliases[index], decision: null, state: configurable ? null : initialTeamState(rulesetVersion),
         })),
         rounds: [],
       };
@@ -131,11 +134,32 @@ export function provisionPilot(path, aliases, rulesetVersion = RULESET_VERSION) 
   }
 }
 
-function checkpointMatches(session, team, slot, keys) {
-  let state = initialTeamState(session.rulesetVersion);
+function validSettings(settings) {
+  return exactKeys(settings, ["complexity", "quarterCount"])
+    && ["foundational", "professional"].includes(settings.complexity)
+    && [3, 6].includes(settings.quarterCount);
+}
+
+function configuredRuleset(settings) {
+  return settings.complexity === "professional" ? PROFESSIONAL_RULESET_VERSION : RULESET_VERSION;
+}
+
+function acceptedKeys(session, issue) {
+  if (!isTargetedRuleset(session.rulesetVersion)) return decisionKeys;
+  return issue?.kind === "budget-freeze" ? [...targetedKeys, "freezeAction"] : targetedKeys;
+}
+
+function validTeams(teams) {
+  return Array.isArray(teams) && teams.length === 2
+    && teams.every((team, index) => exactKeys(team, ["id", "alias", "decision", "state"])
+      && team.id === ["a", "b"][index] && typeof team.alias === "string");
+}
+
+function checkpointMatches(session, team, slot) {
+  let state = initialTeamState(session.rulesetVersion, session.settings?.quarterCount);
   for (const round of session.rounds) {
     const { decision, result } = round.teams[slot];
-    if (!exactKeys(decision, keys)) return false;
+    if (!exactKeys(decision, acceptedKeys(session, round.issue))) return false;
     const outcome = resolveQuarter(state, decision, round.issue);
     if (!outcome.ok || !isDeepStrictEqual(outcome.result, result)) return false;
     state = outcome.nextState;
@@ -145,34 +169,48 @@ function checkpointMatches(session, team, slot, keys) {
     return isDeepStrictEqual(team.decision, session.rounds.at(-1).teams[slot].decision);
   }
   if (session.phase === "complete") return team.decision === null;
-  return team.decision === null || (exactKeys(team.decision, keys) && resolveQuarter(state, team.decision, session.issue).ok);
+  return team.decision === null || (exactKeys(team.decision, acceptedKeys(session, session.issue)) && resolveQuarter(state, team.decision, session.issue).ok);
 }
 
 function load(db) {
   const stored = db.prepare("SELECT state FROM pilot_session WHERE id = 1").get();
   const session = JSON.parse(stored?.state ?? "null");
-  const targeted = session?.rulesetVersion === TARGETED_RULESET_VERSION;
+  const error = () => new Error("Unreadable or unsupported pilot state.");
+  if (!session || ![1, 2].includes(session.version) || !validTeams(session.teams)
+    || !Array.isArray(session.rounds)) throw error();
+  const configured = session.version === 2;
+  if (configured && session.phase === "setup") {
+    if (!exactKeys(session, ["version", "settings", "rulesetVersion", "quarter", "phase", "teams", "rounds"])
+      || session.settings !== null || session.rulesetVersion !== null || session.quarter !== 0
+      || session.rounds.length || session.teams.some(team => team.decision !== null || team.state !== null)) {
+      throw error();
+    }
+    return session;
+  }
+  if (configured ? !validSettings(session.settings) || session.rulesetVersion !== configuredRuleset(session.settings)
+    : Object.hasOwn(session, "settings") || ![RULESET_VERSION, TARGETED_RULESET_VERSION].includes(session.rulesetVersion)) {
+    throw error();
+  }
+  const targeted = isTargetedRuleset(session.rulesetVersion);
+  const length = session.settings?.quarterCount ?? QUARTERS;
+  const validIssue = (issue, quarter) => isQuarterIssue(issue, quarter, length, session.rulesetVersion);
   const roundKeys = targeted ? ["quarter", "published", "teams", "issue"] : ["quarter", "published", "teams"];
-  if (!session || session.version !== 1 || (!targeted && session.rulesetVersion !== RULESET_VERSION)
-    || !Number.isInteger(session.quarter) || session.quarter < 1 || session.quarter > QUARTERS
+  if (!Number.isInteger(session.quarter) || session.quarter < 1 || session.quarter > length
     || !["open", "resolved", "complete"].includes(session.phase)
-    || (session.phase === "complete" && session.quarter !== QUARTERS)
-    || !Array.isArray(session.teams) || session.teams.length !== 2
-    || session.teams.some((team, index) => !exactKeys(team, ["id", "alias", "decision", "state"])
-      || team.id !== ["a", "b"][index] || typeof team.alias !== "string")
-    || !Array.isArray(session.rounds)
+    || (session.phase === "complete" && session.quarter !== length)
     || session.rounds.length !== session.quarter - Number(session.phase === "open")
-    || (targeted && (!isQuarterIssue(session.issue, session.quarter)
+    || (targeted && (!validIssue(session.issue, session.quarter)
       || (session.phase !== "open" && !isDeepStrictEqual(session.issue, session.rounds.at(-1)?.issue))))
+    || (configured && !targeted && Object.hasOwn(session, "issue"))
     || session.rounds.some((round, index) => !exactKeys(round, roundKeys)
       || round.quarter !== index + 1
-      || (targeted && !isQuarterIssue(round.issue, round.quarter))
+      || (targeted && !validIssue(round.issue, round.quarter))
       || round.published !== (session.phase !== "resolved" || index < session.rounds.length - 1)
       || !Array.isArray(round.teams) || round.teams.length !== 2
       || round.teams.some((team, slot) => !exactKeys(team, ["id", "alias", "decision", "result"])
         || team.id !== session.teams[slot].id || team.alias !== session.teams[slot].alias))
-    || session.teams.some((team, slot) => !checkpointMatches(session, team, slot, targeted ? targetedKeys : decisionKeys))) {
-    throw new Error("Unreadable or unsupported pilot state.");
+    || session.teams.some((team, slot) => !checkpointMatches(session, team, slot))) {
+    throw error();
   }
   return session;
 }
@@ -191,8 +229,16 @@ export function rotateInstructor(path) {
 
 function snapshot(session, role) {
   const { phase, quarter, teams, rounds } = session;
-  const targeted = session.rulesetVersion === TARGETED_RULESET_VERSION;
-  const context = targeted ? { rulesetVersion: session.rulesetVersion, issue: session.issue } : {};
+  const targeted = isTargetedRuleset(session.rulesetVersion);
+  if (phase === "setup") {
+    return role === "instructor" ? { role, phase } : {
+      role: "team", phase, alias: teams.find(({ id }) => id === role).alias,
+    };
+  }
+  const context = {
+    ...(targeted ? { rulesetVersion: session.rulesetVersion, issue: session.issue } : {}),
+    ...(session.settings ?? {}),
+  };
   const completed = phase === "complete" ? { finalStandings: finalStandings(rounds) } : {};
   if (role === "instructor") {
     return {
@@ -207,7 +253,7 @@ function snapshot(session, role) {
   const published = rounds.filter(round => round.published);
   let budget = null;
   if (phase === "open") {
-    budget = { cash: team.state.cash, authority: availableAllowance(team.state) };
+    budget = { cash: team.state.cash, authority: availableAllowance(team.state, session.issue) };
   } else if (phase === "resolved") {
     const { openingCash, availableAllowance: authority } = rounds.at(-1)
       .teams.find(({ id }) => id === role).result.finances;
@@ -216,7 +262,8 @@ function snapshot(session, role) {
   return {
     role: "team", alias: team.alias, quarter, phase,
     ...context,
-    ...(targeted ? { staffing: phase === "open" ? projectStaffing(session.issue, team.state.pending, 0) : null } : {}),
+    ...(phase === "open" && team.state.coverage ? { coverage: team.state.coverage } : {}),
+    ...(targeted ? { staffing: phase === "open" ? projectStaffing(session.issue, team.state.pending, 0, team.state.coverage) : null } : {}),
     budget,
     decision: team.decision,
     rounds: published.map(round => {
@@ -238,7 +285,7 @@ function exactKeys(value, keys) {
 
 function submit(session, role, decision) {
   const team = session.teams.find(({ id }) => id === role);
-  const keys = session.rulesetVersion === TARGETED_RULESET_VERSION ? targetedKeys : decisionKeys;
+  const keys = acceptedKeys(session, session.issue);
   if (!exactKeys(decision, keys)) throw new PilotError(400, "invalid-blocks");
   if (team.decision) {
     if (keys.every(key => decision[key] === team.decision[key])) return false;
@@ -261,7 +308,7 @@ function resolve(session) {
   });
   session.rounds.push({
     quarter: session.quarter, published: false, teams,
-    ...(session.rulesetVersion === TARGETED_RULESET_VERSION ? { issue: session.issue } : {}),
+    ...(isTargetedRuleset(session.rulesetVersion) ? { issue: session.issue } : {}),
   });
   session.phase = "resolved";
 }
@@ -269,12 +316,12 @@ function resolve(session) {
 function publish(session, nextIssue) {
   session.rounds.at(-1).published = true;
   session.teams.forEach(team => { team.decision = null; });
-  if (session.quarter === QUARTERS) {
+  if (session.quarter === (session.settings?.quarterCount ?? QUARTERS)) {
     session.phase = "complete";
   } else {
     session.quarter += 1;
     session.phase = "open";
-    if (session.rulesetVersion === TARGETED_RULESET_VERSION) session.issue = nextIssue;
+    if (isTargetedRuleset(session.rulesetVersion)) session.issue = nextIssue;
   }
 }
 
@@ -307,27 +354,21 @@ export function openPilot(path) {
           }
           return { credential: issue(db, payload.teamId) };
         }
-        if (!Number.isInteger(payload?.quarter)) throw new PilotError(400, "invalid-command");
-        const needsIssue = action === "publish" && session.rulesetVersion === TARGETED_RULESET_VERSION
-          && payload.quarter < QUARTERS;
-        const keys = action === "submit" ? ["quarter", "decision"] : needsIssue ? ["quarter", "nextIssue"] : ["quarter"];
-        if (!exactKeys(payload, keys)) {
-          throw new PilotError(400, "invalid-command");
-        }
-        if (session.quarter !== payload.quarter || session.phase !== (action === "publish" ? "resolved" : "open")) {
-          throw new PilotError(409, "quarter-unavailable");
-        }
-        if (action === "submit") {
-          if (!submit(session, role, payload.decision)) return snapshot(session, role);
-        } else if (action === "resolve") {
-          resolve(session);
-        } else if (action === "publish") {
-          if (needsIssue && !isQuarterIssue(payload.nextIssue, session.quarter + 1)) {
-            throw new PilotError(400, "invalid-issue");
+        if (action === "start") {
+          if (session.phase !== "setup") throw new PilotError(409, "setup-unavailable");
+          if (!validSettings(payload)) throw new PilotError(400, "invalid-settings");
+          session.settings = { complexity: payload.complexity, quarterCount: payload.quarterCount };
+          session.rulesetVersion = configuredRuleset(session.settings);
+          session.phase = "open";
+          session.quarter = 1;
+          if (isTargetedRuleset(session.rulesetVersion)) session.issue = { kind: "opening-disruption" };
+          for (const team of session.teams) {
+            team.state = initialTeamState(session.rulesetVersion, session.settings.quarterCount);
           }
-          publish(session, payload.nextIssue);
+        } else if (session.phase === "setup") {
+          throw new PilotError(409, "quarter-unavailable");
         } else {
-          throw new PilotError(400, "invalid-command");
+          if (!commandQuarter(session, role, action, payload)) return snapshot(session, role);
         }
         db.prepare("UPDATE pilot_session SET state = ? WHERE id = 1").run(JSON.stringify(session));
         return snapshot(session, role);
@@ -337,4 +378,31 @@ export function openPilot(path) {
       db.close();
     },
   };
+}
+
+function commandQuarter(session, role, action, payload) {
+  if (!Number.isInteger(payload?.quarter)) throw new PilotError(400, "invalid-command");
+  const length = session.settings?.quarterCount ?? QUARTERS;
+  const needsIssue = action === "publish" && isTargetedRuleset(session.rulesetVersion)
+    && payload.quarter < length;
+  const keys = action === "submit" ? ["quarter", "decision"] : needsIssue ? ["quarter", "nextIssue"] : ["quarter"];
+  if (!exactKeys(payload, keys)) {
+    throw new PilotError(400, "invalid-command");
+  }
+  if (session.quarter !== payload.quarter || session.phase !== (action === "publish" ? "resolved" : "open")) {
+    throw new PilotError(409, "quarter-unavailable");
+  }
+  if (action === "submit") {
+    return submit(session, role, payload.decision);
+  } else if (action === "resolve") {
+    resolve(session);
+  } else if (action === "publish") {
+    if (needsIssue && !isQuarterIssue(payload.nextIssue, session.quarter + 1, length, session.rulesetVersion)) {
+      throw new PilotError(400, "invalid-issue");
+    }
+    publish(session, payload.nextIssue);
+  } else {
+    throw new PilotError(400, "invalid-command");
+  }
+  return true;
 }

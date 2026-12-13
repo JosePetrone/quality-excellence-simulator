@@ -39,6 +39,32 @@
       </nav>
       <div class="session-workspace">
         <p id="session-title" class="session-identity" tabindex="-1"></p>
+        <section id="session-setup" class="panel" hidden aria-labelledby="setup-title">
+          <h1 id="setup-title">Set up the session</h1>
+          <form id="setup-form">
+            <label for="setup-complexity">Complexity</label>
+            <select id="setup-complexity" name="complexity">
+              <option value="foundational">Foundational</option>
+              <option value="professional" selected>Professional</option>
+            </select>
+            <label for="setup-quarter-count">Number of quarters</label>
+            <select id="setup-quarter-count" name="quarterCount">
+              <option value="3">3 quarters</option>
+              <option value="6" selected>6 quarters</option>
+            </select>
+            <p>Settings lock when you open Quarter 1.</p>
+            <section class="setup-brief" aria-labelledby="setup-brief-title">
+              <h2 id="setup-brief-title">Before Professional play</h2>
+              <p>Brief both teams on normal operations, demand surges, quality problems, staffing shortages and one-quarter freezes on new improvement purchases. Reveal the selected issue when its quarter opens.</p>
+              <p>Explain that cross-training starts next quarter and lasts through the session. Invite teams to consider both backup coverage and the timing of paid improvements before they choose.</p>
+            </section>
+            <button type="submit">Open Quarter 1</button>
+          </form>
+        </section>
+        <section id="team-waiting" class="panel" hidden aria-labelledby="waiting-title">
+          <h1 id="waiting-title">Waiting for the instructor</h1>
+          <p>The instructor is preparing your session. This page updates when Quarter 1 opens.</p>
+        </section>
         <section id="instructor" hidden aria-labelledby="control-title" tabindex="-1">
           <h1 id="control-title" class="screen-title">Instructor Session Control</h1>
           <section class="panel round-control" aria-labelledby="overview-title">
@@ -55,6 +81,7 @@
                   <option value="demand-surge">Service demand surge</option>
                   <option value="quality-problem">Quality problem</option>
                   <option value="staffing-shortage">Staffing shortage</option>
+                  <option id="budget-freeze-option" value="budget-freeze" hidden disabled>Budget freeze</option>
                 </select>
                 <div id="shortage-cell-control" hidden>
                   <label for="shortage-cell">Affected cell</label>
@@ -94,6 +121,11 @@
               </dl>
               <p>The business is already missing delivery deadlines, and 400 transactions per quarter fail to meet requirements. The Quarter 1 service disruption reduces on-time deliveries by 400 and adds 100 nonconforming transactions before investment effects.</p>
               <p>Improve delivery, customer satisfaction, and service quality while protecting profitability and cash. You start with $100,000 in cash and $50,000 in Quarter 1 spending authority.</p>
+              <section id="professional-brief" hidden aria-labelledby="professional-brief-title">
+                <h4 id="professional-brief-title">Prepare for later quarters</h4>
+                <p>Both teams may face normal operations, a demand surge, a quality problem, a staffing shortage or a budget freeze. You learn the shared issue when its quarter opens.</p>
+                <p>Cross-training starts next quarter and lasts through the session. Paid improvements bought earlier take effect on schedule, even during a freeze. During a freeze, use existing staff time to review risks or follow up on complaints, or focus on regular work.</p>
+              </section>
             </section>
             <section id="decision-performance" class="panel" aria-labelledby="decision-performance-title" hidden>
               <h2 id="decision-performance-title"></h2>
@@ -117,6 +149,16 @@
               <div><dt>Spending allowance</dt><dd id="pilot-allowance-balance"></dd></div>
             </dl>
             <div id="pilot-inputs"></div>
+            <fieldset id="freeze-controls" class="targeted-controls" hidden>
+              <legend>Budget freeze response</legend>
+              <label for="freeze-action">Choose one action</label>
+              <select id="freeze-action" name="freezeAction" required disabled>
+                <option value="">Choose an action</option>
+                <option value="regular-work">Focus on regular work</option>
+                <option value="review-risks">Review risks · up to 10 fewer errors · 20 staff hours</option>
+                <option value="follow-up-complaints">Follow up on complaints · 1 satisfaction point · 20 staff hours</option>
+              </select>
+            </fieldset>
             <fieldset id="targeted-training" class="targeted-controls" hidden>
               <legend>Employee training focus</legend>
               <label for="training-focus">Training focus</label>

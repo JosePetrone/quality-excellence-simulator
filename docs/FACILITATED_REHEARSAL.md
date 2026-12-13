@@ -197,3 +197,11 @@ Use role names or aliases. Record observations without credentials, private deci
 The follow-up session included the verified Q1 tiles, collapsible results and team and instructor histories. During the run the operator reported easier navigation with collapsible sections and saw the related clauses for each investment. The operator found the remaining single-investment reflection confusing alongside the complete list. The reflection was revised for a later reload without interrupting that session.
 
 The owner later reported completing the session and that the Sprint 013 checklist behaved as expected. That confirmation closes the Sprint 013 interface review. The report did not supply detailed timing, per-role refresh and isolation findings, a credential replacement result, or separately timed trade-off explanations. The owner and instructor still assess those readiness criteria before invitations.
+
+### Configured Professional opening and three-quarter pacing
+
+Provision a new configured session, then select the complexity and quarter count in instructor setup. Introduce the business and the possible shared issues before opening Quarter 1. Cover normal operations, a demand surge, a quality problem, a staffing shortage and a freeze on new improvement purchases. Reveal the selected later issue as that quarter opens.
+
+Explain that cross-training becomes available the following quarter, stays available, and can build up in both directions over time. A move also needs spare staff in the sending cell. Invite each team to consider whether to spend before a possible freeze. Explain that already purchased improvements still take effect on schedule, and the freeze lets each team choose one staff-led response. When it lifts, saved allowance returns along with the normal new allocation.
+
+For a three-quarter practice run, allow about 10 minutes for the introduction, 15 minutes per quarter including publication and review, and 20 minutes for the debrief. After Quarter 2, ask both teams to identify one delayed result and name its source quarter. After Quarter 3, compare one trade-off and discuss why a final delayed purchase still costs money even though its benefit falls after the session. Treat this pacing as a rehearsal starting point. Use the existing six-quarter live readiness criteria for the invitation decision.

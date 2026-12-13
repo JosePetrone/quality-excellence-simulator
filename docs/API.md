@@ -50,3 +50,12 @@ V2 opens Q1 with `{"kind":"opening-disruption"}`. After resolving Q1–Q5, the i
 Following Q6 publication, each authenticated snapshot adds `finalStandings` with `outcome` and `teams`. The outcome is `single-winner`, `shared-winners`, or `no-winner`. Each team row contains only `alias`, `qes` (the two-decimal final mean), `eligible`, and `rank` (a number for eligible teams and `null` otherwise). Rank 1 identifies the winner or joint winners. The field is absent during decisions and while Q6 awaits publication. Existing role-specific result fields retain their previous visibility.
 
 Before separate-computer access, confirm an owner-controlled HTTPS endpoint restricts access to the three invited computers and preserves the external Host header for same-origin validation. Keep the Node service bound to loopback. Record the approved forwarding limits and how the operator will detect connectivity or forwarding errors. Monitoring can record service health and status counts. Exclude credentials, authorization headers, request bodies and team decisions from logs. See [rehearsal procedure](VALIDATION.md).
+
+## Configured sessions
+
+Provision a new pilot with `node scripts/serve-pilot.mjs init-configurable <absolute-db> <alias-a> <alias-b>` and serve that database through the existing local command. Existing `init` and `init-targeted` commands still open Quarter 1 immediately.
+
+- Before start, instructor snapshots contain the role and `phase: "setup"`. A team sees only its role, own alias and setup phase.
+- `POST /api/start` accepts exactly `{"complexity":"professional","quarterCount":6}` or another combination of `foundational` or `professional` and `3` or `6`. It uses the existing origin, credential and role checks. Successful start opens Quarter 1 and returns the instructor snapshot. Invalid settings yield 400. A phase conflict yields 409. Both team roles receive 403, and missing or invalid credentials receive 401.
+- Active configured snapshots carry locked `complexity` and `quarterCount`. New Professional snapshots use `professional-pilot-v3`. Its later-quarter issues include `{"kind":"budget-freeze"}`. The regular publication command locks and reveals a later issue in one operation. Terminal publication accepts only the quarter.
+- For a Professional budget freeze, all five purchase counts must be zero and `decision.freezeAction` must be one of `regular-work`, `review-risks` or `follow-up-complaints`. Other quarters reject that field. Published results report the choice, extra hours, actual errors prevented and satisfaction gain.
