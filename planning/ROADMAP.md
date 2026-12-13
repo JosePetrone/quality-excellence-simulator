@@ -31,6 +31,7 @@
 | 021 | Learning Insights, Instructor Workbook and pinned participant navigation | done | Connect seven published learning topics to protected coaching and pin every participant disclosure, including nested destinations, across refreshes. | Interface redesign |
 | 022 | Dashboard and Final Debrief | done | Facilitate publication and comparative review, simplify chart navigation and make workbook return prominent. | Interface redesign |
 | 023 | Standalone and replay | done | Finish standalone and replay, synchronize participant sections and pin workbook return. Preserve O07–O08 as historical exclusions. | Interface redesign |
+| 024 | Offline replay navigation corrections | done | Pin team section controls and consolidate instructor actions in the offline replay. | Interface redesign |
 
 ## Notes
 

@@ -1,0 +1,3 @@
+## Sprint 022 close-out snapshot
+
+Sprint 022 closed. Instructors can monitor submissions, distinguish private resolution from publication and lead a timed Final Debrief. The workbook return button restores Session Control focus. Chart tables stay beside their charts without separate pinned shortcuts. [Coverage](UI-COVERAGE.md) is 66 of 77. All 50 Node tests, 11 Chrome suites and independent inspection passed. The owner confirmed the chart shortcut removal and requested two additions in the [Sprint 023 handoff](sprint-023-architect-handoff.md). Add a top expand/collapse control that expands mixed states and move workbook return into the pinned toolbar. No deployment or invitations. Human keyboard, screen reader and facilitated rehearsal evidence remain open.

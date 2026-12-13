@@ -82,7 +82,7 @@
 | O08 | generate-sprint-018-demo.mjs and docs/demo | Untracked playthrough | Replay toolbar | 023 | Excluded · 023 owner decision, untouched |
 | O09 | generate-sprint-023-demo.mjs and docs/demo | Print and constrained displays | Replay toolbar | 023 | Migrated · 023 Print media, four widths, doubled text and native 400% zoom |
 
-## Evidence through Sprint 023
+## Evidence through Sprint 024
 
 Numbers refer to Chrome suites under tests. [010](../tests/sprint-010-browser.mjs), [011](../tests/sprint-011-browser.mjs), [012](../tests/sprint-012-browser.mjs), [015](../tests/sprint-015-browser.mjs), [016](../tests/sprint-016-browser.mjs), [017](../tests/sprint-017-browser.mjs), [018](../tests/sprint-018-browser.mjs) and [019](../tests/sprint-019-browser.mjs) use disposable local sessions or recorded synthetic scenarios. The new suite separates live and replay checks. Node evidence comes from [setup and scenario tests](../tests/sprint-018.test.ts) and [replay, freeze and comparison tests](../tests/sprint-019.test.ts). The migration count includes rows with a tested path and supplementary source inspection. It does not mean every permutation has been exercised.
 
@@ -125,3 +125,7 @@ The Builder used the shared appearance script, pilot styles, header, navigation,
 ## Sprint 023
 
 [Chrome](../tests/sprint-023-browser.mjs) and [Node](../tests/sprint-023.test.ts) add nine rows. The two exclusions remain in the inventory. A06, R04, W01, W05 and O01 receive additional evidence only. [Validation](../docs/VALIDATION.md#sprint-023-standalone-and-replay) separates automated checks from human observations.
+
+## Sprint 024
+
+[Offline navigation checks](../docs/VALIDATION.md#sprint-024-offline-navigation) extend existing replay, team and instructor evidence. Coverage stays at 75 of 77 with O07 and O08 excluded.
