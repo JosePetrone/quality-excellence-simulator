@@ -250,3 +250,14 @@ git diff --check
 Compare both SHA-256 results. The [020 replay](demo/qualityedge-sprint-020-offline.html) should preserve all four 019 scenario records. The 020 browser suite produces qe020-results.png and qe020-history.png under /tmp. Inspect both. Verify a Q2 process purchase links to Q3, that the return link focuses the original purchase, and that an unsent edit survives navigating away and back.
 
 For manual follow-up use a physical keyboard, screen reader and native 400% zoom at 1280. Check the compact menu, announced quarter, metric units, disclosure states, chart tables and return focus. Observe both teams after Q2 without prompting them where to click. Record interventions before any invitation decision.
+
+## Sprint 021 Learning Insights
+
+Run the [applied verification commands](../planning/sprints/021-learning-insights/handoff-prompt.md) from the repository root with Chrome, Playwright Core, local loopback and a Node runtime supporting TypeScript stripping. The [briefing](../planning/ARCHITECT_BRIEFING.md#evidence) records results.
+
+- A01. Computed foreground against the nearest opaque background gave light/dark ratios of 6.71/6.38 for topic buttons, 8.47/8.47 for clause text, 9.98/11.09 for scroll controls and 16.59/18.45 for the first dynamic pin. These are samples.
+- A02–A04. The live pilot and replay each exercised 30 available Q2 destinations twice, from closed and open states, with Enter, expanded ancestors, current link and focus below the bar. Additional checks covered Full and focused Cedar and Maple, 320/768/1280/1920 CSS pixels and doubled text. A temporary Chrome profile with native zoom level log(4)/log(1.2) at 1280 × 960 produced 320 CSS pixels and device pixel ratio 4. Each 294-pixel Q3 team frame had 32 links without page overflow. Insights focus landed at 65 pixels below the top with a 57-pixel bar. The 294-pixel instructor frame opened with examples closed. Human keyboard and screen-reader verification remain open.
+- A05–A07. Test System, both palettes, blocked storage, restart, publication and role changes. Compare all four scenario records against 020. In live tests deny anonymous and team workbook access, simulate a 503 then retry, revoke access and delay a successful response across sign-out. Recheck legacy rules, terminal review and release gates.
+- A08. Traverse the seven topics in participant and instructor contexts. Confirm the immediate reference, observation, decision, evidence, question and financial caveat. Inject additional and missing mappings only in the controlled browser fixture. Verify hint independence, reset of answers on return and retention of the authorized staffing hint.
+
+The 021 Chrome suite writes light and dark Insights and Workbook screenshots to the system temporary directory. Automated checks and native zoom sampling do not establish accessibility conformance or classroom readiness.

@@ -28,7 +28,7 @@
 | 018 | Instructor setup and Professional scenarios | done | Let instructors choose length and complexity, teach lasting preparedness and spending trade-offs, and carry the approved demo refinements into the pilot. | |
 | 019 | Interface foundation | done | Theme the pilot and replay, complete decisions and setup. | Interface redesign |
 | 020 | Participant Results, Investment History and persistent navigation | done | Trace performance and purchases. | Interface redesign |
-| 021 | Learning Insights, Instructor Workbook and pinned participant navigation | planned | Connect published evidence to protected coaching and give every collapsible participant section a named button. | Interface redesign |
+| 021 | Learning Insights, Instructor Workbook and pinned participant navigation | done | Connect seven published learning topics to protected coaching and pin every participant disclosure, including nested destinations, across refreshes. | Interface redesign |
 | 022 | Dashboard and Final Debrief | planned | Facilitate publication and comparative review. | Interface redesign |
 | 023 | Standalone and replay | planned | Reconcile accessibility, replay and remaining coverage. | Interface redesign |
 

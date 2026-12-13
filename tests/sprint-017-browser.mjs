@@ -93,7 +93,7 @@ async function checkWorkbook(browser, rulesetVersion, label) {
     assert.equal(await page.locator("#debrief .learning-links > li").count(), 7);
     await link.click();
     assert.equal((await call("instructor", "workbook")).coverage.question, marker);
-    assert.equal(await answer.locator("..").evaluate((details) => details.open), true);
+    assert.equal(await answer.locator("..").evaluate((details) => details.open), false);
 
     const newCredential = rotateInstructor(path);
     await page.locator("#sign-in").waitFor();

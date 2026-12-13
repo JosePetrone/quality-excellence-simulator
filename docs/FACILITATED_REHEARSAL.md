@@ -205,3 +205,9 @@ Provision a new configured session, then select the complexity and quarter count
 Explain that cross-training becomes available the following quarter, stays available, and can build up in both directions over time. A move also needs spare staff in the sending cell. Invite each team to consider whether to spend before a possible freeze. Explain that already purchased improvements still take effect on schedule, and the freeze lets each team choose one staff-led response. When it lifts, saved allowance returns along with the normal new allocation.
 
 For a three-quarter practice run, allow about 10 minutes for the introduction, 15 minutes per quarter including publication and review, and 20 minutes for the debrief. After Quarter 2, ask both teams to identify one delayed result and name its source quarter. After Quarter 3, compare one trade-off and discuss why a final delayed purchase still costs money even though its benefit falls after the session. Treat this pacing as a rehearsal starting point. Use the existing six-quarter live readiness criteria for the invitation decision.
+
+## Sprint 021 checks before invitations
+
+On separate team computers after Q2, ask each team to locate a purchase, compare its purchase and application quarters and return to a draft. Record any navigation assistance, including whether the selected destination survives a fresh snapshot. Ask for one observation, one decision and one source of evidence for a learning topic. Check keyboard, screen-reader announcements, focus and zoom on each role.
+
+On the instructor computer, record the unaided response before hints. Keep answers off the shared display and confirm worked examples close on return. Check instructor-only content stays unavailable to both teams and compare their published references with the final instructor review. Record interventions, timing and access failures separately from [offline owner review](../planning/ARCHITECT_BRIEFING.md#owner-walkthrough).

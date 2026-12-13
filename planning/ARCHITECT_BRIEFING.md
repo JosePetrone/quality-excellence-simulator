@@ -1,60 +1,70 @@
-# Sprint 020 Architect briefing
+# Sprint 021 Architect briefing
 
 ## Where things stand
 
-Participants can follow a published change back to the purchase that helped explain it and return to their draft. The [offline replay](../docs/demo/qualityedge-sprint-020-offline.html) passed the owner’s checklist on December 13. The owner clarified that the review instructions needed more precise directions and requested a named pinned button for each collapsible participant section.
+Teams can move between a draft, published results and the evidence behind each learning topic. Instructors can ask for an unaided explanation and reveal coaching separately. The [new replay](../docs/demo/qualityedge-sprint-021-offline.html) has been reviewed by the owner.
 
 ## Executive summary
 
-- **Business outcome** — Teams can distinguish observed performance from a modeled contribution and review delayed benefits.
-- **Current focus** — [47 of 77 rows migrated](UI-COVERAGE.md). Learning Insights, Instructor Workbook and pinned participant navigation are next on the roadmap.
-- **What is proven** — Local pilot and replay checks passed, including isolated roles, historical review, draft retention and deterministic results. Fresh inspection passed.
-- **What is not live** — No deployment or invitations. Native zoom, real screen reader, human keyboard and rehearsal evidence remain open.
+- **Business outcome** — Teams can connect an investment to the quarter it affected and explain what evidence supports their interpretation. Instructors can protect worked comparisons when returning to a shared screen.
+- **Current focus** — [54 of 77 rows migrated](UI-COVERAGE.md). The owner completed the replay review and requested [two adjustments for Sprint 022](STATE.md#owner-feedback-for-sprint-022--2026-12-13). Dashboard and Final Debrief remain planned for Sprint 022.
+- **What is proven** — Local tests verified published-quarter learning, navigation across changed snapshots, role isolation, answer reset and four unchanged recordings. Fresh inspection passed.
+- **What is not live** — No deployment or invitations. Human keyboard, screen-reader and facilitated rehearsal evidence remain open. The offline file contains inspectable synthetic material.
 
 ## Readiness signals
 
 | Signal | Status | Evidence |
 | --- | --- | --- |
-| Results and purchases | passed | Professional example and alternate omission fixture, bidirectional links and terminal history |
-| Role isolation and parity | passed | Published projections, sign-out, delayed workbook response and four unchanged recordings |
-| Navigation and accessibility | attention | Automated checks passed. Highlight can reset on refresh. Human checks remain open. |
-| Live invitations | attention | Facilitated rehearsal remains outstanding. |
+| Team navigation and learning | passed | All 30 available Q2 destinations in each tested pilot and replay pane, seven topics in both learning contexts |
+| Protected coaching | passed | Instructor-only endpoint, denial, retry, revocation, delayed response, worked-answer reset |
+| Accessibility | attention | Chrome keyboard, contrast and native 400% zoom samples passed. Human tasks and screen-reader review remain open. |
+| Invitations | attention | Separate-computer rehearsal and private access arrangements remain open. |
 
 ## Validation / test status
 
-**Tests:** 45 passing, 0 failing.
+**Tests:** 48 passing, 0 failing.
 
-Node v24.22.3, zero skipped and cancelled. Nine Chrome suites passed separately. No configured compile, lint or static type scripts.
+Node v24.22.3, zero skipped or cancelled. All ten Chrome suites passed separately. No configured static type, lint or compile scripts.
 
 ## Evidence
 
-[Reproduction steps](../docs/VALIDATION.md#sprint-020-participant-review) include environment requirements. Final commands and exit codes follow.
+The [verification commands](sprints/021-learning-insights/handoff-prompt.md) and [accessibility measurements](../docs/VALIDATION.md#sprint-021-learning-insights) document reproduction. Each final command exited 0.
 
-- `for i in 1 2; do node scripts/generate-sprint-020-demo.mjs && sha256sum docs/demo/qualityedge-sprint-020-offline.html || exit 1; done` exited 0. Both hashes were `62f0d68a7a1ef7f9f9383304de9bab8acd3fb02360791b3769b1a5006fac127a`.
-- `node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-{016,018,019,020}.test.ts` exited 0 with 43 passes.
-- `node --test --test-isolation=none tests/sprint-015-workbook.test.ts` exited 0 with two passes.
-- `for n in 017 018 019 020 010 011 012 015 016; do node tests/sprint-$n-browser.mjs || exit 1; done` passed all nine sequentially with Chrome and local loopback.
-- `for f in src/pilot-view.js scripts/generate-sprint-020-demo.mjs tests/sprint-020{.test.ts,-browser.mjs}; do node --check "$f" || exit 1; done` and `git diff --check` exited 0 after removing test-only type annotations. Node tests were rerun after that edit.
+- Two runs of `node scripts/generate-sprint-021-demo.mjs` produced SHA-256 `8397bf8e615d659525e4ce2d16d0c265c0831ab0faf1fdce3545e4384bead5ff`.
+- `node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-{016,018,019,020,021}.test.ts` passed 46. `node --test --test-isolation=none tests/sprint-015-workbook.test.ts` passed two. The baseline was 45.
+- `for n in 021 020 019 018 017 016 015 012 011 010; do node tests/sprint-$n-browser.mjs || exit 1; done` passed all ten sequentially with local loopback and Chrome, up from nine.
+- `node --check` passed for pilot-view.js, the generator and both new test files. `git diff --check` passed.
+- Full and focused team panes, repeated resize, publication, restart, terminal review and legacy behavior were exercised. A Q3 resolution still showed only Q1 and Q2. A changed snapshot retained the Q2 purchase destination over a stale fragment. Rewind discarded an unavailable quarter.
+- Light and dark Insights and Workbook screenshots were reviewed. Sampled contrast was at least 6.38 to 1. Native 400% zoom gave a 320 CSS pixel viewport, 294-pixel team panes with 32 destinations after Q3, and keyboard focus below the bar. This sample does not establish conformance.
 
-Chrome tested Full and focused team frames after Q2, repeated breakpoint crossings, focus, draft retention, unpublished data and role changes. New text samples reached at least 6.07 to 1. Both replay screenshots were reviewed. Width and doubled-text checks do not establish native zoom or assistive technology results.
+## Owner walkthrough
+
+1. Open the [Sprint 021 replay](../docs/demo/qualityedge-sprint-021-offline.html). Under **Views**, choose **Instructor**. On **Set up the session**, select **Professional** and **6 quarters**. Use **Next step** until **Step 14 of 26**, then stop. Q3 is published and Q4 is open. “Q4 · Cedar submits its recorded decision.” describes the next action.
+2. Select **Team A · Cedar** under **Views**. On narrow screens open **Team navigation**. Use the arrows to find **Q2 purchases**, or open **Investment History** and expand Q2. In **Quarterly purchases**, find the **Process improvement** row. **View Q2 results** opens the spending quarter. Return to **Q2 purchases** and choose **View Q3 results** in the same row to see the applied quarter.
+3. In **Participant Results**, check that **Review quarter** is **Quarter 3**. Choose **On-time delivery · KPI details**, then follow **Explore ISO 9001** to the topic. Check the edition, 8.5.1 and full title directly under the heading. Use **ISO 9001 Insights** to visit the other topics and **Return to Q3 Results** below the review. Try **Decision Center** and confirm the Q4 draft remains available.
+4. Switch to **Team B · Maple**, then **Full view · All three roles**. Try a chart-data link and **Q2 private results** in each team pane. Each opens its own section and leaves keyboard focus below the navigation.
+5. Choose **Instructor** and **Show Instructor Workbook**. In **Worked examples for debrief**, open **Targeted coverage and delivery**. Ask the question, then try **Reveal optional hint**. With screen sharing off, use **Reveal worked answer**. Choose **Return to Session Control**, reopen **Instructor Workbook** and verify worked answers are closed.
+
+**Comparison figures.** Cedar delivery fell from 87% in Q2 to 85% in Q3. Without the trained transfer, modeled Q3 delivery was 83%. Profit rose from $35,000 to $55,000. The observed $20,000 increase and the modeled $5,000 contribution from Q2 process improvement answer different questions. These figures are values to compare.
+
+Record owner replay feedback separately from human accessibility checks and the [facilitated rehearsal](../docs/FACILITATED_REHEARSAL.md).
 
 ## Plan corrections
 
-The first browser sequence exited 1 at 017 after the compact behavior hid the instructor Final Debrief link on resize. Scoped breakpoint resets to team panes and reran all suites. The syntax loop initially exited 1 because node --check rejected TypeScript annotations. Removed those annotations from the new test. Moved the financial overview above the long explanation after visual review. No Pack or roadmap drift. Sprint 019 INSPECT-001 is addressed for participant navigation.
+The first historical 017 run failed at line 96 because it expected a worked answer to remain open after Final Debrief. The amended handoff and second plan review authorized changing that single assertion. Both same-instructor staffing hint checks remain. An initial Node fixture expected a uniform issue field across legacy and configured recordings. The test now accounts for optional issue data. The focused Maple check now restores Full view before selecting the other pane. Final reruns passed. No roadmap drift. Sprint 020 INSPECT-001 is resolved for snapshot refresh.
 
 ## Flight evidence
 
-Critical flight from main 7ac025b. The store projects published private rounds and shared scores into separate fields. The UI uses those projections for review and clears detail on sign-out. The real server fixture distinguished Q3 without transfer (85%) from without process (83%). Recorded Cedar fell from 87% to 85%, versus 83% without transfer. Observed profit rose $20,000, modeled process benefit was $5,000 and margin rose four percentage points.
+Critical flight from main b3cada7. The store projects private published rounds for the authorized team and shares only permitted scores. The instructor learning view filters published histories. The server checks instructor credentials before returning workbook data. Client guards reject stale responses. Synthetic replay data carries no live authorization.
 
-Plan review 1 of 3 passed. Fresh inspection 1 of 3 passed. No blockers or explicitly accepted residual risks.
+Plan reviews 1 and 2 of 3 passed. Fresh inspection 1 of 3 passed with no findings. No deferred advisories or explicitly accepted residual risk.
 
-| ID | Phase | Severity | Signature and evidence | Follow-up | Status |
+| ID | Phase | Severity | Signature and evidence | Required correction | Status |
 | --- | --- | --- | --- | --- | --- |
-| PLAN-001 | Plan 1 | advisory | Criterion 4, stale private view on role change | 020 checks open metric and return links cleared on sign-out. 017 checks delayed workbook responses. | resolved |
-| INSPECT-001 | Inspection 1 | advisory | Criterion 1, render reads location.hash on changed snapshots even when frame or purchase navigation kept the old fragment | Retain the last valid destination on refresh in a future approved scope. | deferred-advisory |
+| PLAN-001 | Plan 2 | blocker | AC3, workbook exit through Final Debrief to reopened worked answer. The prior 017 assertion required disclosure on return. | Amend the handoff and require closed at line 96 only. All suites passed. | resolved |
 
 ## Recommended next Architect action
 
-- **Do** — Use the [Sprint 021 Architect handoff](sprint-021-architect-handoff.md) to plan all seven learning topics, the protected Instructor Workbook and individual pinned buttons for every collapsible participant section, including nested targets. Address the refresh advisory and give exact review directions.
+- **Do** — Use the [Sprint 022 Architect handoff](sprint-022-architect-handoff.md) to plan the Instructor Dashboard and Final Debrief. Remove the seven pinned chart-data shortcuts while keeping local tables, and place a prominent return button at the top of the workbook.
 - **Owner** — Project owner and Architect.
-- **Decision** — Agree on Sprint 021 scope in a new flight. Keep invitations separate pending rehearsal.
+- **Decision** — Agree Sprint 022 scope in a new flight. Keep pilot invitations pending human accessibility checks and rehearsal.

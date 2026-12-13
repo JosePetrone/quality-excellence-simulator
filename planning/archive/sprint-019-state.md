@@ -1,0 +1,3 @@
+## Sprint 019 close-out snapshot
+
+Sprint 019 is closed. Both pilot roles and the new offline replay share Light, Dark and System appearance. Teams can review and edit decisions before submitting. Instructors retain setup, resolution and publication controls. Local checks and independent inspection passed. The [coverage register](UI-COVERAGE.md) records 32 migrated rows of 77. Results and Investment History are next on the roadmap, subject to a new owner decision. Native zoom, screen reader and live rehearsal checks remain open before invitation decisions. See the [Sprint 019 briefing](archive/sprint-019-architect-briefing.md).

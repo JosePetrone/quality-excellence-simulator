@@ -377,7 +377,7 @@ main:has(#session:not([hidden])) { width: 100%; margin: 0 auto; }
 @media (width < 768px) {
   .session-nav { padding-block: .5rem; }
   #menu-toggle { display: block; }
-  #menu-toggle[aria-expanded="false"] + .session-links { display: none; }
+  #menu-toggle[aria-expanded="false"] ~ .session-links { display: none; }
   .session-links { flex-direction: column; }
   .masthead .phase { width: 100%; }
   #selected-result { padding: .75rem; }
@@ -1009,3 +1009,43 @@ progress::-moz-progress-bar { background: var(--cyan); }
   .debrief-chart :is(polyline, rect, line) { stroke: black; }
   .debrief-chart :is(circle, text) { fill: black; }
 }
+
+/* Team links share one scroll track, even when the menu is expanded. */
+.pin-scroll { display: none; }
+@media screen {
+  .session-nav.team-nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .25rem;
+  }
+  .team-nav #menu-toggle { grid-column: 1 / -1; }
+  .team-nav .session-links { flex-flow: row nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .team-nav .session-links a { flex: none; max-width: 100%; overflow-wrap: anywhere; }
+  .team-nav .pin-scroll {
+    display: block;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    width: max(44px, 2rem);
+    min-height: 44px;
+    border: 1px solid currentColor;
+    color: var(--cyan);
+    background: transparent;
+  }
+  .team-nav .pin-scroll:focus-visible { outline-offset: -4px; }
+  .team-nav:not(:has(a[data-pin])) .pin-scroll { display: none; }
+  .team-nav:not(:has(a[data-pin])) .session-links { grid-column: 1 / -1; }
+  @media (width < 768px) {
+    .team-nav #menu-toggle[aria-expanded="false"] ~ .pin-scroll { display: none; }
+  }
+}
+.learning-reference { margin-block: .45rem .8rem; }
+.learning-reference > span { display: block; font-size: .9rem; }
+.learning-links > li .learning-reference p { margin-block: .25rem; }
+.learning-links > li { overflow-wrap: anywhere; }
+.workbook-examples details[open] > summary { font-weight: 700; }
+.workbook-examples details details { margin-block: .75rem; }
+.topic-choices { display: flex; gap: .5rem; flex-wrap: wrap; }
+.topic-choices button { max-width: 100%; overflow-wrap: anywhere; }
+.learning-links > li:focus { outline: 3px solid var(--primary); outline-offset: 3px; }

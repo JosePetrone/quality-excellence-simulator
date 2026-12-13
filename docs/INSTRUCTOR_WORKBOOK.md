@@ -77,3 +77,11 @@ The original examples use the v1 engine and standings calculation. Reproduce the
 Cross-training purchases activate the following quarter and stay available. Record which cell can cover which, plus the purchase quarter. A direction can earn up to two backup shifts. Actual movement depends on spare shifts in the sending cell. The previous calibrated examples use the legacy targeted rules and can move a second shift at a cost to the donor cell.
 
 For a budget freeze, ask which earlier decisions helped even without new purchases. Compare using twenty staff hours to review risks or follow up on complaints with using those hours for regular work. The reported benefit and observed productivity help teams explain the trade-off. In a shortened session, read the chosen final quarter wherever the older six-quarter examples refer to Quarter 6.
+
+## Sprint 021 discussion sequence
+
+Open **Instructor Workbook** from Session Control. Ask the question before showing a hint. In scored rehearsal record the unaided response separately. The pilot does not save responses. **Reveal coaching hint** can stay open for the same instructor. Use **Check the modeled effect** after discussion.
+
+In **Worked examples for debrief**, open a scenario and ask its question. **Reveal optional hint** works independently of **Reveal worked answer**. Stop sharing the screen before exposing answers. Worked examples and answers close when you leave for Session Control or Final Debrief. Loss of access clears the workbook. Synthetic examples in the offline file are inspectable and cannot protect a scored assessment.
+
+In Final Debrief, select the team and published quarter. Ask participants to find the same topic, read the edition and full clause title, and explain which evidence would test their interpretation. Financial examples illustrate discussion only. A KPI alone cannot establish conformity.

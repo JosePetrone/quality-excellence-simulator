@@ -84,3 +84,9 @@ The team pane uses the existing role-filtered snapshot. Only published own-team 
 The menu observes its own viewport and reserves scroll space for the sticky bar. History links select the applicable published quarter and Results links reopen the source group and focus the purchase. The active link can reset from the URL fragment on a later snapshot. The 020 replay uses the shared assets inside its role frames and labels the outer controls separately.
 
 Metric comparisons use the historical opening state, original issue and one omission. A trained transfer comparison keeps the shortage fixed. Retained training follows direction and available capacity across quarters. Modeled effects may interact and are never added together.
+
+## Sprint 021 learning and review
+
+Each team pane discovers eligible native disclosures and custom metric and purchase controls in its authorized workspace. It keys links by section, metric or quarter. When a snapshot replaces content, the most recent valid destination in memory takes precedence over a stale fragment. Missing targets fall back to a visible destination. Sign-out discards team links and selection. The sticky bar measures its own height for keyboard positioning.
+
+The same learning renderer uses a selected published round and history through that quarter for the team and instructor debrief. Clause references come from the edition mapping. Missing entries are flagged for content review. No response is stored. Workbook content still requires instructor authorization on the server and a current request, role and credential in the client. Worked examples close on exit. The [021 replay](demo/qualityedge-sprint-021-offline.html) embeds inspectable synthetic examples and unchanged 020 scenario records.
