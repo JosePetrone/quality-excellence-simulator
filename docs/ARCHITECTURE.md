@@ -76,3 +76,11 @@ The server allowlists the same-origin classic script `/pilot-theme.js`. It runs 
 The participant form uses the current authorized snapshot. Named steppers and direct entry use the same inputs. Review captures the validated decision, quarter and snapshot. Editing returns to the draft. Confirmation revalidates and checks that the review still matches. A pending command prevents duplicate activation. An uncertain write triggers a session read before retry. Sign-out invalidates outstanding responses and clears private content. The instructor workbook keeps its separate protected endpoint. Resolution and publication remain separate server commands.
 
 The [019 generator](../scripts/generate-sprint-019-demo.mjs) embeds the shared theme script in the outer replay and its three same-origin frames. The outer page coordinates appearance. Synthetic replay data and workbook answers belong to the offline demonstration. The live server serves neither the demonstration nor its embedded data. Rebuild the [019 replay](demo/qualityedge-sprint-019-offline.html) from source and compare its scenario records with the archived 018 replay.
+
+## Sprint 020 participant review
+
+The team pane uses the existing role-filtered snapshot. Only published own-team rounds feed the quarter selector, metric details, dynamic learning targets and History. The shared comparison retains alias and QES only. No command, permission, database or calculation contract changed. Explicit review selections stay in memory across updates while valid. Sign-out or an empty history clears them.
+
+The menu observes its own viewport and reserves scroll space for the sticky bar. History links select the applicable published quarter and Results links reopen the source group and focus the purchase. The active link can reset from the URL fragment on a later snapshot. The 020 replay uses the shared assets inside its role frames and labels the outer controls separately.
+
+Metric comparisons use the historical opening state, original issue and one omission. A trained transfer comparison keeps the shortage fixed. Retained training follows direction and available capacity across quarters. Modeled effects may interact and are never added together.

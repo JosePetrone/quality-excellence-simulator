@@ -20,13 +20,13 @@ const form = element("decision-form");
 const reviewQuarter = element("results-quarter");
 const sessionLinks = [...document.querySelectorAll(".session-nav a")];
 const trendMetrics = [
-  { label: "On-time delivery", iconPath: "M2 8h3m-4 4h4m1 5H3m4-12h10v12H7z M17 9h4l2 4v4h-6 M10 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4 M20 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, format: percent, formatChange: percentagePoints },
-  { label: "Customer satisfaction", iconPath: "M3 4h18v12H10l-5 4v-4H3z M7 8h10m-10 4h7", baseline: 70, value: ({ kpis }) => kpis.satisfaction, format: score },
-  { label: "Operating profit", iconPath: "M3 14h4v7H3z M10 9h4v12h-4z M17 3h4v18h-4z", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, format: money },
-  { label: "Nonconforming transactions", iconPath: "M12 3 2 21h20z M12 9v5m0 3v1", baseline: 40_000, value: ({ kpis }) => kpis.nonconformingPpm, format: ppm },
-  { label: "Cost of poor quality", iconPath: "M14 6c0 2-3 3-6 3S2 8 2 6s3-3 6-3 6 1 6 3z M2 6v10c0 2 3 3 6 3s6-1 6-3V6 M2 11c0 2 3 3 6 3s6-1 6-3 M14 10c4-2 8 0 8 2v5c0 2-4 4-8 2m0-5c4 2 8 0 8-2", baseline: 40_000, value: ({ kpis }) => kpis.poorQualityCost, format: money },
-  { label: "Employee productivity", iconPath: "M3 16a9 9 0 1 1 18 0v3H3z M12 15l4-5 M12 15v1", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, format: productivity },
-  { label: "Operating profit margin", iconPath: "M4 20 20 4 M10 7a3 3 0 1 0-6 0 3 3 0 1 0 6 0 M20 17a3 3 0 1 0-6 0 3 3 0 1 0 6 0", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, format: percent, formatChange: percentagePoints },
+  { label: "On-time delivery", iconPath: "M2 8h3m-4 4h4m1 5H3m4-12h10v12H7z M17 9h4l2 4v4h-6 M10 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4 M20 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4", baseline: 85, value: ({ kpis }) => kpis.onTimePercent, key: "onTimePercent", format: percent, formatChange: percentagePoints },
+  { label: "Customer satisfaction", iconPath: "M3 4h18v12H10l-5 4v-4H3z M7 8h10m-10 4h7", baseline: 70, value: ({ kpis }) => kpis.satisfaction, key: "satisfaction", format: score },
+  { label: "Operating profit", iconPath: "M3 14h4v7H3z M10 9h4v12h-4z M17 3h4v18h-4z", baseline: 60_000, value: ({ finances }) => finances.operatingProfit, key: "operatingProfit", format: money },
+  { label: "Nonconforming transactions", iconPath: "M12 3 2 21h20z M12 9v5m0 3v1", baseline: 40_000, value: ({ kpis }) => kpis.nonconformingPpm, key: "nonconformingPpm", format: ppm },
+  { label: "Cost of poor quality", iconPath: "M14 6c0 2-3 3-6 3S2 8 2 6s3-3 6-3 6 1 6 3z M2 6v10c0 2 3 3 6 3s6-1 6-3V6 M2 11c0 2 3 3 6 3s6-1 6-3 M14 10c4-2 8 0 8 2v5c0 2-4 4-8 2m0-5c4 2 8 0 8-2", baseline: 40_000, value: ({ kpis }) => kpis.poorQualityCost, key: "poorQualityCost", format: money },
+  { label: "Employee productivity", iconPath: "M3 16a9 9 0 1 1 18 0v3H3z M12 15l4-5 M12 15v1", baseline: 2, value: ({ kpis }) => kpis.transactionsPerHour, key: "transactionsPerHour", format: productivity },
+  { label: "Operating profit margin", iconPath: "M4 20 20 4 M10 7a3 3 0 1 0-6 0 3 3 0 1 0 6 0 M20 17a3 3 0 1 0-6 0 3 3 0 1 0 6 0", baseline: 12, value: ({ kpis }) => kpis.operatingMarginPercent, key: "operatingMarginPercent", format: percent, formatChange: percentagePoints },
 ];
 const disruptedQ1 = resolveQuarter(initialTeamState(), Object.fromEntries(
   categories.map(([category]) => [category, 0]),
@@ -468,15 +468,146 @@ function instructorBlockHistory(state, id, alias, currentDecision) {
   return blockHistoryTable(`${alias} investment blocks by quarter`, decisions, "instructor-block-history");
 }
 
+function teamLink(label, id, prepare) {
+  const link = node("a", label);
+  link.href = "#" + id;
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    if (snapshot?.role !== "team") return;
+    prepare?.();
+    visitTeamSection(element(id));
+  });
+  return link;
+}
+
+function reviewLink(quarter) {
+  const link = teamLink(`View Q${quarter} results`, "team-trends", () => {
+    reviewQuarter.value = String(quarter);
+    reviewQuarter.dispatchEvent(new Event("change"));
+  });
+  link.dataset.effectQuarter = quarter;
+  return link;
+}
+
+function purchaseKey(source, category) {
+  return `Q${source.quarter}-${category}`;
+}
+
+function purchaseLink(source, category) {
+  const key = purchaseKey(source, category);
+  const link = teamLink(`Q${source.quarter} · ${trainingName(category, source.decision)}`, "purchase-" + key, () => {
+    const toggle = element("toggle-Q" + source.quarter);
+    if (toggle.getAttribute("aria-expanded") === "false") toggle.click();
+  });
+  link.dataset.returnPurchase = key;
+  return link;
+}
+
+function purchaseEffects(source, category, rounds) {
+  const { quarter, result, decision } = source;
+  const immediate = result.explanations.includes("immediate." + category);
+  const due = quarter + Number(!immediate);
+  const cross = category === "training" && decision.trainingFocus === "cross-training";
+  const lasting = cross && isProfessional(result);
+  const end = sessionLength(result);
+  const impact = node("div", undefined, "modeled-impact");
+  if (due > end) {
+    impact.append(node("strong", `Q${due} is beyond the session`), node("p", "No operational effect before session end."));
+    return impact;
+  }
+  if (lasting && due <= rounds.length) {
+    const direction = decision.trainingDirection;
+    const added = rounds[due - 1].result.coverage[direction] - result.coverage[direction];
+    if (!added) {
+      impact.append(node("strong", "Coverage already at capacity"),
+        node("p", `No additional shifts became available in Q${due}.`), reviewLink(due));
+      return impact;
+    }
+    impact.append(node("p", `Added ${shiftsLabel(added)} of capacity in this direction.`));
+  }
+  const name = trainingName(category, decision);
+  impact.append(node("strong", immediate ? `Immediate · Q${due}`
+    : lasting ? `Coverage · Q${due} through Q${end}`
+    : due > rounds.length ? `Scheduled for Q${due}` : `Applied in Q${due}`));
+  if (due > rounds.length) impact.append(node("p", "Awaiting published results."));
+  for (const target of rounds.slice(due - 1, lasting ? end : due)) {
+    const q = target.quarter;
+    if (target.result.freezeAction) impact.append(node("p", `Q${q} budget freeze · earlier benefits still apply.`));
+    if (cross) {
+      const staff = target.result.staffing;
+      const matches = staff && decision.trainingDirection === staff.donorCell + "-to-" + staff.affectedCell;
+      if (matches && staff.transferShifts) {
+        const omitted = coverageOmission(target.result, rounds);
+        impact.append(node("p", `Q${q} · ${shiftsLabel(staff.transferShifts)} moved · ${shiftsLabel(staff.trainedShifts - staff.transferShifts)} of unused capacity in this direction.`));
+        if (omitted !== null) impact.append(node("p", transferComparison(target, omitted)));
+      } else {
+        impact.append(node("p", `Q${q} · Unused coverage in this direction. No delivery benefit.`));
+      }
+    } else {
+      const timing = immediate ? "immediate" : "applied";
+      const omitted = resultWithoutInvestment(target, rounds[q - 2], timing, category);
+      const amounts = modeledContribution(target, omitted, timing, category, decision);
+      if (amounts?.length) {
+        impact.append(node("p", `Modeled change vs Q${q} without the Q${quarter} ${name} effect`));
+        for (const { metric, value } of amounts) impact.append(node("p", metric.label + " · " + value));
+      }
+    }
+    impact.append(reviewLink(q));
+  }
+  return impact;
+}
+
 function showTeamBlockHistory(rounds = []) {
   const section = element("team-block-history");
   const content = element("team-block-history-content");
+  const expanded = new Set([...content.querySelectorAll(".purchase-toggle[aria-expanded=true]")].map(button => button.id));
+  const initial = !content.childElementCount;
   section.hidden = rounds.length === 0;
   content.replaceChildren();
-  if (rounds.length) {
-    const decisions = new Map(rounds.map(({ quarter, decision }) => [quarter, decision]));
-    content.append(blockHistoryTable("Your investment blocks by quarter", decisions, "team-block-table"));
+  if (!rounds.length) return;
+  const totals = categories.map(([key, label]) => [label, money(rounds.reduce(
+    (sum, round) => sum + round.decision[key] * BLOCK_COST, 0))]);
+  const total = rounds.reduce((sum, round) => sum + round.result.finances.improvementSpend, 0);
+  content.append(facts([...totals, ["Total invested", money(total)]], node("dl", undefined, "history-totals")),
+    node("h3", "Quarterly purchases"), node("p", "Modeled effects can interact. Compare each separately."));
+  for (const round of rounds) {
+    const { decision, result, quarter } = round;
+    const button = node("button", `Q${quarter} · ${money(result.finances.improvementSpend)}`, "purchase-toggle");
+    button.type = "button";
+    button.id = "toggle-Q" + quarter;
+    const body = node("div", undefined, "quarter-purchases");
+    body.id = "purchases-Q" + quarter;
+    button.setAttribute("aria-controls", body.id);
+    function expand(open) {
+      button.setAttribute("aria-expanded", String(open));
+      body.hidden = !open;
+    }
+    expand(expanded.has(button.id) || (initial && quarter === rounds.length));
+    button.addEventListener("click", () => expand(body.hidden));
+    if (result.freezeAction) body.append(node("p", "Budget freeze · " + freezeLabels[result.freezeAction.choice]), reviewLink(quarter));
+    for (const [category] of categories) {
+      const count = decision[category];
+      const row = node("article", undefined, count ? "purchase-row" : "purchase-row empty-purchase");
+      row.id = "purchase-" + purchaseKey(round, category);
+      row.tabIndex = -1;
+      const info = node("div", undefined, "purchase-info");
+      info.append(node("h4", trainingName(category, decision)),
+        node("p", `${blockCount(count)} × ${money(BLOCK_COST)} = ${money(count * BLOCK_COST)}`));
+      if (category === "training" && decision.trainingDirection) {
+        const [from, , to] = decision.trainingDirection.split("-");
+        info.append(node("p", cellLabel(from) + " covers " + cellLabel(to)));
+      }
+      row.append(info);
+      if (count) {
+        if (!result.explanations.includes("immediate." + category)) info.append(reviewLink(quarter));
+        row.append(purchaseEffects(round, category, rounds));
+      }
+      body.append(row);
+    }
+    content.append(button, body);
   }
+  const decisions = new Map(rounds.map(({ quarter, decision }) => [quarter, decision]));
+  content.append(blockHistoryTable("Your investment blocks by quarter", decisions, "team-block-table"));
 }
 
 function showInstructor(state) {
@@ -1151,6 +1282,130 @@ function explainPerformance(round, previous, omittedResults) {
   return section;
 }
 
+function transferComparison(round, omitted) {
+  const actual = round.result.kpis.onTimePercent;
+  return `Q${round.quarter} without the trained transfer · ${percent(omitted)}. Modeled transfer effect · ${formatChange(trendMetrics.find(m => m.key === "onTimePercent"), actual - omitted)}.`;
+}
+
+function metricDelta(metric, change) {
+  if (metric.format === score) return formatChange({ format: n => fixed(n) + " points" }, change);
+  return formatChange(metric, change);
+}
+
+function renderMetric(panel, metric, rounds, index, omissions) {
+  const round = rounds[index];
+  const { result, quarter } = round;
+  const current = metric.value(result);
+  panel.replaceChildren(node("h3", `Q${quarter} · ${metric.label} · ${metric.format(current)}`));
+  const values = [["Baseline", metric.format(metric.baseline)],
+    ...rounds.map(r => ["Q" + r.quarter, metric.format(metric.value(r.result))])];
+  panel.append(resultsTable(metric.label + " trend", ["Period", "Published value"], values),
+    node("p", "Observed vs baseline · " + metricDelta(metric, current - metric.baseline)));
+  if (index) panel.append(node("p", `Observed vs Q${quarter - 1} · ${metricDelta(metric, current - metric.value(rounds[index - 1].result))}`));
+  if (result.issue) panel.append(node("p", issueLabels[result.issue.kind] + " · " + issueDescription(result.issue)));
+  else if (quarter === 1) panel.append(node("p", issueDescriptions["opening-disruption"]));
+  if (result.freezeAction) panel.append(node("p", freezeLabels[result.freezeAction.choice]));
+  if (["operatingProfit", "operatingMarginPercent"].includes(metric.key)) {
+    panel.append(node("p", "Improvement spend · " + money(result.finances.improvementSpend) +
+      " · Cost of poor quality · " + money(result.finances.poorQualityCost)));
+  }
+  const comparisons = [];
+  if (metric.key === "onTimePercent" && result.staffing?.transferShifts) {
+    const without = coverageOmission(result, rounds);
+    if (without !== null) comparisons.push(transferComparison(round, without));
+  }
+  for (const [id, omitted] of omissions) {
+    if (!omitted) continue;
+    const [timing, category] = id.split(".");
+    const source = rounds[index - Number(timing === "applied")];
+    if (category === "training" && source.decision.trainingFocus === "cross-training") continue;
+    const effect = modeledContribution(round, omitted, timing, category, source.decision)
+      .find(entry => entry.metric === metric);
+    if (!effect) continue;
+    comparisons.push(`Q${quarter} without the Q${source.quarter} ${trainingName(category, source.decision)} effect · ${metric.format(metric.value(omitted))}. Modeled change · ${effect.value}.`);
+  }
+  if (comparisons.length) panel.append(node("h4", "Modeled effects · compare separately"),
+    ...comparisons.map(text => node("p", text)));
+  const insight = learningInsights[metric.label];
+  panel.append(teamLink(`Explore ISO 9001 · ${insight.number} ${insight.title}`, "topic-" + metric.key));
+  panel.hidden = false;
+  panel.focus();
+}
+
+function reviewOverview(rounds, index, performance, financialSummary, omittedResults) {
+  const { result } = rounds[index];
+  const previous = rounds[index - 1];
+  const panel = node("section", undefined, "panel");
+  panel.id = "metric-detail";
+  panel.tabIndex = -1;
+  panel.hidden = true;
+  function trigger(metric) {
+    const button = measureHeading("button", metric);
+    button.type = "button";
+    button.dataset.metric = metric.key;
+    button.setAttribute("aria-controls", panel.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      for (const other of element("selected-result").querySelectorAll("[data-metric]")) {
+        other.setAttribute("aria-expanded", "false");
+      }
+      if (expanded) {
+        panel.hidden = true;
+        return;
+      }
+      button.setAttribute("aria-expanded", "true");
+      renderMetric(panel, metric, rounds, index, omittedResults);
+      panel.scrollIntoView({ block: "start" });
+    });
+    return button;
+  }
+  function changeLabel(metric) {
+    const change = metric.value(result) - (previous ? metric.value(previous.result) : metric.baseline);
+    const lower = metric.format === ppm || metric.key === "poorQualityCost";
+    const meaning = !Number(fixed(change)) ? "Unchanged" : (change < 0) === lower ? "Improved" : "Worse";
+    return node("small", `${meaning} · ${metricDelta(metric, change)} vs ${previous ? "Q" + previous.quarter : "baseline"}`, meaning.toLowerCase());
+  }
+  performance.classList.add("result-metrics");
+  for (const tile of performance.children) {
+    const metric = trendMetrics.find(m => m.label === tile.firstChild.textContent.split(" (")[0]);
+    tile.firstChild.replaceChildren(trigger(metric));
+    tile.lastChild.textContent = metric.format === productivity
+      ? fixed(metric.value(result)) + " tx/hour" : metric.format(metric.value(result));
+    if (metric.format === productivity) tile.lastChild.setAttribute("aria-label", productivity(metric.value(result)));
+    tile.lastChild.append(node("br"), changeLabel(metric));
+  }
+  const profit = trendMetrics.find(m => m.key === "operatingProfit");
+  const grid = node("div", undefined, "overview-cards profit-review");
+  const chart = node("section", undefined, "profit-chart");
+  const heading = node("h3");
+  heading.append(trigger(profit));
+  chart.append(heading, node("strong", money(profit.value(result))), changeLabel(profit),
+    trendChart(profit, rounds.slice(0, index + 1), index).querySelector("canvas"));
+  const finance = node("section", undefined, "finance-review");
+  finance.append(node("h4", "Financial summary"), financialSummary);
+  grid.append(chart, finance);
+  const links = node("div", undefined, "review-links");
+  const sources = new Map();
+  for (const id of result.explanations) {
+    const [timing, category] = id.split(".");
+    if (!["immediate", "applied", "scheduled"].includes(timing)) continue;
+    const source = timing === "applied" ? previous : rounds[index];
+    sources.set(purchaseKey(source, category), purchaseLink(source, category));
+  }
+  // A retained purchase is reviewable even when the quarter had no shortage.
+  for (const source of rounds.slice(0, index)) {
+    if (!isProfessional(result) || source.decision.trainingFocus !== "cross-training") continue;
+    const direction = source.decision.trainingDirection;
+    const added = rounds[source.quarter].result.coverage[direction] - source.result.coverage[direction];
+    if (!added && source.quarter + 1 !== quarter) continue;
+    sources.set(purchaseKey(source, "training"), purchaseLink(source, "training"));
+  }
+  links.append(node("strong", "Investment History"), ...sources.values(),
+    teamLink("All purchases through Q" + rounds.at(-1).quarter, "team-block-history"));
+  return { panel, grid, links };
+}
+
 function showSelectedRound(rounds) {
   const index = reviewQuarter.selectedIndex;
   const round = rounds[index];
@@ -1169,13 +1424,20 @@ function showSelectedRound(rounds) {
   title.id = "selected-result-title";
   const performance = facts(performanceRows(round.result.kpis, true), node("dl", undefined, "overview-cards"));
   const financialRows = financeRows(round.result.finances);
-  const financialSummary = facts(financialRows.filter(([label]) => label !== "Remaining spending authority"),
-    node("dl", undefined, "overview-cards"));
+  const financialSummary = facts(financialRows.filter(([label]) => label !== "Remaining spending authority"));
   const omittedResults = new Map(round.result.explanations
     .filter((id) => /^(immediate|applied)\./.test(id))
     .map((id) => [id, resultWithoutInvestment(round, previous, ...id.split("."))]));
   const explanation = explainPerformance(round, previous, omittedResults);
 
+  const insights = disclosure("ISO 9001 Learning Insights", learningReview(round, previous, history));
+  insights.id = "team-insights";
+  insights.tabIndex = -1;
+  insights.querySelectorAll(".learning-links > li").forEach((topic, i) => {
+    topic.id = "topic-" + trendMetrics[i].key;
+    topic.tabIndex = -1;
+  });
+  const overview = reviewOverview(rounds, index, performance, financialSummary, omittedResults);
   const map = disclosure("Decision-to-outcome map");
   if (round.quarter === 1) {
     appendOpeningOutcomeMap(map, round);
@@ -1186,18 +1448,18 @@ function showSelectedRound(rounds) {
   appendInvestmentEffects(map, round, previous, omittedResults, history);
   detail.replaceChildren(
     title,
-    node("h4", "Performance summary", "overview-heading"),
     performance,
+    overview.panel,
+    overview.grid,
     ...(explanation ? [explanation] : []),
     ...(round.result.issue ? [eventResult(round.result, history)] : []),
-    node("h4", "Financial impact", "overview-heading"),
-    financialSummary,
+    overview.links,
     disclosure("Submitted investment blocks", decisionFacts(round.decision),
       node("p", `Improvement spend: ${money(round.result.finances.improvementSpend)}`)),
     map,
     disclosure("Observed outcomes", compareOutcomes(round, previous)),
     disclosure("Financial results", facts(financialRows)),
-    disclosure("ISO 9001 Learning Insights", learningReview(round, previous, history)),
+    insights,
   );
 }
 
@@ -1226,9 +1488,11 @@ function appendOpeningOutcomeMap(detail, { decision, result }) {
   }
 }
 
+let pinnedReview = false;
 function showTeamTrends(rounds = []) {
   element("team-trends").hidden = rounds.length === 0;
   if (!rounds.length) {
+    pinnedReview = false;
     reviewQuarter.replaceChildren();
     element("trend-charts").replaceChildren();
     element("selected-result").replaceChildren();
@@ -1236,7 +1500,7 @@ function showTeamTrends(rounds = []) {
     return;
   }
   const priorSelection = reviewQuarter.value;
-  const wasBrowsing = priorSelection && priorSelection !== reviewQuarter.lastElementChild?.value;
+  const wasBrowsing = pinnedReview;
   const options = rounds.map(({ quarter }) => {
     const option = node("option", `Quarter ${quarter}`);
     option.value = String(quarter);
@@ -1627,10 +1891,49 @@ async function loadWorkbook() {
 }
 
 const menu = element("menu-toggle");
-menu.setAttribute("aria-expanded", String(matchMedia("(min-width: 768px)").matches));
+const nav = menu.closest("nav");
+const wide = matchMedia("(min-width: 768px)");
+function measureNav() {
+  const height = nav.classList.contains("team-nav") ? nav.offsetHeight : 0;
+  document.documentElement.style.setProperty("--team-nav-height", height + "px");
+}
+new ResizeObserver(measureNav).observe(nav);
+function resetMenu() {
+  const focused = document.activeElement;
+  menu.setAttribute("aria-expanded", String(wide.matches));
+  nav.scrollTop = 0;
+  if (!wide.matches && sessionLinks.includes(focused)) menu.focus();
+  if (wide.matches && focused === menu) nav.querySelector("[aria-current]")?.focus();
+  measureNav();
+}
+wide.addEventListener("change", () => {
+  if (nav.classList.contains("team-nav")) resetMenu();
+});
+resetMenu();
 menu.addEventListener("click", () => {
   menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
 });
+nav.addEventListener("keydown", event => {
+  if (nav.classList.contains("team-nav") && !wide.matches && event.key === "Escape") {
+    resetMenu();
+    menu.focus();
+  }
+});
+nav.addEventListener("focusout", event => {
+  if (nav.classList.contains("team-nav") && !wide.matches && event.relatedTarget && !nav.contains(event.relatedTarget)) resetMenu();
+});
+
+function visitTeamSection(target) {
+  if (!target || target.closest("[hidden]")) return;
+  const section = target.closest("#team-insights, #team-block-history, #team-trends, #team");
+  if (!section) return;
+  if (section.tagName === "DETAILS") section.open = true;
+  currentDestination("#" + section.id);
+  resetMenu();
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
+
 function currentDestination(hash = location.hash) {
   const active = sessionLinks.find(link => !link.hidden && link.hash === hash) ?? sessionLinks.find(link => !link.hidden);
   menu.hidden = !active;
@@ -1641,6 +1944,7 @@ function currentDestination(hash = location.hash) {
 }
 const navigationIcons = {
   "#team": "M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4M8 17v4",
+  "#team-insights": "M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3z M12 7v14",
   "#team-trends": "M3 3v18h18M7 15l5-6 4 3 5-7",
   "#team-block-history": "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v6l4 2",
   "#instructor": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -1651,7 +1955,12 @@ for (const link of sessionLinks) {
   const icon = svgNode("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
   icon.append(svgNode("path", { d: navigationIcons[link.hash] }));
   link.prepend(icon);
-  link.addEventListener("click", () => currentDestination(link.hash));
+  link.addEventListener("click", event => {
+    currentDestination(link.hash);
+    if (snapshot?.role !== "team") return;
+    if (window !== window.top) event.preventDefault();
+    visitTeamSection(element(link.hash.slice(1)));
+  });
 }
 
 let review = null;
@@ -1668,6 +1977,10 @@ function render(state) {
   if (JSON.stringify(previous) === JSON.stringify(state)) return;
   closeReview();
   const instructor = state.role === "instructor";
+  nav.classList.toggle("team-nav", !instructor);
+  if (!previous && !instructor) resetMenu();
+  menu.textContent = instructor ? "Menu" : "Team navigation";
+  nav.setAttribute("aria-label", instructor ? "Session navigation" : "Team navigation");
   const setup = state.phase === "setup";
   const phase = state.phase === "resolved" ? "Awaiting publication" : "Open for decisions";
   element("phase").textContent = setup ? "Session setup" : state.phase === "complete"
@@ -1715,7 +2028,7 @@ function render(state) {
   for (const detail of details) detail.open = open.has(detail.firstChild.textContent);
   privateRounds.replaceChildren(...details);
   element("private-results").hidden = details.length === 0;
-  for (const link of sessionLinks) link.hidden = element(link.hash.slice(1)).hidden;
+  for (const link of sessionLinks) link.hidden = element(link.hash.slice(1))?.hidden ?? true;
   element("admission").hidden = true;
   element("session").hidden = false;
   element("sign-out").hidden = false;
@@ -1732,6 +2045,7 @@ function clearIssued() {
 
 function signOut() {
   credential = null;
+  if (nav.classList.contains("team-nav")) resetMenu();
   sessionGeneration++;
   closeReview();
   needsRefresh = false;
@@ -1909,7 +2223,10 @@ window.addEventListener("hashchange", () => {
   if (location.hash !== workbookLink.hash) setWorkbookOpen(false);
 });
 reviewQuarter.addEventListener("change", () => {
-  if (snapshot?.role === "team" && snapshot.rounds.length) showSelectedRound(snapshot.rounds);
+  if (snapshot?.role === "team" && snapshot.rounds?.length) {
+    pinnedReview = true;
+    showSelectedRound(snapshot.rounds);
+  }
 });
 form.addEventListener("input", () => {
   if (review && !sending) closeReview();

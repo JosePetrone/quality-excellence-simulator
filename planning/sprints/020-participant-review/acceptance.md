@@ -1,0 +1,7 @@
+# Sprint 020 acceptance
+
+1. Sticky tab-like team links for Decision Center, Results, Investment History and published ISO Insights, preserve anchors, current state, keyboard, focus and return paths. Team navigation below 768, collapse on entry. Exercise Full, focused Cedar/Maple after Q2, scroll, resize repeatedly, intact draft.
+2. Published selector independent of play, six KPI tiles, profit trend and finance summary, all chart tables and metric details with events and learning links. Keep baseline/prior, submitted blocks, opening/later maps, feedback, private details, shared scores, empty and terminal states.
+3. History totals by category and quarter, quantities, unit costs, zeros, immediate/scheduled/lasting and unused effects, freezes and beyond-session, bidirectional context links to published effects. Label omitted effect and quarter. Cedar Q3 87→85% vs 83 without transfer, second fixture without transfer 85 vs without process 83. Profit $35k→55k vs $5k process benefit, margin +4 percentage points.
+4. Preserve both teams, instructor isolation, publication, workbook/debrief, seven topics, legacy and configured modes, first/final, freeze, recovery and deterministic four-scenario parity with 019.
+5. Evidence per specification A01–08 including palettes, contrast, keyboard, chart alternatives, 320/768/1280/1920, text 200%, zoom 400%, blocked storage, assistive tech. Record unavailable checks honestly. Update coverage with evidence and standard close-out after inspection.

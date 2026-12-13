@@ -1,6 +1,6 @@
 # QualityEdge UI coverage from baseline bcf4f34
 
-77 rows. A shared, D participant decisions, R participant review, I instructor, W workbook, F debrief, S standalone, O offline. Builder owns migration and evidence, Architect inspects. Owner decides historical scope. Each row inherits specification A01–A08, both palettes, System, keyboard and reflow. Sprint 019 evidence below covers its first 32 rows. Later rows remain pending even where regression tests touch them. Baseline suites 010–012 and 015–018, 39 Node tests, standalone six quarters and four replay walkthroughs. Baseline checks do not certify every state.
+77 rows. A shared, D participant decisions, R participant review, I instructor, W workbook, F debrief, S standalone, O offline. Builder owns migration and evidence, Architect inspects. Owner decides historical scope. Each row inherits specification A01–A08, both palettes, System, keyboard and reflow. Sprint 020 adds 15 participant rows to the original 32. Later rows remain pending even where regression tests touch them. Baseline suites 010–012 and 015–018, 39 Node tests, standalone six quarters and four replay walkthroughs. Baseline checks do not certify every state.
 
 | ID | Source | Trigger and behavior to preserve or add | Target task | Sprint | Evidence and status |
 |---|---|---|---|---|---|
@@ -9,7 +9,7 @@
 | A03 | pilot.html, pilot-view.js render/request | Invalid expired revoked access | Shell and feedback | 019 | Migrated · 017 and 019 live · invalid, revoked, delayed workbook |
 | A04 | pilot.html, pilot-view.js render/request | Refresh authorized session | Shell and feedback | 019 | Migrated · 019 live · reload and existing authorization |
 | A05 | pilot.html, pilot-view.js render/request | Sign out and clear | Shell and feedback | 019 | Migrated · 010, 017 and 019 live · role change, workbook and recorded choice cleared |
-| A06 | pilot.html, pilot-view.js render/request | Role anchors and compact menu | Shell and feedback | 019 | Migrated · 017 and 019 replay · return, menu keyboard, Results current |
+| A06 | pilot.html, pilot-view.js render/request | Role anchors and compact menu | Shell and feedback | 019, 020 | Migrated · 017 and 019 replay · return, menu keyboard, Results current · 020 Full and focused team links, resize and draft return |
 | A07 | pilot.html, pilot-view.js render/request | Identity phase progress | Shell and feedback | 019 | Migrated · 010, 011, 018 and 019 · alias, quarter, phase and setup lock |
 | A08 | pilot.html, pilot-view.js render/request | Poll pending duplicate guard | Shell and feedback | 019 | Migrated · 016 and 019 live · duplicate confirm during lost response |
 | A09 | pilot.html, pilot-view.js render/request | Interruption reconnect | Shell and feedback | 019 | Migrated · 016 and 019 live · reconnect, no re-post after successful write |
@@ -32,23 +32,23 @@
 | D14 | pilot-view.js showTeam/updateTrainingControls | Terminal timing | Decision Center | 019 | Migrated · 019 replay and Node · last training warning, terminal freeze and publication |
 | D15 | pilot-view.js showTeam/updateTrainingControls | Editable review | Decision Center | 019 | Migrated · 019 live · keyboard review, edit, return, confirm and stale rejection |
 | D16 | pilot-view.js showTeam/updateTrainingControls | Submit recorded and waiting | Decision Center | 019 | Migrated · 016, 018 and 019 live · recorded, waiting, unpublished and reconnect |
-| R01 | pilot-view.js showSelectedRound/showTeamTrends | Unpublished empty | Results and history | 020 | Pending |
-| R02 | pilot-view.js showSelectedRound/showTeamTrends | Review quarter | Results and history | 020 | Pending |
-| R03 | pilot-view.js showSelectedRound/showTeamTrends | Overview | Results and history | 020 | Pending |
-| R04 | pilot-view.js showSelectedRound/showTeamTrends | Plots and data | Results and history | 020 | Pending |
-| R05 | pilot-view.js showSelectedRound/showTeamTrends | Observed comparisons | Results and history | 020 | Pending |
-| R06 | pilot-view.js showSelectedRound/showTeamTrends | Financial breakdown | Results and history | 020 | Pending |
-| R07 | pilot-view.js showSelectedRound/showTeamTrends | Submitted blocks | Results and history | 020 | Pending |
-| R08 | pilot-view.js showSelectedRound/showTeamTrends | Opening map | Results and history | 020 | Pending |
-| R09 | pilot-view.js showSelectedRound/showTeamTrends | Later maps | Results and history | 020 | Pending |
-| R10 | pilot-view.js showSelectedRound/showTeamTrends | Latest feedback | Results and history | 020 | Pending |
-| R11 | pilot-view.js showSelectedRound/showTeamTrends | Quarterly purchases | Results and history | 020 | Pending |
-| R12 | pilot-view.js showSelectedRound/showTeamTrends | Scheduled retained unused | Results and history | 020 | Pending |
-| R13 | pilot-view.js showSelectedRound/showTeamTrends | Private nested results | Results and history | 020 | Pending |
-| R14 | pilot-view.js showSelectedRound/showTeamTrends | Shared scores | Results and history | 020 | Pending |
+| R01 | pilot-view.js showSelectedRound/showTeamTrends | Unpublished empty | Results and history | 020 | Migrated · 020 live · first resolution hidden |
+| R02 | pilot-view.js showSelectedRound/showTeamTrends | Review quarter | Results and history | 020 | Migrated · 020 replay · Q1 selection during Q3 |
+| R03 | pilot-view.js showSelectedRound/showTeamTrends | Overview | Results and history | 020 | Migrated · 020 replay · KPI and profit details |
+| R04 | pilot-view.js showSelectedRound/showTeamTrends | Plots and data | Results and history | 020 | Migrated · 011, 018, 020 · plotted values and tables |
+| R05 | pilot-view.js showSelectedRound/showTeamTrends | Observed comparisons | Results and history | 020 | Migrated · 015, 020 · prior and baseline vs omissions |
+| R06 | pilot-view.js showSelectedRound/showTeamTrends | Financial breakdown | Results and history | 020 | Migrated · 015, 020 · finance summary and profit |
+| R07 | pilot-view.js showSelectedRound/showTeamTrends | Submitted blocks | Results and history | 020 | Migrated · 010, 012 · submitted choices and blocks |
+| R08 | pilot-view.js showSelectedRound/showTeamTrends | Opening map | Results and history | 020 | Migrated · 011 · opening breakdown |
+| R09 | pilot-view.js showSelectedRound/showTeamTrends | Later maps | Results and history | 020 | Migrated · 012, 016, 020 · delayed effects and transfers |
+| R10 | pilot-view.js showSelectedRound/showTeamTrends | Latest feedback | Results and history | 020 | Migrated · 012, 016 and showInvestmentFeedback source · latest published round |
+| R11 | pilot-view.js showTeamBlockHistory/purchaseEffects | Quarterly purchases | Results and history | 020 | Migrated · 012, 020 · totals, unit cost, zero rows, linked quarters |
+| R12 | pilot-view.js showTeamBlockHistory/purchaseEffects | Scheduled retained unused | Results and history | 020 | Migrated · 018, 020 · retained coverage, freeze and session end, unused branch inspected |
+| R13 | pilot-view.js showSelectedRound/showTeamTrends | Private nested results | Results and history | 020 | Migrated · 010, 016, 020 · team-only rounds and sign-out |
+| R14 | pilot-view.js showSelectedRound/showTeamTrends | Shared scores | Results and history | 020 | Migrated · 011, 020 · publication and shared alias/QES projection |
 | R15 | pilot-view.js showSelectedRound/showTeamTrends | Seven learning topics | Learning Insights | 021 | Pending |
 | R16 | pilot-view.js showSelectedRound/showTeamTrends | Clauses evidence and reflections | Learning Insights | 021 | Pending |
-| R17 | pilot-view.js showSelectedRound/showTeamTrends | Terminal review | Results and history | 020 | Pending |
+| R17 | pilot-view.js showSelectedRound/showTeamTrends | Terminal review | Results and history | 020 | Migrated · 018, 020 · terminal history and bounded selector |
 | I01 | pilot-view.js showInstructor/render | Complexity and duration | Setup form | 019 | Migrated · 019 replay and 018 Node · all four combinations |
 | I02 | pilot-view.js showInstructor/render | Professional setup guidance | Setup form | 019 | Migrated · 019 live · keyboard complexity selection and briefing |
 | I03 | pilot-view.js showInstructor/render | Start and lock | Setup form | 019 | Migrated · 018 and 019 live · rejected start, retained setting, start and lock |
@@ -72,7 +72,7 @@
 | S01 | participant-view.js | Opening disruption | Standalone forms | 023 | Pending |
 | S02 | participant-view.js | Spend and validation | Standalone forms | 023 | Pending |
 | S03 | participant-view.js | Results continue completion reset | Standalone forms | 023 | Pending |
-| O01 | generate-sprint-018-demo.mjs → generate-sprint-019-demo.mjs and docs/demo | Outer startup and frames | Shared appearance | 019 | Migrated · 019 replay · before paint, blocked storage, restart, three frames |
+| O01 | generate-sprint-018-demo.mjs → generate-sprint-019-demo.mjs → generate-sprint-020-demo.mjs and docs/demo | Outer startup and frames | Shared appearance | 019, 020 | Migrated · 019 replay · before paint, blocked storage, restart, three frames · 020 Full and focused team links, resize and draft return |
 | O02 | generate-sprint-018-demo.mjs and docs/demo | Four replay paths | Replay toolbar | 023 | Pending |
 | O03 | generate-sprint-018-demo.mjs and docs/demo | Previous next restart and terminal | Replay toolbar | 023 | Pending |
 | O04 | generate-sprint-018-demo.mjs and docs/demo | Focus roles | Replay toolbar | 023 | Pending |
@@ -82,18 +82,18 @@
 | O08 | generate-sprint-018-demo.mjs and docs/demo | Untracked playthrough | Replay toolbar | 023 | Owner scope pending |
 | O09 | generate-sprint-018-demo.mjs and docs/demo | Print and constrained displays | Replay toolbar | 023 | Pending |
 
-## Sprint 019 evidence key
+## Evidence through Sprint 020
 
 Numbers refer to Chrome suites under tests. [010](../tests/sprint-010-browser.mjs), [011](../tests/sprint-011-browser.mjs), [012](../tests/sprint-012-browser.mjs), [015](../tests/sprint-015-browser.mjs), [016](../tests/sprint-016-browser.mjs), [017](../tests/sprint-017-browser.mjs), [018](../tests/sprint-018-browser.mjs) and [019](../tests/sprint-019-browser.mjs) use disposable local sessions or recorded synthetic scenarios. The new suite separates live and replay checks. Node evidence comes from [setup and scenario tests](../tests/sprint-018.test.ts) and [replay, freeze and comparison tests](../tests/sprint-019.test.ts). The migration count includes rows with a tested path and supplementary source inspection. It does not mean every permutation has been exercised.
 
-| Role or mode | Discovered | Migrated | With 019 verification evidence | Blocked migration | Remaining |
+| Role or mode | Discovered | Migrated | With verification evidence | Blocked migration | Remaining |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Shared | 12 | 12 | 12 | 0 | 0 |
-| Participant | 33 | 16 | 16 | 0 | 17 |
+| Participant | 33 | 31 | 31 | 0 | 2 |
 | Instructor including workbook and debrief | 20 | 3 | 3 | 0 | 17 |
 | Standalone | 3 | 0 | 0 | 0 | 3 |
 | Offline | 9 | 1 | 1 | 0 | 8 |
-| Total | 77 | 32 | 32 | 0 | 45 |
+| Total | 77 | 47 | 47 | 0 | 30 |
 
 The Builder used the shared appearance script, pilot styles, header, navigation, forms, status and disclosure patterns. The replay embeds these components. A01–A08 below refer to the accessibility specification, separately from the shared A rows above.
 
@@ -101,3 +101,11 @@ The Builder used the shared appearance script, pilot styles, header, navigation,
 - **A04–A05.** Automated checks cover both palettes in the focused Cedar replay at 320, 768, 1280 and 1920 CSS pixels and 200% text. The 320 case approximates 400% zoom from 1280. Forced colors, reduced motion and print use media emulation. Startup checks observe theme at body insertion, opposite OS, explicit override, System, blocked storage and reload. Chart, selection, disclosure and input state stay in place. The suite writes qe019-opening and qe019-decision PNGs in both palettes under the system temporary directory.
 - **A06–A08.** The four recorded scenario objects are compared with Sprint 018, including role snapshots and event order. Separate tests cover terminal freeze and omission effects. Chrome exercises the seven mapped topics in both palettes, clause text, questions, quarter context and protected workbook paths. Detailed secondary redesign is deferred.
 - **Visual and release checks.** The Builder visually inspected generated Light and Dark Cedar Q4 captures. Native zoom, physical print, screen reader, independent human keyboard testing and the live facilitated rehearsal remain open for the owner and instructor. Automated evidence is sampled across states. It does not establish WCAG conformance. Historical scope remains with the owner.
+
+## Sprint 020 evidence
+
+[Chrome](../tests/sprint-020-browser.mjs) and [Node](../tests/sprint-020.test.ts) supplement the earlier suites. R15 and R16 remain planned for 021. A06 and O01 retain one count each.
+
+- A01–03. Sampled text contrast at least 6.07 to 1 on new surfaces. Chrome used Enter, checked destination focus below the menu and verified seven chart tables. Real screen reader and human keyboard checks remain open.
+- A04–05. Focused replay in both themes at 320, 768, 1280 and 1920 CSS pixels plus doubled text, blocked storage and theme continuity. Live resizing crossed 768 repeatedly. Narrow width approximates zoom. Native 400% remains open.
+- A06–08. Four recordings equal 019. Real-server alternate omissions, role changes and unpublished states complement the replay. Seven topic destinations, clause mappings and protected workbook regressions remain covered. A later snapshot can reset the highlighted section.

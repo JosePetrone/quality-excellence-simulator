@@ -829,6 +829,161 @@ progress::-moz-progress-bar { background: var(--cyan); }
   .targeted-controls { padding-inline: .5rem; }
   #decision-performance-values { grid-template-columns: minmax(0, 1fr); }
 }
+/* Keep the full target visible below the team links, including after text zoom. */
+:root { scroll-padding-block-start: calc(var(--team-nav-height, 0px) + .5rem); }
+.session-nav.team-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-block-size: 50dvh;
+  overflow-y: auto;
+  box-shadow: 0 3px 8px #081e3e24;
+}
+.team-nav a[aria-current] { color: var(--cyan); }
+.team-nav a:focus-visible { outline-offset: -3px; }
+@media (width < 768px) {
+  .team-nav { padding-block: .375rem; }
+  .team-nav #menu-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+  }
+}
+.team-nav #menu-toggle::after, .purchase-toggle::after {
+  content: "";
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+.team-nav #menu-toggle[aria-expanded="true"]::after,
+.purchase-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+
+/* Published quarter review */
+#team-trends > h1, #team-trends > .quarter-control {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0 0 1rem;
+}
+#team-trends > h1 { margin-inline-end: 1rem; }
+.published-badge, .result-metrics small {
+  display: inline-block;
+  padding: .125rem .5rem;
+  border-radius: .375rem;
+  font-weight: 650;
+}
+.result-metrics .unchanged { color: var(--muted); background: var(--support); }
+.published-badge, .result-metrics .improved { color: var(--positive); background: var(--positive-bg); }
+.result-metrics .worse { color: var(--adverse); background: var(--adverse-bg); }
+#selected-result > h2, #metric-detail > :first-child { margin-top: 0; }
+.result-metrics, .history-totals {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 0 1rem;
+}
+.result-metrics > div, .history-totals > div {
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--soft);
+}
+.result-metrics > div { position: relative; text-align: center; }
+.result-metrics > div:has(button:hover, button:focus-visible) {
+  border-color: var(--primary);
+  background: var(--support);
+}
+.result-metrics dt { font-size: .875rem; }
+.result-metrics button[data-metric] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: 0;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--primary);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.result-metrics button::after { content: ""; position: absolute; inset: 0; }
+.result-metrics dd, .history-totals dd {
+  margin: .375rem 0;
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  line-height: 1.25;
+  font-weight: 750;
+}
+.result-metrics dd { text-align: center; }
+#metric-detail { border-inline-start: .25rem solid var(--primary); }
+.profit-review, .purchase-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.profit-chart, .finance-review, .modeled-impact {
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  padding: 1rem;
+  background: var(--soft);
+}
+.profit-chart {
+  --focus: var(--cyan);
+  background: var(--navy);
+  color: white;
+}
+.profit-chart strong { display: block; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.profit-chart canvas { display: block; width: 100%; max-width: 32rem; height: auto; margin: .5rem auto; }
+.profit-chart button { background: var(--chrome); color: var(--cyan); border-color: currentColor; }
+.finance-review h4, .purchase-row h4 { margin: 0; font-size: 1.125rem; }
+.finance-review .facts { margin: .5rem 0 0; }
+.review-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+:is(.review-links, .purchase-row) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+
+/* Investment history */
+#team-block-history > summary { font-size: 1.5rem; }
+.history-totals dt { color: var(--emphasis); font-weight: 650; }
+.history-totals > div:last-child { background: var(--support); }
+.purchase-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  margin: .5rem 0;
+  text-align: left;
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--control-border);
+}
+.purchase-toggle[aria-expanded="true"], button.purchase-toggle:hover:not(:disabled) {
+  color: var(--primary);
+  border-color: currentColor;
+  background: var(--support);
+}
+.purchase-row { padding: .75rem 0; border-bottom: 1px solid var(--divider); }
+.purchase-row p { margin: .375rem 0; }
+.modeled-impact { font-size: .9375rem; }
+.empty-purchase { color: var(--muted); }
+@media (width < 1200px) {
+  .result-metrics, .history-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width < 768px) {
+  .result-metrics, .history-totals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .profit-review, .purchase-row { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; animation: none; transition: none; }
 }
@@ -838,7 +993,7 @@ progress::-moz-progress-bar { background: var(--cyan); }
   progress { appearance: auto; }
   .debrief-chart :is(polyline, rect, line) { stroke: CanvasText; }
   .debrief-chart :is(circle, text) { fill: CanvasText; }
-  .trend-card canvas { forced-color-adjust: none; background: #102b54; }
+  .profit-chart canvas, .trend-card canvas { forced-color-adjust: none; background: #102b54; }
 }
 @media print {
   :root, :root[data-theme] { color-scheme: light !important; background: white; }
@@ -849,7 +1004,7 @@ progress::-moz-progress-bar { background: var(--cyan); }
   .results-table { overflow: visible; }
   .results-table table { min-width: 0; }
   .results-table :is(td, th) { white-space: normal; padding: .25rem; }
-  .trend-card canvas { background: black !important; filter: invert(1); }
+  .profit-chart canvas, .trend-card canvas { background: black !important; filter: invert(1); }
   .trend-card, .debrief-chart, .input-row { break-inside: avoid; }
   .debrief-chart :is(polyline, rect, line) { stroke: black; }
   .debrief-chart :is(circle, text) { fill: black; }

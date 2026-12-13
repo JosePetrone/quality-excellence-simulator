@@ -1,0 +1,6 @@
+# Sprint 020 blueprint
+
+Use shared pilot assets, semantic links, disclosures, existing simulation and authorized data. Keep selected review and purchase context in memory separate from decisions. Extend the 019 generator into 020, retaining recordings and distinguishing outer controls.
+
+## Flight evidence
+Critical. Private results and instructor content must remain gated. main 7ac025b at origin/main with unrelated untracked playthrough. serve-pilot.mjs → pilot-store.mjs snapshot filters published rounds by role, projects own decision/result and shared alias/qes → pilot-view.js showSelectedRound, showTeamBlockHistory and learningReview → DOM and replay frames. Resolved but unpublished must show no new result even after navigation. Clear state on signout, preserve workbook denial and stale response guards. Match trendMetrics by identity, use resolveQuarter via resultWithoutInvestment and coverageOmission with historical decisions and issue. Never add omissions. Verify examples in acceptance. Static nav in 400px Full frame and startup-only matchMedia leave menu expanded after pilot resize 1280→500. Listen across breakpoint, account for sticky height and focused targets. Discovery used recorded pilot responses, verify real server separately. Human accessibility and rehearsal remain open.

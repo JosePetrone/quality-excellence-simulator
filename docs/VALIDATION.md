@@ -232,3 +232,21 @@ git diff --check
 The local run passed 40 simulation, pilot and interface cases plus two workbook cases. All eight browser scripts exited 0 when run sequentially, using individual shell sessions after the combined shell received SIGTERM. Check exact scenario parity, terminal freeze with prior effects, and separate modeled omissions. In Cedar Q4, the prior margin went from 7% to 11%, a four-percentage-point change. Operating profit rose by $20,000. The process contribution is $5,000. A $10,000 process block leaves $120,000 in authority with $210,000 opening cash. One shift from B to A leaves one uncovered.
 
 The 019 Chrome script writes opening and decision captures for both palettes to the system temporary folder. See the [coverage register](../planning/UI-COVERAGE.md) for measured contrast, reflow, keyboard, appearance, recovery and disclosure checks. Screen reader, native zoom, human keyboard testing and live rehearsal are still open. The [Sprint 019 briefing](../planning/ARCHITECT_BRIEFING.md) records the independent review and outstanding compact menu advisory.
+
+## Sprint 020 participant review
+
+Use Node v24.22.3 with loopback access and CHROME_PATH and CODEX_PLAYWRIGHT_CORE set to local Chrome and the Playwright Core entry point. Run from the repository root under Bash. The browser scripts create temporary local sessions.
+
+```sh
+set -e
+for i in 1 2; do node scripts/generate-sprint-020-demo.mjs && sha256sum docs/demo/qualityedge-sprint-020-offline.html || exit 1; done
+node --test tests/simulation.test.ts tests/participant.test.ts tests/pilot.test.ts tests/sprint-{016,018,019,020}.test.ts
+node --test --test-isolation=none tests/sprint-015-workbook.test.ts
+for n in 017 018 019 020 010 011 012 015 016; do echo "Suite $n"; node tests/sprint-$n-browser.mjs || exit 1; done
+for f in src/pilot-view.js scripts/generate-sprint-020-demo.mjs tests/sprint-020{.test.ts,-browser.mjs}; do node --check "$f" || exit 1; done
+git diff --check
+```
+
+Compare both SHA-256 results. The [020 replay](demo/qualityedge-sprint-020-offline.html) should preserve all four 019 scenario records. The 020 browser suite produces qe020-results.png and qe020-history.png under /tmp. Inspect both. Verify a Q2 process purchase links to Q3, that the return link focuses the original purchase, and that an unsent edit survives navigating away and back.
+
+For manual follow-up use a physical keyboard, screen reader and native 400% zoom at 1280. Check the compact menu, announced quarter, metric units, disclosure states, chart tables and return focus. Observe both teams after Q2 without prompting them where to click. Record interventions before any invitation decision.

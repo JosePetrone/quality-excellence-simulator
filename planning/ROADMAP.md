@@ -27,8 +27,8 @@
 | 017 | In-app Instructor Workbook and participant design | done | Put coaching beside Session Control and clarify staffing, learning and trends. | |
 | 018 | Instructor setup and Professional scenarios | done | Let instructors choose length and complexity, teach lasting preparedness and spending trade-offs, and carry the approved demo refinements into the pilot. | |
 | 019 | Interface foundation | done | Theme the pilot and replay, complete decisions and setup. | Interface redesign |
-| 020 | Results and Investment History | planned | Trace performance and purchases. | Interface redesign |
-| 021 | Learning and Workbook | planned | Connect published evidence to protected coaching. | Interface redesign |
+| 020 | Participant Results, Investment History and persistent navigation | done | Trace performance and purchases. | Interface redesign |
+| 021 | Learning Insights, Instructor Workbook and pinned participant navigation | planned | Connect published evidence to protected coaching and give every collapsible participant section a named button. | Interface redesign |
 | 022 | Dashboard and Final Debrief | planned | Facilitate publication and comparative review. | Interface redesign |
 | 023 | Standalone and replay | planned | Reconcile accessibility, replay and remaining coverage. | Interface redesign |
 
