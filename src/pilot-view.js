@@ -563,8 +563,6 @@ function purchaseEffects(source, category, rounds) {
 function showTeamBlockHistory(rounds = []) {
   const section = element("team-block-history");
   const content = element("team-block-history-content");
-  const expanded = new Set([...content.querySelectorAll(".purchase-toggle[aria-expanded=true]")].map(button => button.id));
-  const initial = !content.childElementCount;
   section.hidden = rounds.length === 0;
   content.replaceChildren();
   if (!rounds.length) return;
@@ -586,8 +584,11 @@ function showTeamBlockHistory(rounds = []) {
       button.setAttribute("aria-expanded", String(open));
       body.hidden = !open;
     }
-    expand(expanded.has(button.id) || (initial && quarter === rounds.length));
-    button.addEventListener("click", () => expand(body.hidden));
+    expand(true);
+    button.addEventListener("click", () => {
+      expand(body.hidden);
+      updateSectionButton();
+    });
     if (result.freezeAction) body.append(node("p", "Budget freeze · " + freezeLabels[result.freezeAction.choice]), reviewLink(quarter));
     for (const [category] of categories) {
       const count = decision[category];
@@ -1928,11 +1929,14 @@ function clearWorkbook() {
   workbookContent.replaceChildren();
   workbookLink.hidden = true;
   workbookSection.hidden = true;
+  if (workbookReturn) workbookReturn.hidden = true;
   if (location.hash === workbookLink.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 
 function setWorkbookOpen(open) {
+  if (open && (snapshot?.role !== "instructor" || snapshot.phase === "setup" || !credential)) return;
   workbookSection.hidden = !open;
+  if (workbookReturn) workbookReturn.hidden = !open;
   if (!open) {
     // Keep coaching hints available to the same instructor. Re-hide answers on every return.
     for (const detail of workbookContent.querySelectorAll(".workbook-examples details, .workbook-training details, .workbook-grid .workbook-card details:nth-of-type(2)")) {
@@ -1993,7 +1997,7 @@ const menu = element("menu-toggle");
 const nav = menu.closest("nav");
 const wide = matchMedia("(min-width: 768px)");
 function measureNav() {
-  const height = nav.classList.contains("team-nav") ? nav.offsetHeight : 0;
+  const height = getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
   document.documentElement.style.setProperty("--team-nav-height", height + "px");
 }
 new ResizeObserver(measureNav).observe(nav);
@@ -2041,7 +2045,45 @@ track.addEventListener("focusin", event => exposePin(event.target));
 menu.addEventListener("click", () => exposePin(track.querySelector("[aria-current]")));
 new ResizeObserver(() => exposePin(track.querySelector("a:focus") ?? track.querySelector("[aria-current]"))).observe(track);
 
+// Pin IDs identify regenerated sections, including rounds and individual chart tables.
+// A closed ancestor hides its content visually but its children still participate.
+const sectionButton = element("team-sections");
+function teamSections() {
+  if (snapshot?.role !== "team" || snapshot.phase === "setup") return [];
+  return [...document.querySelectorAll(
+    ".session-workspace > details, #team-trends details, #private-rounds details, #team-block-history .purchase-toggle"
+  )].filter(item => !item.closest("[hidden]"));
+}
+function isExpanded(item) {
+  return item.matches("details") ? item.open : item.getAttribute("aria-expanded") === "true";
+}
+function sectionState() {
+  return new Map(teamSections().map(item => [item.id, isExpanded(item)]));
+}
+function applySectionState(saved) {
+  for (const item of teamSections()) {
+    const open = saved.get(item.id) ?? true;
+    if (item.matches("details")) item.open = open;
+    else if (open !== isExpanded(item)) item.click();
+  }
+  updateSectionButton();
+}
+function updateSectionButton() {
+  const sections = teamSections();
+  sectionButton.hidden = !sections.length;
+  sectionButton.textContent = sections.every(isExpanded) ? "Collapse sections" : "Expand sections";
+}
+sectionButton.addEventListener("click", () => {
+  const sections = teamSections();
+  const open = !sections.every(isExpanded);
+  applySectionState(new Map(sections.map(item => [item.id, open])));
+});
+document.querySelector(".session-workspace").addEventListener("toggle", event => {
+  if (event.target.matches("details")) updateSectionButton();
+}, true);
+
 function refreshPins(team) {
+  if (!team) sectionButton.hidden = true;
   const pins = new Map([...track.querySelectorAll("[data-pin]")].map(link => [link.hash, link]));
   if (team) {
     const targets = document.querySelectorAll(".session-workspace details, #selected-result [data-metric], .purchase-toggle");
@@ -2137,6 +2179,7 @@ function render(state) {
   if (JSON.stringify(previous) === JSON.stringify(state)) return;
   closeReview();
   const instructor = state.role === "instructor";
+  const savedSections = !instructor && previous?.alias === state.alias ? sectionState() : new Map();
   nav.classList.toggle("team-nav", !instructor);
   if (!previous && !instructor) resetMenu();
   menu.textContent = instructor ? "Menu" : "Team navigation";
@@ -2196,6 +2239,7 @@ function render(state) {
   snapshot = state;
   workbookLink.hidden = !instructor;
   refreshPins(!instructor);
+  if (!instructor) applySectionState(savedSections);
   currentDestination();
   if (!previous) element("session-title").focus();
 }
@@ -2384,10 +2428,14 @@ element("dismiss-credential").addEventListener("click", clearIssued);
 workbookLink.addEventListener("click", () => {
   if (snapshot?.role === "instructor" && snapshot.phase !== "setup") setWorkbookOpen(true);
 });
-element("workbook-return").addEventListener("click", () => {
+function returnToControl() {
+  if (!credential || snapshot?.role !== "instructor" || snapshot.phase === "setup" || workbookSection.hidden) return;
+  resetMenu();
   sessionLinks.find(link => link.hash === "#instructor").click();
   element("instructor").focus({ preventScroll: true });
-});
+}
+const workbookReturn = element("workbook-return");
+workbookReturn?.addEventListener("click", returnToControl);
 for (const link of sessionLinks) {
   if (link !== workbookLink) link.addEventListener("click", () => setWorkbookOpen(false));
 }
@@ -2399,8 +2447,10 @@ window.addEventListener("hashchange", () => {
 reviewQuarter.addEventListener("change", () => {
   if (snapshot?.role === "team" && snapshot.rounds?.length) {
     pinnedReview = true;
+    const savedSections = sectionState();
     showSelectedRound(snapshot.rounds);
     refreshPins(true);
+    applySectionState(savedSections);
     currentDestination();
   }
 });

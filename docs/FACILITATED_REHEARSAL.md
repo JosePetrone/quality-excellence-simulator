@@ -211,3 +211,9 @@ For a three-quarter practice run, allow about 10 minutes for the introduction, 1
 On separate team computers after Q2, ask each team to locate a purchase, compare its purchase and application quarters and return to a draft. Record any navigation assistance, including whether the selected destination survives a fresh snapshot. Ask for one observation, one decision and one source of evidence for a learning topic. Check keyboard, screen-reader announcements, focus and zoom on each role.
 
 On the instructor computer, record the unaided response before hints. Keep answers off the shared display and confirm worked examples close on return. Check instructor-only content stays unavailable to both teams and compare their published references with the final instructor review. Record interventions, timing and access failures separately from [offline owner review](../planning/ARCHITECT_BRIEFING.md#owner-walkthrough).
+
+## Sprint 023 checks before invitations
+
+After two publications, ask Cedar to close only one purchase and predict what **Expand sections** will do. Ask Maple to keep a different layout. Check that changes stay separate and each participant can read a chart table, keep a draft and return to the selected quarter. Record focus, announcements and any assistance with keyboard, screen reader and zoom.
+
+At the end of the workbook use the pinned **Return to Session Control** action. Check dashboard focus, closed answers on reopening and same-instructor staffing hint continuity. Verify role isolation on separate computers before sharing. Record human results separately from the synthetic replay and automated Chrome checks.

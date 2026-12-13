@@ -88,4 +88,4 @@ In Final Debrief, select the team and published quarter. Ask participants to fin
 
 ## Returning to the dashboard
 
-Use **Return to Session Control** at the top of the workbook before sharing your screen. Focus returns to the dashboard. Worked answers close on exit, including when opening Final Debrief. An authorized instructor can retain a staffing hint. After final publication, finish the discussion by asking each team to name a workplace action, its owner and a measure of success.
+Use **Return to Session Control** in the pinned instructor navigation before sharing your screen. In the [offline replay](demo/qualityedge-sprint-023-offline.html) it sits between Show Instructor Workbook and Show latest team results. It stays available as you scroll and is disabled when the workbook is closed. Focus returns to the dashboard. Worked answers close on exit, including when opening Final Debrief. An authorized instructor can retain a staffing hint. After final publication, finish the discussion by asking each team to name a workplace action, its owner and a measure of success.

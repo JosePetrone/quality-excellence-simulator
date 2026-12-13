@@ -4,15 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QualityEdge | Participant</title>
+  <script>
+    // The standalone server exposes only participant assets. Match the pilot preference before paint.
+    const appearanceKey = "qualityedge-appearance";
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    let preference = "system";
+    try {
+      const saved = localStorage.getItem(appearanceKey);
+      if (["light", "dark"].includes(saved)) preference = saved;
+    } catch { /* In-memory appearance still works. */ }
+    function applyTheme() {
+      document.documentElement.dataset.theme = preference === "system"
+        ? (systemTheme.matches ? "dark" : "light") : preference;
+    }
+    applyTheme();
+    systemTheme.addEventListener("change", applyTheme);
+    document.addEventListener("DOMContentLoaded", () => {
+      const selector = document.getElementById("appearance");
+      selector.value = preference;
+      selector.addEventListener("change", () => {
+        preference = selector.value;
+        applyTheme();
+        try { localStorage.setItem(appearanceKey, preference); } catch { /* Memory only. */ }
+      });
+    });
+  </script>
   <link rel="stylesheet" href="/participant.css">
 </head>
 <body>
-  <header class="masthead"><strong>QualityEdge</strong><span>Professional pilot · Team Cedar</span></header>
+  <a href="#title" class="skip">Skip to simulation</a>
+  <header class="masthead"><strong>QualityEdge</strong><span>Professional pilot · Team Cedar</span>
+    <label>Appearance <select id="appearance">
+      <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+    </select></label>
+  </header>
   <main>
     <p id="progress" class="progress"></p>
     <h1 id="title" tabindex="-1">Decision center</h1>
     <section id="decision" aria-labelledby="title">
-      <p id="disruption" class="notice">A service delay this quarter is expected to reduce on-time delivery and increase nonconforming transactions.</p>
+      <p id="disruption" class="notice"><strong>Opening disruption</strong> A service delay this quarter is expected to reduce on-time delivery and increase nonconforming transactions.</p>
       <dl id="budget" class="metrics"></dl>
       <form id="investments" novalidate>
         <fieldset>
@@ -20,9 +50,13 @@
           <p id="guidance"></p>
           <div id="inputs"></div>
         </fieldset>
-        <p class="total">Planned spend <output id="total"></output></p>
-        <p id="error" role="alert"></p>
-        <button type="submit">Resolve quarter</button>
+        <div class="summary">
+          <h2>Spending review</h2>
+          <p class="total">Planned spend <output id="total"></output></p>
+          <p class="total">Remaining authority <output id="remaining"></output></p>
+          <p id="error" role="alert"></p>
+          <button type="submit">Resolve quarter</button>
+        </div>
       </form>
     </section>
     <section id="results" aria-labelledby="title" hidden>

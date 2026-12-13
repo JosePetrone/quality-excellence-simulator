@@ -287,6 +287,8 @@ try {
   await inspectWidths(maple, "#trend-charts", "maple-trends");
   await inspectWidths(maple, ".learning-links", "maple-learning");
   const latestDetail = maple.locator("#private-rounds > details").first();
+  assert.ok(await latestDetail.evaluate(detail => detail.open));
+  await latestDetail.locator("summary").click();
   await latestDetail.locator("summary").click();
   assert.deepEqual(await latestDetail.locator(".result-group > h3").allTextContents(),
     ["Submitted investment blocks", "Performance", "Financial results", "Decision effects"]);

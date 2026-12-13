@@ -50,6 +50,8 @@ async function charts(frame, quarter) {
   assert.equal(await cards.count(), 7);
   for (const card of await cards.all()) {
     const disclosure = card.getByText("Chart data", { exact: true });
+    assert.equal(await disclosure.evaluate(el => el.parentElement.open), !frame.page);
+    if (await disclosure.evaluate(el => el.parentElement.open)) await disclosure.press("Enter");
     await disclosure.press("Enter");
     const table = card.locator("table");
     assert.ok(await table.isVisible());

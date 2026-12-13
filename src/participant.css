@@ -1,14 +1,14 @@
 :root {
-  --ink: #102247;
-  --page: #f1f6fd;
+  --ink: #10243e;
+  --page: #f3f6fb;
   --navy: #143256;
-  --muted: #445e7b;
+  --muted: #435671;
   --border: #c7d6e8;
-  --primary: #0055bd;
-  --support: #e0edfd;
+  --primary: #1255c5;
+  --support: #e5effc;
   --divider: #e3ebf6;
-  --control-border: #637e9e;
-  --focus: #0067db;
+  --control-border: #64748b;
+  --focus: #0755b5;
   font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
@@ -22,24 +22,24 @@ body { margin: 0; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .4rem 1rem;
-  padding: 1rem max(1rem, calc((100% - 54rem) / 2));
+  padding: 1rem max(1rem, calc((100% - 70rem) / 2));
   background: var(--navy);
   color: white;
 }
-main { width: min(54rem, calc(100% - 2rem)); margin: 2rem auto 4rem; }
+main { width: min(70rem, calc(100% - 2rem)); margin: 2rem auto 4rem; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1rem; line-height: 1.12; }
 h2 { font-size: 1.15rem; }
 .progress { margin-bottom: .35rem; font-weight: 650; color: var(--muted); }
 .notice { background: var(--support); padding: .8rem 1rem; border-left: .25rem solid var(--primary); }
 .metrics, .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
 .metrics > div, fieldset, .results-grid > section, .score {
-  background: white;
+  background: var(--panel, white);
   border: 1px solid var(--border);
   border-radius: .7rem;
   padding: 1rem;
   min-width: 0;
 }
-fieldset { margin: 1.25rem 0 0; }
+fieldset { margin: 0; }
 legend { font-weight: 700; padding: 0 .35rem; }
 #guidance { margin-top: 0; }
 dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
@@ -59,6 +59,50 @@ button:hover { background: var(--navy); }
 output, .score strong { font-weight: 750; }
 .score strong { font-size: 1.4rem; text-align: right; }
 .results-grid h2 { margin-top: 0; }
-#error { color: #9a251c; }
+#error { color: #a91d37; }
 #error:empty { margin: 0; }
 li + li { margin-top: .3rem; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b1424;
+  --ink: #f1f5fc;
+  --muted: #b8c9df;
+  --panel: #152238;
+  --primary: #1658cb;
+  --support: #203552;
+  --divider: #344a67;
+  --border: #435671;
+  --control-border: #8297b4;
+  --focus: #52d8ff;
+}
+:root[data-theme="dark"] #error { color: #ff9eac; }
+body { overflow-wrap: anywhere; }
+.skip { position: absolute; top: -10rem; background: var(--page); color: var(--ink); padding: .75rem; }
+.skip:focus { top: .25rem; left: .5rem; }
+.masthead { align-items: center; }
+.masthead strong { font-size: 1.25rem; margin-right: auto; }
+.masthead select { font: inherit; color: white; background: var(--navy); border: 1px solid #b8c9df; padding: .5rem; border-radius: .4rem; }
+.masthead :focus-visible { outline-color: #52d8ff; }
+.notice strong { display: block; }
+#investments { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.summary { background: var(--panel, white); border: 1px solid var(--border); padding: 1rem; border-radius: .7rem; margin-top: .75rem; }
+.summary h2 { margin: 0; }
+.summary button { width: 100%; }
+.input-row, .results-grid dl > div, .total, .score { flex-wrap: wrap; }
+input, select, button { min-height: 44px; max-width: 100%; }
+input { text-align: center; }
+output { font-variant-numeric: tabular-nums; }
+@media (max-width: 50rem) { #investments { grid-template-columns: minmax(0, 1fr); } }
+
+.input-row { align-items: center; }
+.input-row small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 5rem) 44px; gap: .375rem; max-width: 100%; }
+.stepper button { padding: 0; background: var(--support); color: var(--ink); border: 1px solid var(--control-border); }
+.stepper button:hover { border-color: var(--focus); }
+.stepper input { min-width: 0; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+@media print {
+  :root[data-theme] { --ink: black; --page: white; --panel: white; --muted: black; --support: white; color-scheme: light; }
+  .masthead label, button, .skip { display: none; }
+}

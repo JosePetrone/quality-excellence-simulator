@@ -24,8 +24,26 @@ const inputs = Object.entries(investmentLabels).map(([name, label]) => {
   caption.textContent = label;
   const input = document.createElement("input");
   Object.assign(input, { id: name, name, type: "number", min: "0", max: "5", step: "1", defaultValue: "0", required: true });
-  input.setAttribute("aria-describedby", "guidance");
-  row.append(caption, input);
+  const stepper = document.createElement("div");
+  stepper.className = "stepper";
+  function adjust(increase) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = increase ? "+" : "−";
+    button.setAttribute("aria-label", (increase ? "Increase " : "Decrease ") + label);
+    button.addEventListener("click", () => {
+      if (increase) input.stepUp();
+      else input.stepDown();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    return button;
+  }
+  stepper.append(adjust(false), input, adjust(true));
+  const cost = document.createElement("small");
+  cost.id = name + "-cost";
+  input.setAttribute("aria-describedby", "guidance " + cost.id + " error");
+  caption.append(cost);
+  row.append(caption, stepper);
   element("inputs").append(row);
   return input;
 });
@@ -43,8 +61,15 @@ function showMetrics(id, metrics) {
 }
 
 function displaySpend() {
+  for (const input of inputs) {
+    const timing = input.name === "complaints" ? "This quarter"
+      : participant.budget.quarter === QUARTERS ? "Beyond session" : "Next quarter";
+    element(input.name + "-cost").textContent = input.validity.valid
+      ? money(input.valueAsNumber * BLOCK_COST) + " · " + timing : "Invalid quantity";
+  }
   const valid = inputs.every((input) => input.validity.valid);
   const blocks = inputs.reduce((total, input) => total + input.valueAsNumber, 0);
+  element("remaining").value = valid ? money(participant.budget.authority - blocks * BLOCK_COST) : "—";
   element("total").value = valid ? money(blocks * BLOCK_COST) : "Enter valid block counts";
 }
 
@@ -98,6 +123,7 @@ function showResult(result) {
 
 element("guidance").textContent = `Choose 0 to 5 whole blocks per category. Each block costs ${money(BLOCK_COST)}.`;
 form.addEventListener("input", () => {
+  for (const input of inputs) input.removeAttribute("aria-invalid");
   element("error").textContent = "";
   displaySpend();
 });
@@ -106,13 +132,17 @@ form.addEventListener("submit", (event) => {
   const invalid = inputs.find((input) => !input.validity.valid);
   if (invalid) {
     element("error").textContent = errors["invalid-blocks"];
+    invalid.setAttribute("aria-invalid", "true");
     invalid.focus();
     return;
   }
   const decision = Object.fromEntries(inputs.map((input) => [input.name, input.valueAsNumber]));
   const outcome = participant.submit(decision);
   if (outcome.ok) showResult(outcome.result);
-  else element("error").textContent = errors[outcome.error];
+  else {
+    element("error").textContent = errors[outcome.error];
+    inputs.find(input => input.valueAsNumber > 0)?.focus();
+  }
 });
 element("continue").addEventListener("click", () => {
   if (participant.continue()) showDecision(true);

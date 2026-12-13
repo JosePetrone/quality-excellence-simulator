@@ -96,3 +96,11 @@ The same learning renderer uses a selected published round and history through t
 The Dashboard derives counts from the current instructor snapshot. It compares the latest published round while private details can include the resolved round. Publication releases standings to both roles only at session completion. The instructor alone receives all rounds for the timed review. The workplace commitment is a discussion prompt with no stored response.
 
 The shared navigation inventory excludes local chart disclosures only. Trend charts and individual KPI links remain available. Workbook return closes worked answers and focuses Session Control. Wide tables scroll within named keyboard-focusable regions. The [022 replay](demo/qualityedge-sprint-022-offline.html) uses inspectable synthetic data.
+
+## Sprint 023 standalone and replay
+
+The standalone participant page keeps its existing asset routes, engine and reload reset. It initializes the same device appearance preference before paint and falls back to memory if storage fails. The spending review subtracts planned spend from authority, independently of opening cash.
+
+Each pilot document owns its participant section state. Capture available disclosures and purchase buttons by semantic ID before replacing them. Restore them after pin generation, defaulting new items to open. Closed parents retain eligible children. Hidden gated regions, KPI selectors and instructor material are separate. Sign-out and replay setup clear the review. Local chart tables use the theme's text color independently of their navy chart.
+
+The [023 generator](../scripts/generate-sprint-023-demo.mjs) embeds the pilot in three frames. Destination jumps preserve drafts at the same step. The instructor frame reports workbook visibility to the replay and handles guarded return through the live instructor focus and answer-reset path. The live button stays outside the compact menu. On constrained replay screens only the active return needs to stick. The [offline replay](demo/qualityedge-sprint-023-offline.html) contains inspectable synthetic data. Live credentials, role checks, storage and publication still belong to the existing service.

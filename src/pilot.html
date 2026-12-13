@@ -39,6 +39,7 @@
     <p id="status" role="status"></p>
     <section id="session" hidden aria-labelledby="session-title">
       <nav class="session-nav" aria-label="Session navigation">
+        <button type="button" id="workbook-return" hidden>Return to Session Control</button>
         <button type="button" id="menu-toggle" aria-controls="session-links" aria-expanded="false">Menu</button>
         <button type="button" class="pin-scroll" aria-label="Previous team destinations" aria-controls="session-links">‹</button>
         <div class="session-links" id="session-links">
@@ -53,6 +54,7 @@
         <button type="button" class="pin-scroll" aria-label="More team destinations" aria-controls="session-links">›</button>
       </nav>
       <div class="session-workspace">
+        <button type="button" id="team-sections" hidden>Collapse sections</button>
         <section id="session-setup" class="panel" hidden aria-labelledby="setup-title">
           <h1 id="setup-title">Set up the session</h1>
           <form id="setup-form" aria-describedby="status">
@@ -237,7 +239,6 @@
         </section>
         <section id="instructor-workbook" hidden tabindex="-1" aria-labelledby="workbook-title">
           <div class="workbook-heading">
-            <button type="button" id="workbook-return">Return to Session Control</button>
             <h1 id="workbook-title" class="screen-title">Instructor Workbook</h1>
           </div>
           <div id="workbook-content" class="workbook-content" aria-busy="false"></div>

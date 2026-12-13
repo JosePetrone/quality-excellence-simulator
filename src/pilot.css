@@ -625,6 +625,9 @@ main:has(#session:not([hidden])) { width: 100%; margin: 0 auto; }
   background: var(--navy);
   color: #fff;
 }
+/* Local tables use the themed surface inside the permanently navy chart card. */
+.local-chart-data { color: var(--ink); }
+.local-chart-data summary { min-height: 44px; padding-block: .5rem; }
 #team-trends .trend-card :is(h3, .trend-value, .trend-baseline) { color: #fff; }
 :is(#team-trends .trend-card, .learning-links > li) .measure-icon {
   background: var(--icon-bg);
@@ -1107,3 +1110,20 @@ progress::-moz-progress-bar { background: var(--cyan); }
   #dashboard-comparison table { min-width: 38rem; }
   #final-standings table { min-width: 26rem; }
 }
+
+#team-sections { margin-bottom: 1rem; }
+@media screen {
+  .session-nav:has(#workbook-return:not([hidden])) {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-block: .375rem;
+  }
+  #workbook-return { max-width: 100%; }
+  #workbook-return:not([hidden]) ~ .session-links { max-height: 30dvh; overflow: auto; }
+}
+@media print { #team-sections { display: none; } }
